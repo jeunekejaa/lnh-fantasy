@@ -660,7 +660,9 @@ function restWeek(p, days) {
   return days.reduce((t, d) => t + (p.grp === 'G' ? goalieEV(p, d) : playsNow(p, d) ? (p.model || 0) * oppMult(p, d) * avail(p, d) : 0), 0);
 }
 // all-in : les 8 joueurs qui rapporteront le moins d'ici dimanche, intouchables compris (une vedette dont l'équipe ne joue plus peut sauter)
-function allInDrops(r, days) { return r.filter(p => !inIRslot(p)).sort((a, b) => restWeek(a, days) - restWeek(b, days)).slice(0, 6); }
+// Hail Mary : on retire ceux qui coûtent le moins d'ici dimanche ; à égalité (ex. personne ne joue dimanche), celui qui vaut le
+// moins pour la suite (avant : l'ordre du roster départageait → Vilardi 2,99 retiré avant Beniers 2,42 pour le même gain)
+function allInDrops(r, days) { return r.filter(p => !inIRslot(p)).sort((a, b) => (restWeek(a, days) - restWeek(b, days)) || ((a.model || 0) - (b.model || 0))).slice(0, 6); }
 // variance des points d'un joueur d'ici dimanche, s'il est dans l'alignement « r »
 function restVar(p, r, days) {
   // + covariance avec ses coéquipiers LNH alignés le même soir (labo, 10 saisons : corrélation +0,08 entre deux coéquipiers)
@@ -907,15 +909,18 @@ function qfMoves(m, H, left) {
   // ajouts gardés (patineurs, ou un gardien partant régulier) : pour chaque joueur libre, le meilleur joueur à retirer SELON L'OBJECTIF
   const per0 = gpw * Math.max(1, wks), sc0 = { best: (wk, se) => wk + PLAN_LTW * se / per0, court: (wk) => wk, hail: (wk) => wk, long: (wk, se) => se }[H] || ((wk) => wk);
   const inLine = (p, r, d) => { const L = dayLineup(r, d); return L.starters.indexOf(p) >= 0 || L.goalies.indexOf(p) >= 0; };
-  const ALL = H === 'hail', baseWk = planFp(m.players, daysWk), dropsK = ALL ? allInDrops(m.players, daysWk) : dropCandidates({ players: m.players });
+  // un move fait maintenant compte à partir du prochain jour non verrouillé (A.d) : les matchs d'un soir déjà verrouillé
+  // (en cours ou finis) ne sont ni perdus par un retrait ni gagnés par un ajout
+  const daysAct = daysWk.filter(d => d >= A.d);
+  const ALL = H === 'hail', baseWk = planFp(m.players, daysAct), dropsK = ALL ? allInDrops(m.players, daysAct) : dropCandidates({ players: m.players });
   faPool(daysWk.length ? daysWk : days2).slice(0, 40).concat(faPoolG(daysWk.length ? daysWk : days2).filter(g => (g.share || 0) >= 0.4)).forEach(p => {
     // une option par joueur à retirer (pas seulement la meilleure) : la liste peut alors comparer « Husso → X » et « Beniers → X »
     const lastN = x => esc(x.name.split(' ').slice(-1)[0]);
     dropsK.forEach(w => {
       if (leavesHole(m.players, w, p)) return;
-      const r = m.players.filter(q => q !== w).concat([p]), wk = planFp(r, daysWk) - baseWk, se = (ltv(p) - ltv(w)) * gpw * wks;
+      const r = m.players.filter(q => q !== w).concat([p]), wk = planFp(r, daysAct) - baseWk, se = (ltv(p) - ltv(w)) * gpw * wks;
       if (wk < 0.5 && se < 3) return;
-      const dd = daysWk.filter(d => inLine(p, r, d)), nw = daysWk.filter(d => inLine(w, m.players, d)).length;
+      const dd = daysAct.filter(d => inLine(p, r, d)), nw = daysAct.filter(d => inLine(w, m.players, d)).length;
       out.push({ t: 'sk', p: p, w: w, week: wk, season: se, days: dd,
         why: (w.grp === 'G' && p.grp !== 'G' ? `${lastN(w)} n’entre presque jamais dans ton alignement (${nw} fois cette semaine) : le retirer ne coûte rien. ${lastN(p)} : ${f2(p.model)} FP par match.`
           : `${lastN(p)} : ${f2(p.model)} FP par match, ${dd.length} match${dd.length > 1 ? 's' : ''} dans ton alignement cette semaine. ${lastN(w)} : ${f2(w.model)} FP par match, ${nw} match${nw > 1 ? 's' : ''}.`) });
