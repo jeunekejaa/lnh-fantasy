@@ -254,7 +254,7 @@ function load(force) {
   if (force) progress(true);
   const ok = txt => {
     if (!txt) { if (force) progress(false); $('#view').innerHTML = '<div class="empty">Aucune donnée encore. Lance « Update » dans ton Google Sheets, puis recharge.</div>'; $('#stamp').textContent = ''; return; }
-    D = JSON.parse(txt); OWN = null; applyOvr(); render(); try { logCal(); } catch (e) { /* rien */ } if (force) progress(false);
+    D = JSON.parse(txt); OWN = null; applyPending(); applyOvr(); render(); try { logCal(); } catch (e) { /* rien */ } if (force) progress(false);
   };
   const ko = e => { if (force) progress(false); $('#stamp').textContent = 'Erreur : ' + (e && e.message || e); };
   if (window.google && google.script && google.script.run) {
@@ -262,7 +262,7 @@ function load(force) {
     if (!force) {
       // ouverture instantanée : dernières données gardées sur cet appareil, puis les données fraîches en arrière-plan
       let shown = null;
-      try { const t = localStorage.getItem('snap'); if (t) { D = JSON.parse(t); shown = D.updated; OWN = null; applyOvr(); render(); $('#stamp').textContent += ' · actualisation…'; } } catch (e) { shown = null; }
+      try { const t = localStorage.getItem('snap'); if (t) { D = JSON.parse(t); shown = D.updated; OWN = null; applyPending(); applyOvr(); render(); $('#stamp').textContent += ' · actualisation…'; } } catch (e) { shown = null; }
       const okL = txt => { try { if (txt) localStorage.setItem('snap', txt); } catch (e) { try { localStorage.removeItem('snap'); } catch (e2) {} }
         if (shown && txt) { try { if (JSON.parse(txt.slice(0, 200).replace(/,"fday".*$/, '}')).updated === shown) { render(); return; } } catch (e) {} }
         ok(txt); };
@@ -339,6 +339,7 @@ function render() {
   const warn = (CODEUP && CODEUP.updated ? `<div class="warnbox" style="border-color:var(--good)">⬆️ Nouvelle version de l’app installée (${esc(CODEUP.bundle)}). ${CODEUP.url ? `<a href="${esc(CODEUP.url)}" target="_top"><b>Touche ici pour la recharger</b></a>` : '<b>Rafraîchis la page</b>'} pour voir les changements.</div>` : '')
     + (CODEUP && CODEUP.err ? `<div class="warnbox">⚠ Mise à jour du code impossible : ${esc(CODEUP.err)}</div>` : '')
     + (D.warn && D.warn.length ? `<div class="warnbox">⚠ ${D.warn.map(esc).join(' · ')}</div>` : '')
+    + (PENDING.length ? `<div class="warnbox" style="border-color:var(--muted)">🕓 Transactions ESPN en attente (pas encore dans les alignements, déjà comptées ici) : ${PENDING.map(x => `${esc(x.team)} ${x.kind === 'ADD' ? '+' : '−'}${esc(x.name)}`).join(' · ')}</div>` : '')
     + (staleDay() ? `<div class="warnbox">⚠ Ces données datent du <b>${esc(dShort(dataDay()))}</b>  : alignements, matchs commencés et partants peuvent avoir changé depuis. Appuie sur <b>Mettre à jour</b>.</div>` : '');
   navState();
   const g = groupOf(TAB), segs = GROUPS[g].length > 1 ? `<div class="seg mob" role="group" aria-label="${GLABEL[g]}">${GROUPS[g].map(t => `<button data-sub="${t}" class="${t === TAB ? 'on' : ''}">${TLABEL[t]}</button>`).join('')}</div>` : '';
@@ -3303,6 +3304,35 @@ function teamReport(m) {
 }
 
 // ---------- « Mon info » : corrections manuelles (gardées sur le serveur) ----------
+// Transactions ESPN en attente : après le verrouillage, un ajout/retrait n'apparaît dans les alignements ESPN que le lendemain,
+// mais il est déjà dans le fil d'activité (D.tx). On l'applique tout de suite : un joueur déjà pris n'est plus proposé comme
+// libre, et un joueur retiré n'est plus compté dans l'équipe. Seulement les transactions d'aujourd'hui et d'hier (jour ESPN).
+let PENDING = [];
+function applyPending() {
+  PENDING = [];
+  if (!D || !D.tx || !D.teams) return;
+  const t0 = ymdAdd(dataDay(), -1), byName = {};
+  D.teams.forEach(t => { byName[t.team] = t; });
+  D.tx.filter(x => String(x.date || '').slice(0, 10) >= t0).slice().sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(x => (x.items || []).forEach(it => {
+    if (it.kind === 'ADD' || (x.trade && it.to)) {
+      const team = byName[it.to]; if (!team || team.players.some(p => p.name === it.name)) return;
+      let p = null, i = (D.waivers || []).findIndex(q => q.name === it.name);
+      if (i >= 0) { p = D.waivers.splice(i, 1)[0]; }
+      else if (it.from && byName[it.from]) { const f = byName[it.from], j = f.players.findIndex(q => q.name === it.name); if (j >= 0) p = f.players.splice(j, 1)[0]; }
+      if (!p) return;
+      delete p.wv; p.pend = String(x.date).slice(0, 10); team.players.push(p); PENDING.push({ team: team.team, name: it.name, kind: 'ADD', date: x.date });
+    } else if (it.kind === 'DROP') {
+      const team = byName[it.from]; if (!team) return;
+      const j = team.players.findIndex(q => q.name === it.name); if (j < 0) return;
+      const p = team.players.splice(j, 1)[0]; p.wv = ymdAdd(String(x.date).slice(0, 10), 2); p.pend = String(x.date).slice(0, 10);
+      (D.waivers = D.waivers || []).push(p); PENDING.push({ team: team.team, name: it.name, kind: 'DROP', date: x.date });
+    }
+  }));
+  // ajouté puis retiré (ou l'inverse) par la même équipe : rien n'a changé, on ne l'affiche pas
+  const k = x => x.team + '|' + x.name, n = {};
+  PENDING.forEach(x => { n[k(x)] = (n[k(x)] || 0) + 1; });
+  PENDING = PENDING.filter(x => n[k(x)] === 1);
+}
 function applyOvr() {
   QF_CORE = null;
   refreshProtect();
