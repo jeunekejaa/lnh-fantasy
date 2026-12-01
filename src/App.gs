@@ -60,6 +60,11 @@ function doGet(e) {
       try { runBacktest(); } finally { L.releaseLock(); }
       return ContentService.createTextOutput(getBacktestData() || '{}').setMimeType(ContentService.MimeType.JSON);
     }
+    if (what === 'caljournow') {                     // test : note tout de suite les chances du jour (ajoute 6 lignes)
+      const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(APP.DATA_SHEET), js = sh.getRange(1, 1, sh.getLastRow(), 1).getValues().map(r => r[0]).join('');
+      let ok = false, err = null; try { ok = calDaily_(js, ymd_(fantasyNow_())); } catch (e) { err = e.message; }
+      return ContentService.createTextOutput(JSON.stringify({ ok: ok, err: err })).setMimeType(ContentService.MimeType.JSON);
+    }
     if (what === 'caljour') {                        // journal quotidien des chances (feuille « APP Cal jour »), pour l'analyse
       const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('APP Cal jour');
       return ContentService.createTextOutput(JSON.stringify(sh ? sh.getDataRange().getValues() : [])).setMimeType(ContentService.MimeType.JSON);
@@ -1917,8 +1922,7 @@ function calServerLog_(json, dry) {
   // chaque jour, une fois (1re mise à jour de la journée fantasy, normalement avant les matchs) : feuille « APP Cal jour »,
   // pour juger les chances soir par soir (le backtest de 9 semaines : réglage actuel déjà le meilleur, Brier 0,160)
   if (!dry && props.getProperty('CAL_JOUR') !== fd) {
-    try { calDaily_(json, fd); } catch (e) { WARN.push('Calibration quotidienne : ' + e.message); }
-    props.setProperty('CAL_JOUR', fd);
+    try { if (calDaily_(json, fd)) props.setProperty('CAL_JOUR', fd); } catch (e) { console.log('Calibration quotidienne : ' + e.message); }
   }
   if (!dry && (new Date(fd + 'T12:00:00Z').getUTCDay() !== 1 || props.getProperty('CAL_LUNDI') === fd)) return;   // lundi seulement, une fois
   const D0 = JSON.parse(json), per = D0.espn && D0.espn.cur;
@@ -1957,11 +1961,13 @@ function calDaily_(json, fd) {
   const D0 = JSON.parse(json), per = D0.espn && D0.espn.cur; if (!per || !D0.teams || !D0.teams.length) return;
   const wk = (D0.weeks || []).find(w => D0.fday >= w.s && D0.fday <= w.e);
   const frac = wk ? Math.max(0, Math.round((Date.parse(D0.fday) - Date.parse(wk.s)) / 86400000 / 7 * 100) / 100) : null;
-  const add = calOdds_(D0, per, frac, 'jour'); if (!add.length) return;
-  const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName('APP Cal jour');
-  if (!sh) { sh = ss.insertSheet('APP Cal jour'); sh.appendRow(['jour', 'période', 'part de la semaine', 'équipe', 'adversaire', 'chances', 'projeté', 'projeté adv.', 'actuel', 'actuel adv.', 'noté le']); sh.hideSheet(); }
+  const add = calOdds_(D0, per, frac, 'jour'); if (!add.length) return false;
+  const ss = SpreadsheetApp.getActiveSpreadsheet(); let sh = ss.getSheetByName('APP Cal jour');
+  if (!sh) { sh = ss.insertSheet('APP Cal jour'); try { sh.hideSheet(); } catch (e) {} }
+  if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, 11).setValues([['jour', 'période', 'part de la semaine', 'équipe', 'adversaire', 'chances', 'projeté', 'projeté adv.', 'actuel', 'actuel adv.', 'noté le']]);
   const now = Utilities.formatDate(new Date(), 'America/Toronto', 'yyyy-MM-dd HH:mm');
   sh.getRange(sh.getLastRow() + 1, 1, add.length, 11).setValues(add.map(x => [fd, per, x.frac, x.team, x.opp, x.p, x.me, x.op, x.live, x.oppLive, now]));
+  return true;
 }
 function calResolve_() {           // résultats ESPN des duels terminés
   const cal = getCal_(); if (!cal.length || !CONFIG.ESPN_LEAGUE_ID) return cal;
