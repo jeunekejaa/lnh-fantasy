@@ -97,7 +97,8 @@ function doGet(e) {
   }
   return HtmlService.createTemplateFromFile('Interface').evaluate()
     .setTitle('LNH Fantasy')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);   // permet l'intégration (Google Sites) sans le bandeau Apps Script
 }
 // Appelée par la page (google.script.run.getAppData)
 function getAppData() {
