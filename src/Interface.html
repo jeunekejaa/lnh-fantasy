@@ -375,7 +375,7 @@ function render() {
 // 1) le texte va à la ligne ; 2) sinon les colonnes secondaires se replient sous le nom (« Analystes 4.41 · MJ 13 ») ;
 // 3) sinon (tableaux de texte) chaque ligne devient une petite fiche avec ses étiquettes.
 const MOBQ = window.matchMedia('(max-width:600px)');
-const COLPRIO = [/^#$/, /^(Joueur|Équipe|Gardien|Stat|Idée|Move|Soir|Quand)/, /^Maison/, /^FP$/, /^Force$/, /^Séries/, /^Fiche/, /^Réel$/, /^Gain/, /^Long terme/, /^Court terme/, /restants|^Rst/, /^FP\/sem/, /^Prévu/];
+const COLPRIO = [/^#$/, /^(Joueur|Équipe|Gardien|Stat|Idée|Move|Soir|Quand)/, /^Maison/, /^FP$/, /^Force$/, /^Force \(santé\)/, /^Séries/, /^Fiche/, /^Réel$/, /^Gain/, /^Long terme/, /^Court terme/, /restants|^Rst/, /^FP\/sem/, /^Prévu/];
 function colScore(txt, i) { const k = COLPRIO.findIndex(r => r.test(txt)); return k >= 0 ? k : 100 + i; }
 function mobileFit(root) {
   if (!root || !MOBQ.matches) return;
@@ -442,6 +442,15 @@ function espnNames(root) {
   while ((n = w.nextNode())) { let t = n.nodeValue, c = false; pairs.forEach(k => { if (t.indexOf(k) >= 0) { t = t.split(k).join(N[k]); c = true; } }); if (c) n.nodeValue = t; }
 }
 
+// Force si tout le monde était en santé : même meilleur alignement que la Force, mais aucun blessé retiré ni réduit
+function healthyPower(t) {
+  const C = D.config, L = C.lineup, v = p => p.model || 0, by = (a, b) => v(b) - v(a);
+  const F = t.players.filter(p => p.grp === 'F').sort(by), Dd = t.players.filter(p => p.grp === 'D').sort(by);
+  const util = F.slice(L.F).concat(Dd.slice(L.D)).sort(by).slice(0, L.UTIL);
+  const sk = F.slice(0, L.F).concat(Dd.slice(0, L.D), util).reduce((s, p) => s + v(p), 0) * C.gpw * C.injury;
+  const g = t.players.filter(p => p.grp === 'G').map(p => v(p) * (p.share || C.share) * C.gpw).sort((a, b) => b - a).slice(0, L.G).reduce((s, x) => s + x, 0);
+  return sk + g;
+}
 function vBoard() {
   const T = D.teams.slice().sort((a, b) => {
     const ra = a.record, rb = b.record; if (!ra || !rb) return b.power - a.power;
@@ -462,12 +471,12 @@ function vBoard() {
       <td>${r.w != null ? r.w + '-' + r.l : '–'}</td><td>${f1(r.pf)}</td>
       <td>${r.apW != null ? r.apW + '-' + r.apL : '–'}</td>
       <td>${r.live != null ? f1(r.live) : '–'}</td>
-      <td>${f1(t.power)}</td><td>${f1(t.powerReal)}</td>
+      <td>${f1(t.power)}</td><td>${(() => { const h = healthyPower(t), d = h - t.power; return f1(h) + (d >= 1 ? ` <span class="small muted">+${f1(d)}</span>` : ''); })()}</td><td>${f1(t.powerReal)}</td>
       <td>${f1(s.wins)}</td><td><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">${pct(s.playoffs)}<div class="bar" style="width:60px"><i style="width:${Math.round((s.playoffs || 0) * 100)}%;background:${(s.playoffs || 0) >= 0.75 ? 'var(--good)' : (s.playoffs || 0) >= 0.5 ? 'var(--warn)' : 'var(--bad)'}"></i></div></div></td></tr>`; }).join('');
   return kpis + `<div class="card"><h2>Classement</h2><div class="tbl"><table>
     <tr><th title="Rang au classement ESPN">#</th><th class="l">Équipe</th><th>Fiche</th><th>PF</th><th title="Fiche si tu affrontais toutes les équipes chaque semaine">All-play</th><th>Semaine</th>
-    <th title="FP par semaine attendus, projection maison, meilleur alignement, blessés exclus">Force</th><th title="Même calcul avec les stats réelles seulement">Force (réel)</th><th>V proj.</th><th>Séries</th></tr>${rows}</table></div>
-    <div class="legend"><span>Force = FP/semaine attendus (projection maison)</span><span>Séries et V proj. : ${D.config.sims} saisons simulées sur ton calendrier ESPN</span></div></div>`;
+    <th title="FP par semaine attendus pour le reste de la saison (projection maison, meilleur alignement) ; chaque blessé compte à partir de sa date de retour prévue">Force</th><th title="Même calcul si tous les blessés étaient en santé dès maintenant ; le petit chiffre = ce que les blessures lui coûtent">Force (santé)</th><th title="Même calcul avec les stats réelles seulement">Force (réel)</th><th>V proj.</th><th>Séries</th></tr>${rows}</table></div>
+    <div class="legend"><span>Force = FP/semaine attendus d’ici la fin de la saison (projection maison), blessés comptés à partir de leur retour prévu</span><span>Force (santé) = même chose si personne n’était blessé</span><span>Séries et V proj. : ${D.config.sims} saisons simulées sur ton calendrier ESPN</span></div></div>`;
 }
 
 // Registre des joueurs affichés : un clic sur un nom ouvre sa fiche
