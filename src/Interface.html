@@ -3459,12 +3459,45 @@ function infoNews(p) {
   }
   return L.length ? `<ul class="small" style="padding-left:18px;margin:0 0 8px">${L.map(x => `<li style="margin-bottom:5px">${x}</li>`).join('')}</ul>` : '';
 }
+// Regroupe les articles qui parlent du même sujet (sans IA) : publiés à 48 h ou moins d'intervalle ET qui partagent
+// au moins 2 noms propres (équipes, personnes — marche aussi entre l'anglais et le français) ou beaucoup de mots.
+const NSTOP = new Set('the and for with from that this have has his their after into will were been about over more than when what said says avec pour dans des les une est par sur qui que aux son ses ont pas plus mais leur cette entre après lors'.split(' '));
+const NGEN = new Set('the a le la les nhl lnh monday tuesday wednesday thursday friday saturday sunday lundi mardi mercredi jeudi vendredi samedi dimanche'.split(' '));
+function newsGroups(items, player) {
+  const me = new Set(String(player).split(/\s+/).map(norm));
+  const feat = a => { const txt = (a.h || '') + ' ' + (a.d || '');
+    const P = new Set((txt.match(/\b[A-ZÀ-Ý][\wÀ-ÿ'’-]{2,}/g) || []).map(norm).filter(w => w && !me.has(w) && !NGEN.has(w)));
+    const W = new Set(txt.toLowerCase().split(/[^a-zà-ÿ]+/).filter(w => w.length >= 4 && !NSTOP.has(w)).map(norm).filter(w => !me.has(w)));
+    return { P: P, W: W, t: Date.parse(String(a.t).replace(' ', 'T')) || 0 }; };
+  const F = items.map(feat), par = items.map((_, i) => i), find = i => par[i] === i ? i : (par[i] = find(par[i]));
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    if (Math.abs(F[i].t - F[j].t) > 48 * 3600 * 1000) continue;
+    const sp = [...F[i].P].filter(x => F[j].P.has(x)).length, sw = [...F[i].W].filter(x => F[j].W.has(x)).length;
+    const jac = sw / Math.max(1, F[i].W.size + F[j].W.size - sw);
+    if (sp >= 2 || jac >= 0.25) par[find(i)] = find(j);
+  }
+  const g = {}; items.forEach((a, i) => { (g[find(i)] = g[find(i)] || []).push(a); });
+  return Object.values(g).map(l => l.sort((a, b) => (b.t > a.t ? 1 : -1))).sort((a, b) => (b[0].t > a[0].t ? 1 : -1));
+}
+function newsItem(a) {
+  const src = a.k === 'note' ? '<span class="chip" style="font-size:10.5px">note fantasy</span> ' : `<span class="chip blue" style="font-size:10.5px">${esc(a.s || 'ESPN')}</span> `;
+  const ttl = a.u ? `<a href="${esc(a.u)}" target="_blank" rel="noopener" style="color:inherit">${esc(newsText(a.h))}</a>` : esc(newsText(a.h));
+  return `${src}<b>${ttl}</b> <span class="muted">${esc(a.t)}</span>${newsText(a.d) ? `<div class="muted">${esc(newsText(a.d))}</div>` : ''}`;
+}
 function newsBox(p) {
   const n = NEWS[p.name];
-  const body = n === undefined ? '<button class="btn" id="newsbtn">Voir les nouvelles</button>' : n === 'loading' ? '<span class="muted">Lecture…</span>'
-    : !n.length ? '<span class="muted small">Aucune nouvelle trouvée pour ce joueur chez ESPN.</span>'
-    : `<ul class="small" style="padding-left:18px;margin:0">${n.map(a => `<li style="margin-bottom:6px">${a.k === 'note' ? '<span class="chip" style="font-size:10.5px">note fantasy</span> ' : ''}<b>${a.u ? `<a href="${esc(a.u)}" target="_blank" rel="noopener" style="color:inherit">${esc(newsText(a.h))}</a>` : esc(newsText(a.h))}</b> <span class="muted">${esc(a.t)}</span>${newsText(a.d) ? `<div class="muted">${esc(newsText(a.d))}</div>` : ''}</li>`).join('')}</ul>
-      <div class="small muted">Notes fantasy et articles ESPN (en anglais).</div>`;
+  let body;
+  if (n === undefined) body = '<button class="btn" id="newsbtn">Voir les nouvelles</button>';
+  else if (n === 'loading') body = '<span class="muted">Lecture…</span>';
+  else if (!n.length) body = '<span class="muted small">Aucune nouvelle trouvée pour ce joueur (ESPN, TSN, Sportsnet, NHL.com, RDS, La Presse).</span>';
+  else {
+    const groups = newsGroups(n.filter(a => a.k !== 'note'), p.name).concat(n.filter(a => a.k === 'note').map(a => [a]))
+      .sort((a, b) => (b[0].t > a[0].t ? 1 : -1)).slice(0, 10);
+    body = `<ul class="small" style="padding-left:18px;margin:0">${groups.map(G => G.length === 1 ? `<li style="margin-bottom:8px">${newsItem(G[0])}</li>`
+      : `<li style="margin-bottom:10px"><span class="chip warn" style="font-size:10.5px">même sujet · ${G.length} textes</span>
+          <div style="border-left:2px solid var(--line, #334);padding-left:8px;margin-top:4px">${G.map(a => `<div style="margin-bottom:6px">${newsItem(a)}</div>`).join('')}</div></li>`).join('')}</ul>
+      <div class="small muted">Notes fantasy (RotoWire via ESPN), articles ESPN, TSN, Sportsnet, NHL.com, RDS et La Presse des 3 dernières semaines (extraits publics). Les textes sur un même sujet sont regroupés.</div>`;
+  }
   return `<h3>Nouvelles</h3>${infoNews(p)}${body}`;
 }
 // Notes fantasy ESPN (Rotowire) : ESPN les refuse aux serveurs de Google, mais les donne au navigateur → lues ici, directement.
@@ -3490,7 +3523,7 @@ function loadNews(p) {
   const merge = () => {
     if (notes === null || arts === null) return;
     const seen = {}, all = notes.concat(arts).filter(a => { const k = (a.h || '').slice(0, 60); if (!a.h || seen[k]) return false; seen[k] = 1; return true; });
-    NEWS[p.name] = all.sort((a, b) => (b.t > a.t ? 1 : b.t < a.t ? -1 : 0)).slice(0, 10);
+    NEWS[p.name] = all.sort((a, b) => (b.t > a.t ? 1 : b.t < a.t ? -1 : 0)).slice(0, 24);
     if (CURP && CURP.name === p.name) rerenderSheet();
   };
   espnNotes(p.name).then(l => { notes = l; merge(); }, () => { notes = []; merge(); });

@@ -91,7 +91,6 @@ function doGet(e) {
     if (what === 'refresh') return ContentService.createTextOutput(refreshLocked_(false)).setMimeType(ContentService.MimeType.JSON);
     const body = what === 'bt' && typeof getBacktestData === 'function' ? getBacktestData()
       : what === 'pj' && typeof getProjectionResult === 'function' ? getProjectionResult()
-      : what === 'feeds' ? feedProbe_()
       : what === 'mp' ? getMpProbe_()
       : getAppData();
     return ContentService.createTextOutput(body || '{}').setMimeType(ContentService.MimeType.JSON);
@@ -2092,7 +2091,36 @@ function playerNews(name) {
     arts.filter(a => !clip(a) && norm_((a.headline || '') + ' ' + (a.description || '')).indexOf(n) >= 0).slice(0, 5)
       .forEach(a => add({ h: a.headline || '', d: a.description || '', t: String(a.published || '').slice(0, 16).replace('T', ' '), u: a.links && a.links.web && a.links.web.href || '', k: 'article' }));
   }
-  return JSON.stringify(out.sort((a, b) => (b.t > a.t ? 1 : b.t < a.t ? -1 : 0)).slice(0, 8));
+  let ext = []; try { ext = newsExt_(name); } catch (e) { ext = []; }
+  return JSON.stringify(out.sort((a, b) => (b.t > a.t ? 1 : b.t < a.t ? -1 : 0)).slice(0, 8).concat(ext));
+}
+// Articles de TSN, Sportsnet, NHL.com (anglais) et RDS, La Presse (français) qui nomment le joueur, via la recherche Bing Actualités
+// (lien direct, source et extrait public). 21 derniers jours, gardé 30 min par joueur.
+const NEWS_SRC = [{ q: 'site:tsn.ca OR site:sportsnet.ca OR site:nhl.com', l: '' }, { q: 'site:rds.ca OR site:lapresse.ca', l: '&setlang=fr&cc=CA' }];
+function newsExt_(name) {
+  const cache = CacheService.getScriptCache(), ck = 'NX_' + norm_(name).slice(0, 40), hit = cache.get(ck);
+  if (hit) return JSON.parse(hit);
+  const H = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36' };
+  const res = UrlFetchApp.fetchAll(NEWS_SRC.map(s => ({ url: 'https://www.bing.com/news/search?format=rss&q=' + encodeURIComponent('"' + name + '" (' + s.q + ')') + s.l, muteHttpExceptions: true, headers: H })));
+  const ent = t => String(t || '').replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/<[^>]*>/g, '').trim();
+  const tag = (x, k) => { const m = x.match(new RegExp('<' + k + '>([\\s\\S]*?)</' + k + '>')); return m ? ent(m[1]) : ''; };
+  const ok = /(^|\.)(tsn\.ca|sportsnet\.ca|nhl\.com|rds\.ca|lapresse\.ca)$/i, last = norm_(String(name).trim().split(/\s+/).slice(-1)[0] || ''), lim = Date.now() - 21 * 86400000;
+  const out = [], seen = {};
+  res.forEach(r => { if (r.getResponseCode() !== 200) return;
+    (r.getContentText().match(/<item>[\s\S]*?<\/item>/g) || []).forEach(x => {
+      let u = tag(x, 'link'); const m = u.match(/[?&]url=([^&]+)/); if (m) u = decodeURIComponent(m[1]);
+      let host = ''; try { host = u.match(/^https?:\/\/([^\/]+)/)[1].replace(/^www\./, ''); } catch (e) { return; }
+      if (!ok.test(host) || seen[u]) return;
+      const h = tag(x, 'title'), d = tag(x, 'description'), when = Date.parse(tag(x, 'pubDate'));
+      if (!h || !(when > lim) || norm_(h + ' ' + d).indexOf(last) < 0) return;
+      seen[u] = 1;
+      out.push({ h: h, d: d, t: Utilities.formatDate(new Date(when), 'America/Toronto', 'yyyy-MM-dd HH:mm'), u: u, k: 'ext', s: tag(x, 'News:Source') || host });
+    }); });
+  out.sort((a, b) => (b.t > a.t ? 1 : -1));
+  const keep = out.slice(0, 12);
+  try { cache.put(ck, JSON.stringify(keep), 1800); } catch (e) {}
+  return keep;
 }
 // Sonde MoneyPuck (1 fois par jour) : où sont les gardiens partants probables / confirmés ? (résultat lisible par Claude : ?what=mp)
 function mpProbe_() {
@@ -2141,14 +2169,3 @@ function getMpProbe_() {
   return sh && sh.getLastRow() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].join('') : '';
 }
 
-// Sonde temporaire : quels fils RSS de nouvelles hockey répondent aux serveurs de Google ?
-function feedProbe_() {
-  const q = encodeURIComponent('"Simon Edvinsson"'), qs = encodeURIComponent('"Simon Edvinsson" (site:tsn.ca OR site:sportsnet.ca OR site:nhl.com OR site:rds.ca OR site:lapresse.ca)');
-  const U = ['https://www.bing.com/news/search?q=' + q + '&format=rss', 'https://www.bing.com/news/search?q=' + qs + '&format=rss', 'https://www.bing.com/news/search?q=' + q + '&format=rss&setlang=fr&cc=CA',
-    'https://news.google.com/rss/search?q=' + qs + '&hl=en-CA&gl=CA&ceid=CA:en', 'https://news.google.com/rss/search?q=' + q + '&hl=fr-CA&gl=CA&ceid=CA:fr',
-    'https://www.tsn.ca/nhl/', 'https://www.rds.ca/hockey/lnh/', 'https://www.nhl.com/redwings/news/'];
-  const H = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36' };
-  const res = UrlFetchApp.fetchAll(U.map(u => ({ url: u, muteHttpExceptions: true, followRedirects: true, headers: H })));
-  return JSON.stringify(res.map((r, i) => { const t = r.getContentText(); const it = t.match(/<item[\s>][\s\S]*?<\/item>/g) || [];
-    return { u: U[i], code: r.getResponseCode(), n: it.length, len: t.length, first: it.slice(0, 3).join('\n').slice(0, 1500) || (t.match(/<meta[^>]+(og:description|name="description")[^>]*>/) || [''])[0] }; }));
-}
