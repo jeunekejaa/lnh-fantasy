@@ -2143,11 +2143,12 @@ function getMpProbe_() {
 
 // Sonde temporaire : quels fils RSS de nouvelles hockey répondent aux serveurs de Google ?
 function feedProbe_() {
-  const U = ['https://www.tsn.ca/rss/nhl', 'https://www.tsn.ca/datafiles/rss/Stories.xml', 'https://www.tsn.ca/nhl/rss', 'https://www.sportsnet.ca/hockey/nhl/feed/', 'https://www.sportsnet.ca/feed/',
-    'https://www.nhl.com/rss/news.xml', 'https://www.nhl.com/news/rss', 'https://www.nhl.com/rss/news', 'https://www.rds.ca/hockey/lnh/rss', 'https://www.rds.ca/rss/hockey', 'https://www.rds.ca/rss',
-    'https://www.lapresse.ca/sports/hockey/rss', 'https://www.lapresse.ca/sports/rss', 'https://news.google.com/rss/search?q=%22Simon+Edvinsson%22&hl=en-CA&gl=CA&ceid=CA:en'];
+  const q = encodeURIComponent('"Simon Edvinsson"'), qs = encodeURIComponent('"Simon Edvinsson" (site:tsn.ca OR site:sportsnet.ca OR site:nhl.com OR site:rds.ca OR site:lapresse.ca)');
+  const U = ['https://www.bing.com/news/search?q=' + q + '&format=rss', 'https://www.bing.com/news/search?q=' + qs + '&format=rss', 'https://www.bing.com/news/search?q=' + q + '&format=rss&setlang=fr&cc=CA',
+    'https://news.google.com/rss/search?q=' + qs + '&hl=en-CA&gl=CA&ceid=CA:en', 'https://news.google.com/rss/search?q=' + q + '&hl=fr-CA&gl=CA&ceid=CA:fr',
+    'https://www.tsn.ca/nhl/', 'https://www.rds.ca/hockey/lnh/', 'https://www.nhl.com/redwings/news/'];
   const H = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36' };
   const res = UrlFetchApp.fetchAll(U.map(u => ({ url: u, muteHttpExceptions: true, followRedirects: true, headers: H })));
-  return JSON.stringify(res.map((r, i) => { const t = r.getContentText(); const it = t.match(/<item[\s>][\s\S]*?<\/item>/g) || t.match(/<entry[\s>][\s\S]*?<\/entry>/g) || [];
-    return { u: U[i], code: r.getResponseCode(), n: it.length, len: t.length, first: (it[0] || t.slice(0, 300)).slice(0, 700) }; }));
+  return JSON.stringify(res.map((r, i) => { const t = r.getContentText(); const it = t.match(/<item[\s>][\s\S]*?<\/item>/g) || [];
+    return { u: U[i], code: r.getResponseCode(), n: it.length, len: t.length, first: it.slice(0, 3).join('\n').slice(0, 1500) || (t.match(/<meta[^>]+(og:description|name="description")[^>]*>/) || [''])[0] }; }));
 }
