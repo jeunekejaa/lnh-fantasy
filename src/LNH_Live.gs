@@ -159,6 +159,7 @@ function run_() {
   M_('Nouvelles du jour');
   maybeDailyNews_(ss);
   try { archiveInjuries_(ss, false); } catch (e) { console.log('Archive blessures : ' + e.message); }
+  try { archiveTx_(ss, 'auto'); } catch (e) { console.log('Archive transactions : ' + e.message); }
   prog(100, 'Terminé');
 }
 
@@ -1624,4 +1625,64 @@ function archiveInjuries_(ss, force) {
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, 14).setValues(rows);
   props.setProperty('INJ_ARCH_STATE', JSON.stringify(state)); props.setProperty('INJ_ARCH_TS', String(now.getTime()));
   return { written: rows.length, listed: Object.keys(cur).length };
+}
+
+
+// ---------- Archive des transactions de la ligue (laboratoire) ----------
+// Journal en AJOUT SEULEMENT : aucune ligne n'est jamais modifiée ni supprimée. Une ligne par élément de transaction (joueur ajouté, retiré, échangé),
+// ou une ligne vide d'élément si la transaction n'en a pas. Toutes les transactions : agents libres, réclamations, échanges (proposés, acceptés,
+// annulés), changements d'alignement. Un même identifiant ESPN qui change de statut (ex. EN ATTENTE → EXÉCUTÉ) donne de nouvelles lignes :
+// l'historique des statuts est conservé. Clé de dédoublonnage : id ESPN | statut | rang de l'élément (clé de remplacement si ESPN ne donne pas d'id).
+// Deux dates distinctes : date de la transaction chez ESPN, et moment de la capture par l'app. Capture : au plus une fois aux 2 h, sur les
+// 16 derniers jours de pointage (la fenêtre ESPN visible est de 14 jours). Journal de contrôle dans un onglet séparé.
+const TX_ARCH = { SHEET: 'LAB Transactions', LOG: 'LAB Transactions contrôle', EVERY_MIN: 120, DAYS: 16,
+  HEAD: ['clé', 'capture (Toronto)', 'source', 'id transaction ESPN', 'type', 'statut', 'date transaction (Toronto)', 'date proposée (Toronto)',
+         'jour de pointage', 'id équipe', 'id transaction liée', 'rang élément', 'élément', 'id joueur ESPN', 'joueur', 'de (id équipe)', 'vers (id équipe)', 'emplacement'] };
+function archiveTx_(ss, mode) {
+  const props = PropertiesService.getDocumentProperties(), now = new Date(), tz = 'America/Toronto';
+  const fmt = ms => ms ? Utilities.formatDate(new Date(ms), tz, "yyyy-MM-dd'T'HH:mm:ss") : '';
+  if (mode === 'auto' && now.getTime() - +(props.getProperty('TX_ARCH_TS') || 0) < TX_ARCH.EVERY_MIN * 60000) return { skipped: true };
+  const cap = fmt(now.getTime()), log = { cap: cap, source: mode, http: {}, fetched: 0, written: 0, err: '' };
+  try {
+    const H = 'https://' + ESPN_HOSTS[0] + '/apis/v3/games/fhl/seasons/' + CONFIG.ESPN_SEASON + '/segments/0/leagues/' + CONFIG.ESPN_LEAGUE_ID;
+    const st = JSON.parse(UrlFetchApp.fetch(H + '?view=mStatus', espnOptions_(true)).getContentText()).status || {};
+    const cur = Math.max(st.latestScoringPeriod || 0, st.currentScoringPeriod || 0);
+    if (!cur) throw new Error('jour de pointage courant inconnu');
+    const a = mode === 'import' ? 1 : Math.max(1, cur - TX_ARCH.DAYS), b = cur + 2; log.periods = a + '-' + b;
+    const filt = JSON.stringify({ transactions: { filterType: { value: ['FREEAGENT', 'WAIVER', 'WAIVER_ERROR', 'TRADE_ACCEPT', 'TRADE_DECLINE', 'TRADE_UPHOLD', 'TRADE_VETO', 'TRADE_PROPOSAL', 'ROSTER', 'DRAFT', 'FUTURE_ROSTER'] } } });
+    const all = {};
+    for (let d0 = a; d0 <= b; d0 += 40) {                                   // par paquets de 40 requêtes
+      const reqs = [];
+      for (let d = d0; d <= Math.min(b, d0 + 39); d++) { const o = espnOptions_(true); o.headers = Object.assign({}, o.headers, { 'x-fantasy-filter': filt }); o.muteHttpExceptions = true; reqs.push(Object.assign({ url: H + '?view=mTransactions2&scoringPeriodId=' + d }, o)); }
+      UrlFetchApp.fetchAll(reqs).forEach(r => {
+        const c = r.getResponseCode(); log.http[c] = (log.http[c] || 0) + 1; if (c !== 200) return;
+        let j; try { j = JSON.parse(r.getContentText()); } catch (e) { return; }
+        (j.transactions || []).forEach(t => { const k = t.id ? String(t.id) : ['sansid', t.type, t.teamId, t.processDate || t.proposedDate, JSON.stringify(t.items || [])].join('~'); all[k] = t; });
+      });
+    }
+    log.fetched = Object.keys(all).length;
+    const names = espnNames_();
+    let sh = ss.getSheetByName(TX_ARCH.SHEET);
+    if (!sh) { sh = ss.insertSheet(TX_ARCH.SHEET); sh.getRange(1, 1, 1, TX_ARCH.HEAD.length).setValues([TX_ARCH.HEAD]); sh.setFrozenRows(1); }
+    const n0 = sh.getLastRow(), seen = {};
+    if (n0 > 1) sh.getRange(2, 1, n0 - 1, 1).getValues().forEach(r => { seen[r[0]] = 1; });
+    const rows = [];
+    Object.keys(all).forEach(k => {
+      const t = all[k], items = (t.items && t.items.length) ? t.items : [null];
+      items.forEach((i, ix) => {
+        const key = k + '|' + (t.status || '') + '|' + ix; if (seen[key]) return; seen[key] = 1;
+        const pid = i && i.playerId > 0 ? i.playerId : '';
+        rows.push([key, cap, mode === 'import' ? 'import historique' : 'capture auto', t.id || '', t.type || '', t.status || '', fmt(t.processDate), fmt(t.proposedDate),
+                   t.scoringPeriodId || '', t.teamId || '', t.relatedTransactionId || '', ix, i ? (i.type || '') : '', pid, pid ? (names[pid] || '') : '',
+                   i && i.fromTeamId > 0 ? i.fromTeamId : '', i && i.toTeamId > 0 ? i.toTeamId : '', i ? [i.fromLineupSlotId, i.toLineupSlotId].join('→') : '']);
+      });
+    });
+    if (rows.length) sh.getRange(n0 + 1, 1, rows.length, TX_ARCH.HEAD.length).setValues(rows);
+    log.written = rows.length;
+    props.setProperty('TX_ARCH_TS', String(now.getTime()));
+  } catch (e) { log.err = e.message; }
+  let lg = ss.getSheetByName(TX_ARCH.LOG);
+  if (!lg) { lg = ss.insertSheet(TX_ARCH.LOG); lg.getRange(1, 1, 1, 7).setValues([['capture (Toronto)', 'source', 'jours de pointage lus', 'réponses HTTP', 'transactions reçues', 'nouvelles lignes', 'erreur']]); lg.setFrozenRows(1); }
+  lg.appendRow([log.cap, log.source, log.periods || '', JSON.stringify(log.http), log.fetched, log.written, log.err]);
+  return log;
 }
