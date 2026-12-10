@@ -2064,13 +2064,15 @@ function espnIdOf_(name) {
 }
 function playerNews(name) {
   const out = [], seen = {};
+  // on écarte les vidéos et faits saillants (« Game Highlights », « X scores 1st goal », etc.) : rien de neuf pour le fantasy
+  const clip = x => x && (x.type === 'Media' || /highlights|scores (his )?\d|scores .*goal|extends the lead|goal for the|ties (it|the game)|opens the scoring|buries|rips|snipes|wrister|one-timer/i.test(x.headline || '') || (x.description || '').trim() === (x.headline || '').trim());
   const add = a => { const key = (a.h || '').slice(0, 60); if (!a.h || seen[key]) return; seen[key] = 1; out.push(a); };
   const get = u => { try { const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true }); return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()) : null; } catch (e) { return null; } };
   const id = espnIdOf_(name);
   if (id) {
     // (les notes fantasy, refusées aux serveurs de Google, sont lues directement par l'app)
     const o = get('https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/' + id + '/overview');
-    ((o && o.news) || []).slice(0, 5).forEach(a => add({ h: a.headline || '', d: a.description || '', t: String(a.published || '').slice(0, 16).replace('T', ' '), u: a.links && a.links.web && a.links.web.href || '', k: 'article' }));
+    ((o && o.news) || []).filter(a => !clip(a)).slice(0, 5).forEach(a => add({ h: a.headline || '', d: a.description || '', t: String(a.published || '').slice(0, 16).replace('T', ' '), u: a.links && a.links.web && a.links.web.href || '', k: 'article' }));
   }
   if (!out.length) {   // dernier recours : le fil général
     const cache = CacheService.getScriptCache(), key = 'NEWS_FEED';
@@ -2082,7 +2084,7 @@ function playerNews(name) {
     }
     let arts = []; try { arts = JSON.parse(feed).articles || []; } catch (e) { arts = []; }
     const n = norm_(name);
-    arts.filter(a => norm_((a.headline || '') + ' ' + (a.description || '')).indexOf(n) >= 0).slice(0, 5)
+    arts.filter(a => !clip(a) && norm_((a.headline || '') + ' ' + (a.description || '')).indexOf(n) >= 0).slice(0, 5)
       .forEach(a => add({ h: a.headline || '', d: a.description || '', t: String(a.published || '').slice(0, 16).replace('T', ' '), u: a.links && a.links.web && a.links.web.href || '', k: 'article' }));
   }
   return JSON.stringify(out.sort((a, b) => (b.t > a.t ? 1 : b.t < a.t ? -1 : 0)).slice(0, 8));
