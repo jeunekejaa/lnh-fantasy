@@ -3459,21 +3459,22 @@ function infoNews(p) {
   }
   return L.length ? `<ul class="small" style="padding-left:18px;margin:0 0 8px">${L.map(x => `<li style="margin-bottom:5px">${x}</li>`).join('')}</ul>` : '';
 }
+const RX_PROPER = new RegExp('\\b[A-Z\\u00c0-\\u00dd][\\w\\u00c0-\\u00ff\\u0027\\u2019-]{2,}', 'g'), RX_SPLIT = new RegExp('[^a-z\\u00e0-\\u00ff]+');
 // Regroupe les articles qui parlent du même sujet (sans IA) : publiés à 48 h ou moins d'intervalle ET qui partagent
-// au moins 2 noms propres (équipes, personnes — marche aussi entre l'anglais et le français) ou beaucoup de mots.
+// au moins 2 noms propres (équipes, personnes — marche aussi entre anglais et français) ou beaucoup de mots.
 const NSTOP = new Set('the and for with from that this have has his their after into will were been about over more than when what said says avec pour dans des les une est par sur qui que aux son ses ont pas plus mais leur cette entre après lors'.split(' '));
 const NGEN = new Set('the a le la les nhl lnh monday tuesday wednesday thursday friday saturday sunday lundi mardi mercredi jeudi vendredi samedi dimanche'.split(' '));
 function newsGroups(items, player) {
-  const me = new Set(String(player).split(/\s+/).map(norm));
+  const me = new Set(String(player).split(' ').map(norm));
   const feat = a => { const txt = (a.h || '') + ' ' + (a.d || '');
-    const P = new Set((txt.match(/\b[A-ZÀ-Ý][\wÀ-ÿ\u0027\u2019-]{2,}/g) || []).map(norm).filter(w => w && !me.has(w) && !NGEN.has(w)));
-    const W = new Set(txt.toLowerCase().split(/[^a-zà-ÿ]+/).filter(w => w.length >= 4 && !NSTOP.has(w)).map(norm).filter(w => !me.has(w)));
+    const P = new Set((txt.match(RX_PROPER) || []).map(norm).filter(w => w && !me.has(w) && !NGEN.has(w)));
+    const W = new Set(txt.toLowerCase().split(RX_SPLIT).filter(w => w.length >= 4 && !NSTOP.has(w)).map(norm).filter(w => !me.has(w)));
     return { P: P, W: W, t: Date.parse(String(a.t).replace(' ', 'T')) || 0 }; };
-  // regroupement « autour d'un texte de référence » (le plus récent du groupe) : évite les chaînes A~B~C qui mélangent deux sujets
+  // regroupement « autour d'un texte de référence » (le plus récent du groupe) : évite les chaînes A-B-C qui mélangent deux sujets
   const L = items.map(a => Object.assign({ a: a }, feat(a))).sort((x, y) => y.t - x.t), G = [];
   const same = (x, y) => { if (Math.abs(x.t - y.t) > 48 * 3600 * 1000) return false;
     const sp = [...x.P].filter(w => y.P.has(w)).length, sw = [...x.W].filter(w => y.W.has(w)).length;
-    return sp >= 2 || sw / Math.max(1, x.W.size + y.W.size - sw) >= 0.25; };
+    return sp >= 2 || sw >= 0.25 * Math.max(1, x.W.size + y.W.size - sw); };
   L.forEach(x => { const g = G.find(g => same(g[0], x)); if (g) g.push(x); else G.push([x]); });
   return G.map(g => g.map(x => x.a));
 }
