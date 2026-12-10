@@ -3427,12 +3427,18 @@ function saveOvr(p, clear) {
   else { const O = Object.assign({}, D.ovr || {}); if (o && (o.out || o.start || o.role || o.note || o.pts)) O[p.name] = Object.assign(o, { t: todayStr() }); else delete O[p.name]; done(JSON.stringify(O)); }
 }
 // ---------- Nouvelles (fil ESPN LNH) ----------
+// Les notes fantasy d'ESPN arrivent parfois en HTML brut et coupé (<p>, <photo1>, liens) : on garde seulement le texte
+function newsText(x) {
+  let t = String(x || '').replace(/<[^>]*>/g, ' ').replace(/<[^>]*$/, ' ');                 // balises complètes, puis balise coupée à la fin
+  const tx = document.createElement('textarea'); tx.innerHTML = t; t = tx.value;             // &amp; &#39; …
+  return t.replace(/\s+/g, ' ').trim();
+}
 let NEWS = {};
 function newsBox(p) {
   const n = NEWS[p.name];
   const body = n === undefined ? '<button class="btn" id="newsbtn">Voir les nouvelles</button>' : n === 'loading' ? '<span class="muted">Lecture…</span>'
     : !n.length ? '<span class="muted small">Aucune nouvelle trouvée pour ce joueur chez ESPN.</span>'
-    : `<ul class="small" style="padding-left:18px;margin:0">${n.map(a => `<li style="margin-bottom:6px">${a.k === 'note' ? '<span class="chip" style="font-size:10.5px">note fantasy</span> ' : ''}<b>${a.u ? `<a href="${esc(a.u)}" target="_blank" rel="noopener" style="color:inherit">${esc(a.h)}</a>` : esc(a.h)}</b> <span class="muted">${esc(a.t)}</span>${a.d ? `<div class="muted">${esc(a.d)}</div>` : ''}</li>`).join('')}</ul>
+    : `<ul class="small" style="padding-left:18px;margin:0">${n.map(a => `<li style="margin-bottom:6px">${a.k === 'note' ? '<span class="chip" style="font-size:10.5px">note fantasy</span> ' : ''}<b>${a.u ? `<a href="${esc(a.u)}" target="_blank" rel="noopener" style="color:inherit">${esc(newsText(a.h))}</a>` : esc(newsText(a.h))}</b> <span class="muted">${esc(a.t)}</span>${newsText(a.d) ? `<div class="muted">${esc(newsText(a.d))}</div>` : ''}</li>`).join('')}</ul>
       <div class="small muted">Notes fantasy et articles ESPN (en anglais).</div>`;
   return `<h3>Nouvelles</h3>${body}`;
 }
