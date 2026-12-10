@@ -3466,7 +3466,7 @@ const NGEN = new Set('the a le la les nhl lnh monday tuesday wednesday thursday 
 function newsGroups(items, player) {
   const me = new Set(String(player).split(/\s+/).map(norm));
   const feat = a => { const txt = (a.h || '') + ' ' + (a.d || '');
-    const P = new Set((txt.match(/\b[A-ZÀ-Ý][\wÀ-ÿ'’-]{2,}/g) || []).map(norm).filter(w => w && !me.has(w) && !NGEN.has(w)));
+    const P = new Set((txt.match(/\b[A-ZÀ-Ý][\wÀ-ÿ\u0027\u2019-]{2,}/g) || []).map(norm).filter(w => w && !me.has(w) && !NGEN.has(w)));
     const W = new Set(txt.toLowerCase().split(/[^a-zà-ÿ]+/).filter(w => w.length >= 4 && !NSTOP.has(w)).map(norm).filter(w => !me.has(w)));
     return { P: P, W: W, t: Date.parse(String(a.t).replace(' ', 'T')) || 0 }; };
   // regroupement « autour d'un texte de référence » (le plus récent du groupe) : évite les chaînes A~B~C qui mélangent deux sujets
