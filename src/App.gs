@@ -2066,13 +2066,17 @@ function playerNews(name) {
   const out = [], seen = {};
   // on écarte les vidéos et faits saillants (« Game Highlights », « X scores 1st goal », etc.) : rien de neuf pour le fantasy
   const clip = x => x && (x.type === 'Media' || /highlights|scores (his )?\d|scores .*goal|extends the lead|goal for the|ties (it|the game)|opens the scoring|buries|rips|snipes|wrister|one-timer/i.test(x.headline || '') || (x.description || '').trim() === (x.headline || '').trim());
+  // ESPN glisse des nouvelles générales de la ligue dans la fiche d'un joueur : on garde seulement celles qui parlent de lui
+  const last = norm_(String(name).trim().split(/\s+/).slice(-1)[0] || '');
+  const about = x => ((x.categories || []).some(c => c && String(c.athleteId || (c.athlete && c.athlete.id) || '') === String(id))) ||
+    (last.length > 2 && norm_((x.headline || '') + ' ' + (x.description || '')).indexOf(last) >= 0);
   const add = a => { const key = (a.h || '').slice(0, 60); if (!a.h || seen[key]) return; seen[key] = 1; out.push(a); };
   const get = u => { try { const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true }); return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()) : null; } catch (e) { return null; } };
   const id = espnIdOf_(name);
   if (id) {
     // (les notes fantasy, refusées aux serveurs de Google, sont lues directement par l'app)
     const o = get('https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/' + id + '/overview');
-    ((o && o.news) || []).filter(a => !clip(a)).slice(0, 5).forEach(a => add({ h: a.headline || '', d: a.description || '', t: String(a.published || '').slice(0, 16).replace('T', ' '), u: a.links && a.links.web && a.links.web.href || '', k: 'article' }));
+    ((o && o.news) || []).filter(a => !clip(a) && about(a)).slice(0, 5).forEach(a => add({ h: a.headline || '', d: a.description || '', t: String(a.published || '').slice(0, 16).replace('T', ' '), u: a.links && a.links.web && a.links.web.href || '', k: 'article' }));
   }
   if (!out.length) {   // dernier recours : le fil général
     const cache = CacheService.getScriptCache(), key = 'NEWS_FEED';
