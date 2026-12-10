@@ -86,7 +86,7 @@ function doGet(e) {
       ((ESPN_DATA && ESPN_DATA.teams) || []).forEach(t => ((t.roster || {}).entries || []).forEach(x => { const p = x.playerPoolEntry && x.playerPoolEntry.player; if (p && norm_(p.fullName) === norm_(n)) raw.push({ injuryStatus: p.injuryStatus, injured: p.injured, slot: x.lineupSlotId, status: x.status }); }));
       return ContentService.createTextOutput(JSON.stringify({ raw: raw, map: ESPN_STATUS[norm_(n)], ovr: getOverrides_()[n] || null })).setMimeType(ContentService.MimeType.JSON);
     }
-    if (what === 'txprobe') return ContentService.createTextOutput(JSON.stringify(txProbe_(+e.parameter.season || CONFIG.ESPN_SEASON, +e.parameter.a || 1, +e.parameter.b || 30))).setMimeType(ContentService.MimeType.JSON);
+    if (what === 'txprobe') return ContentService.createTextOutput(JSON.stringify(txProbe_(+e.parameter.season || CONFIG.ESPN_SEASON, +e.parameter.a || 1, +e.parameter.b || 30, e.parameter.h === '1'))).setMimeType(ContentService.MimeType.JSON);
     if (what === 'injarch') return ContentService.createTextOutput(JSON.stringify(archiveInjuries_(SpreadsheetApp.getActiveSpreadsheet(), e.parameter.f === '1'))).setMimeType(ContentService.MimeType.JSON);
     if (what === 'ver') return ContentService.createTextOutput(codeStatus_()).setMimeType(ContentService.MimeType.JSON);
     if (what === 'update') return ContentService.createTextOutput(checkCodeFromApp()).setMimeType(ContentService.MimeType.JSON);
@@ -1484,8 +1484,9 @@ function espnNames_() {
 
 // Sonde en lecture seule : historique des transactions d'une saison ESPN (toute la ligue), jours de pointage [a, b].
 // Ne modifie rien. Sert au laboratoire (concurrence au ballottage). Saison ESPN : 2027 = 2026-27.
-function txProbe_(season, a, b) {
-  const base = `https://${ESPN_HOSTS[0]}/apis/v3/games/fhl/seasons/${season}/segments/0/leagues/${CONFIG.ESPN_LEAGUE_ID}?view=mTransactions2&scoringPeriodId=`;
+function txProbe_(season, a, b, hist) {
+  const base = hist ? `https://${ESPN_HOSTS[0]}/apis/v3/games/fhl/leagueHistory/${CONFIG.ESPN_LEAGUE_ID}?seasonId=${season}&view=mTransactions2&view=mSettings&scoringPeriodId=`
+                    : `https://${ESPN_HOSTS[0]}/apis/v3/games/fhl/seasons/${season}/segments/0/leagues/${CONFIG.ESPN_LEAGUE_ID}?view=mTransactions2&scoringPeriodId=`;
   const filt = JSON.stringify({ transactions: { filterType: { value: ['FREEAGENT', 'WAIVER', 'WAIVER_ERROR', 'TRADE_ACCEPT', 'TRADE_UPHOLD', 'TRADE_PROPOSAL', 'ROSTER'] } } });
   const reqs = [];
   for (let d = a; d <= b; d++) { const o = espnOptions_(true); o.headers = Object.assign({}, o.headers, { 'x-fantasy-filter': filt }); reqs.push(Object.assign({ url: base + d }, o)); }
@@ -1493,6 +1494,7 @@ function txProbe_(season, a, b) {
   UrlFetchApp.fetchAll(reqs).forEach(r => {
     const c = r.getResponseCode(); codes[c] = (codes[c] || 0) + 1; if (c !== 200) return;
     let j; try { j = JSON.parse(r.getContentText()); } catch (e) { return; }
+    if (Array.isArray(j)) { codes.hist_rows = (codes.hist_rows || 0) + j.length; j = j[0] || {}; if (j.settings) codes.league = j.settings.name; }
     (j.transactions || []).forEach(t => { if (!all[t.id]) all[t.id] = t; });
   });
   const tx = Object.keys(all).map(id => { const t = all[id]; return { id: id, type: t.type, status: t.status, team: t.teamId, sp: t.scoringPeriodId,
