@@ -91,6 +91,7 @@ function doGet(e) {
     if (what === 'refresh') return ContentService.createTextOutput(refreshLocked_(false)).setMimeType(ContentService.MimeType.JSON);
     const body = what === 'bt' && typeof getBacktestData === 'function' ? getBacktestData()
       : what === 'pj' && typeof getProjectionResult === 'function' ? getProjectionResult()
+      : what === 'pnews' && e.parameter.n ? playerNews(e.parameter.n)
       : what === 'mp' ? getMpProbe_()
       : getAppData();
     return ContentService.createTextOutput(body || '{}').setMimeType(ContentService.MimeType.JSON);
