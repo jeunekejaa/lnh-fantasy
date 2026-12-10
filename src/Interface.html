@@ -3469,15 +3469,13 @@ function newsGroups(items, player) {
     const P = new Set((txt.match(/\b[A-ZÀ-Ý][\wÀ-ÿ'’-]{2,}/g) || []).map(norm).filter(w => w && !me.has(w) && !NGEN.has(w)));
     const W = new Set(txt.toLowerCase().split(/[^a-zà-ÿ]+/).filter(w => w.length >= 4 && !NSTOP.has(w)).map(norm).filter(w => !me.has(w)));
     return { P: P, W: W, t: Date.parse(String(a.t).replace(' ', 'T')) || 0 }; };
-  const F = items.map(feat), par = items.map((_, i) => i), find = i => par[i] === i ? i : (par[i] = find(par[i]));
-  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
-    if (Math.abs(F[i].t - F[j].t) > 48 * 3600 * 1000) continue;
-    const sp = [...F[i].P].filter(x => F[j].P.has(x)).length, sw = [...F[i].W].filter(x => F[j].W.has(x)).length;
-    const jac = sw / Math.max(1, F[i].W.size + F[j].W.size - sw);
-    if (sp >= 2 || jac >= 0.25) par[find(i)] = find(j);
-  }
-  const g = {}; items.forEach((a, i) => { (g[find(i)] = g[find(i)] || []).push(a); });
-  return Object.values(g).map(l => l.sort((a, b) => (b.t > a.t ? 1 : -1))).sort((a, b) => (b[0].t > a[0].t ? 1 : -1));
+  // regroupement « autour d'un texte de référence » (le plus récent du groupe) : évite les chaînes A~B~C qui mélangent deux sujets
+  const L = items.map(a => Object.assign({ a: a }, feat(a))).sort((x, y) => y.t - x.t), G = [];
+  const same = (x, y) => { if (Math.abs(x.t - y.t) > 48 * 3600 * 1000) return false;
+    const sp = [...x.P].filter(w => y.P.has(w)).length, sw = [...x.W].filter(w => y.W.has(w)).length;
+    return sp >= 2 || sw / Math.max(1, x.W.size + y.W.size - sw) >= 0.25; };
+  L.forEach(x => { const g = G.find(g => same(g[0], x)); if (g) g.push(x); else G.push([x]); });
+  return G.map(g => g.map(x => x.a));
 }
 function newsItem(a) {
   const src = a.k === 'note' ? '<span class="chip" style="font-size:10.5px">note fantasy</span> ' : `<span class="chip blue" style="font-size:10.5px">${esc(a.s || 'ESPN')}</span> `;

@@ -2116,7 +2116,7 @@ function newsExt_(name) {
       const h = tag(x, 'title'), d = tag(x, 'description'), when = Date.parse(tag(x, 'pubDate'));
       if (!h || !(when > lim) || norm_(h + ' ' + d).indexOf(last) < 0) return;
       seen[u] = 1;
-      out.push({ h: h, d: d, t: Utilities.formatDate(new Date(when), 'America/Toronto', 'yyyy-MM-dd HH:mm'), u: u, k: 'ext', s: tag(x, 'News:Source') || host });
+      out.push({ h: h, d: d, t: Utilities.formatDate(new Date(when), 'America/Toronto', 'yyyy-MM-dd HH:mm'), u: u, k: 'ext', s: (tag(x, 'News:Source') || host).replace(/^National Hockey League$/, 'NHL.com') });
     }); });
   out.sort((a, b) => (b.t > a.t ? 1 : -1));
   const keep = out.slice(0, 12);
