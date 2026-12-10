@@ -158,6 +158,7 @@ function run_() {
   catch (e) { console.log('App : ' + e.message); WARN.push('App : ' + e.message); }
   M_('Nouvelles du jour');
   maybeDailyNews_(ss);
+  try { archiveInjuries_(ss, false); } catch (e) { console.log('Archive blessures : ' + e.message); }
   prog(100, 'Terminé');
 }
 
@@ -1586,4 +1587,41 @@ function disableAutoRefresh() {
   ScriptApp.getProjectTriggers()
     .filter(t => ['updateLive', 'updateData', 'newsDaily'].indexOf(t.getHandlerFunction()) >= 0)
     .forEach(t => ScriptApp.deleteTrigger(t));
+}
+
+
+// ---------- Archive des statuts de blessure (laboratoire) ----------
+// Journal en ajout seulement : jamais réécrit ni corrigé après coup, pour savoir plus tard ce qui était CONNU à chaque moment.
+// Au plus une fois aux 2 h. Une ligne par changement de statut (nouveau blessé, statut, type ou date de retour modifiés, retiré de la liste),
+// plus une ligne « _vérif » à chaque passage (preuve qu'on a regardé, même si rien n'a changé). Source : liste publique des blessures ESPN.
+const INJ_ARCH = { SHEET: 'LAB Blessures', EVERY_MIN: 120 };
+function archiveInjuries_(ss, force) {
+  const props = PropertiesService.getDocumentProperties(), now = new Date();
+  const last = +(props.getProperty('INJ_ARCH_TS') || 0);
+  if (!force && now.getTime() - last < INJ_ARCH.EVERY_MIN * 60000) return { skipped: true };
+  let r = UrlFetchApp.fetch('https://site.web.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries', { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) r = UrlFetchApp.fetch('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries', { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('ESPN ' + r.getResponseCode());
+  const ts = Utilities.formatDate(now, 'America/Toronto', "yyyy-MM-dd'T'HH:mm:ss"), cur = {};
+  (JSON.parse(r.getContentText()).injuries || []).forEach(t => (t.injuries || []).forEach(i => {
+    const a = i.athlete || {}, d = i.details || {}; if (!a.id && !a.displayName) return;
+    const id = String(a.id || a.displayName);
+    cur[id] = [id, a.displayName || '', (a.team && a.team.abbreviation) || (t.displayName || ''), i.status || '',
+               (d.fantasyStatus && d.fantasyStatus.abbreviation) || '', d.type || '', d.location || '', d.detail || '', d.side || '',
+               d.returnDate ? String(d.returnDate).slice(0, 10) : '', i.date ? String(i.date).slice(0, 16) : '', String(i.shortComment || '').slice(0, 300)];
+  }));
+  let prev = {}; try { prev = JSON.parse(props.getProperty('INJ_ARCH_STATE') || '{}'); } catch (e) { prev = {}; }
+  const sig = v => [v[3], v[4], v[5], v[9]].join('|'), rows = [], state = {};
+  Object.keys(cur).forEach(id => { const v = cur[id], g = sig(v); state[id] = g; if (prev[id] !== g) rows.push([ts, prev[id] ? 'changement' : 'nouveau'].concat(v)); });
+  Object.keys(prev).forEach(id => { if (!cur[id]) rows.push([ts, 'retiré de la liste', id, '', '', '', '', '', '', '', '', '', '', '']); });
+  rows.push([ts, '_vérif', '', Object.keys(cur).length + ' joueurs sur la liste', '', '', '', '', '', '', '', '', '', '']);
+  let sh = ss.getSheetByName(INJ_ARCH.SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(INJ_ARCH.SHEET);
+    sh.getRange(1, 1, 1, 14).setValues([['moment (Toronto)', 'événement', 'id ESPN', 'joueur', 'équipe', 'statut', 'statut fantasy', 'type', 'endroit', 'détail', 'côté', 'retour estimé', 'date de la blessure', 'commentaire']]);
+    sh.setFrozenRows(1);
+  }
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, 14).setValues(rows);
+  props.setProperty('INJ_ARCH_STATE', JSON.stringify(state)); props.setProperty('INJ_ARCH_TS', String(now.getTime()));
+  return { written: rows.length, listed: Object.keys(cur).length };
 }
