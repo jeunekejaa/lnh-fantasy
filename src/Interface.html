@@ -1347,7 +1347,7 @@ function bindPred() {
 let ODDS = null, ODF = { kind: 'm_pts', name: '', line: '0.5', over: '', under: '', date: '' };
 function vStrat() {
   if (ODDS === null) ODDS = (D.odds || []).slice();
-  return stratLines() + stratTiming() + stratPlayoffs() + stratRace() + stratManagers() + stratCal() + stratHH() + stratOdds();
+  return stratLines() + roleCard(me()) + stratTiming() + stratPlayoffs() + stratRace() + stratManagers() + stratCal() + stratHH() + stratOdds();
 }
 // Idée 3 · Trios du jour (DailyFaceoff) : promotions et rétrogradations récentes de tes joueurs et des meilleurs joueurs libres
 const LNAME = { f1: '1er trio', f2: '2e trio', f3: '3e trio', f4: '4e trio', d1: '1re paire', d2: '2e paire', d3: '3e paire', pp1: 'AN1', pp2: 'AN2' };
@@ -2682,7 +2682,7 @@ function vWeek() {
   const m = (WKV.sel && D.teams.find(t => t.team === WKV.sel)) || me(), isMe = m.team === D.me;
   const r = m.record || {}, o = D.teams.find(t => t.team === r.opp), mine = m.players.filter(p => !OUT[p.status]);
   const tonight = mine.filter(p => p.today || p.live);
-  if (!o) return strip + `<div class="card"><h2>Duel de la semaine</h2><div class="empty">Pas de duel trouvé cette semaine (mets les données à jour).</div></div>${isMe ? goalieDays(mine) + roleCard(m) : ''}`;
+  if (!o) return strip + `<div class="card"><h2>Duel de la semaine</h2><div class="empty">Pas de duel trouvé cette semaine (mets les données à jour).</div></div>${isMe ? goalieDays(mine)  : ''}`;
   const A = duelSide(m), B = duelSide(o), d = duelOdds(m), lead = (r.live || 0) - (r.oppLive || 0);
   const pw = d ? Math.round(d.p * 100) : null;
   let planTxt = '';
@@ -2717,7 +2717,7 @@ function vWeek() {
   const over = `<div class="card"><h2>Face-à-face</h2><div class="fo2">${duelTable(m, A, true)}${duelTable(o, B, false)}</div>
       <div class="legend"><span>${A.espn ? 'Selon ESPN, jour par jour : un joueur ne compte que les jours où il était dans l’alignement (pas au banc). Les joueurs retirés gardent les points qu’ils ont donnés ; un ajout compte à partir de son arrivée.' : 'FP réels cette semaine (stats LNH : tous ses matchs, même sur le banc).'} MJ = matchs joués dans l’alignement. ± = réel − projection maison × MJ (survole pour l’attendu). Rst = matchs restants. 🟢🔵🟡🔴 = tendance de la saison.</span></div></div>`;
   const now = WKV.recapNow ? recapBlock(cur, true, m.team) : `<button class="card" data-recapnow="1" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer;padding:12px 14px"><span style="font-size:18px">🔎</span><span style="flex:1"><b>Qu’est-ce qui se passe ?</b><span class="small muted" style="display:block">Pourquoi ce duel va comme ça : prédiction du lundi, ajouts, joueurs au-dessus ou en dessous des attentes, banc.</span></span><span class="muted">›</span></button>`;
-  return strip + head + now + over + (isMe ? goalieDays(mine) + roleCard(m) : '');
+  return strip + head + now + over + (isMe ? goalieDays(mine)  : '');
 }
 // ---------- Rôles sur la glace (feuilles de présences, 3 derniers matchs vs 3 d'avant) — info seulement, pas dans la projection ----------
 function roleOf(p) { return D.roles && p && p.id != null ? D.roles[p.id] || D.roles[String(p.id)] : null; }
@@ -3434,13 +3434,38 @@ function newsText(x) {
   return t.replace(/\s+/g, ' ').trim();
 }
 let NEWS = {};
+// Infos maison en tête des nouvelles : trio et AN du jour (DailyFaceoff), promotions/rétrogradations récentes,
+// rôle sur l'AN d'après les feuilles de présences LNH, gardien partant (DailyFaceoff)
+function infoNews(p) {
+  const L = [], chip = (t, c) => `<span class="chip ${c || ''}" style="font-size:10.5px">${t}</span> `;
+  const ln = typeof lineOf === 'function' ? lineOf(p) : null;
+  if (ln && (ln[0] || ln[1])) L.push(chip('trios') + `<b>Aujourd’hui :</b> ${[ln[0] && LNAME[ln[0]], ln[1] && LNAME[ln[1]]].filter(Boolean).join(' · ')} <span class="muted">(DailyFaceoff)</span>`);
+  const rk = g => g ? +g[1] : 9;
+  ((D.lines && D.lines.log) || []).filter(x => x.k === norm(p.name)).slice(-4).reverse().forEach(x => {
+    const up = (x.b && x.a && x.b[0] === x.a[0] && rk(x.b) < rk(x.a)) || (!x.a && x.b && rk(x.b) <= 2) || (x.pb === 'pp1' && x.pa !== 'pp1') || (x.pb && !x.pa);
+    const a = []; if ((x.a || '') !== (x.b || '')) a.push(`${x.a ? LNAME[x.a] : 'absent'} → <b>${x.b ? LNAME[x.b] : 'absent'}</b>`);
+    if ((x.pa || '') !== (x.pb || '')) a.push(`AN : ${x.pa ? LNAME[x.pa] : 'aucune'} → <b>${x.pb ? LNAME[x.pb] : 'aucune'}</b>`);
+    if (a.length) L.push(chip(up ? '▲ promu' : '▼ recule', up ? 'good' : 'bad') + a.join(' · ') + ` <span class="muted">${esc(dShort(x.d))} · DailyFaceoff</span>`);
+  });
+  if (p.grp !== 'G' && D.roles) {
+    const c = roleChange(p), U = ['pas sur l’AN', '1re vague', '2e vague'];
+    if (c && (c.up || c.down)) L.push(chip(c.up ? '▲ AN' : '▼ AN', c.up ? 'good' : 'bad') + `Avantage numérique : ${U[c.prev]} → <b>${U[c.now]}</b>${c.now ? ` (${Math.round(c.r.share * 100)} % du temps d’AN de son équipe)` : ''} <span class="muted">3 derniers matchs vs 3 d’avant · feuilles de présences LNH</span>`);
+    if (c && c.newMates.length) L.push(chip('trio') + `Nouveaux compagnons : <b>${c.r.mates.map(esc).join(' et ')}</b> <span class="muted">(avant : ${(c.r.matesPrev || []).map(esc).join(', ')})</span>`);
+  }
+  if (p.grp === 'G') {
+    const t = todayStr(), t2 = ymdAdd(t, 1);
+    [[t, 'ce soir'], [t2, 'demain']].forEach(([d, lab]) => { const st = starterOf(p, d); if (!st) return;
+      L.push(chip('partant', st.me ? 'good' : 'bad') + (st.me ? `<b>${st.st === 'c' ? 'Partant confirmé' : 'Partant probable'}</b> ${lab}` : `<b>Pas partant</b> ${lab} : ${esc(st.n)} ${st.st === 'c' ? 'confirmé' : 'probable'}`) + ' <span class="muted">(DailyFaceoff)</span>'); });
+  }
+  return L.length ? `<ul class="small" style="padding-left:18px;margin:0 0 8px">${L.map(x => `<li style="margin-bottom:5px">${x}</li>`).join('')}</ul>` : '';
+}
 function newsBox(p) {
   const n = NEWS[p.name];
   const body = n === undefined ? '<button class="btn" id="newsbtn">Voir les nouvelles</button>' : n === 'loading' ? '<span class="muted">Lecture…</span>'
     : !n.length ? '<span class="muted small">Aucune nouvelle trouvée pour ce joueur chez ESPN.</span>'
     : `<ul class="small" style="padding-left:18px;margin:0">${n.map(a => `<li style="margin-bottom:6px">${a.k === 'note' ? '<span class="chip" style="font-size:10.5px">note fantasy</span> ' : ''}<b>${a.u ? `<a href="${esc(a.u)}" target="_blank" rel="noopener" style="color:inherit">${esc(newsText(a.h))}</a>` : esc(newsText(a.h))}</b> <span class="muted">${esc(a.t)}</span>${newsText(a.d) ? `<div class="muted">${esc(newsText(a.d))}</div>` : ''}</li>`).join('')}</ul>
       <div class="small muted">Notes fantasy et articles ESPN (en anglais).</div>`;
-  return `<h3>Nouvelles</h3>${body}`;
+  return `<h3>Nouvelles</h3>${infoNews(p)}${body}`;
 }
 // Notes fantasy ESPN (Rotowire) : ESPN les refuse aux serveurs de Google, mais les donne au navigateur → lues ici, directement.
 const ESPN_ID = {};
