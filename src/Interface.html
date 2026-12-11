@@ -1593,12 +1593,31 @@ function bindSearch() {
 }
 
 let WF = { pos: 'all', sort: 'model', q: '', sig: 'all' };
+// ---------- W0 : décision d'ajout (règle validée au laboratoire) ----------
+function w0Card() {
+  const w = D.w0; if (!w) return '';
+  const head = '<div class="small muted" style="margin-bottom:6px">Règle W0 : ajouter un patineur libre si sa projection Xavier dépasse celle de ton pire patineur de plus de '
+    + w.margin.toFixed(2) + ' FP/match. Ton pire patineur (en santé, hors intouchables) : <b>' + esc(w.worst.name) + '</b> (' + w.worst.x.toFixed(2) + ' FP/m).'
+    + (w.left != null ? ' Acquisitions restantes cette semaine : <b>' + w.left + '</b>' + (w.limit != null ? ' sur ' + w.limit : '') + '.' : '')
+    + ' Indication seulement : l’app ne fait aucune transaction.</div>';
+  if (!w.rows.length) return '<div class="card"><h2>Décision W0</h2>' + head + '<div class="small">Aucun joueur libre ne dépasse le seuil : <b>on conserve l’alignement</b>.</div></div>';
+  const first = w.rows.find(r => r.act);
+  const dispo = r => r.dispo === 'ballottage' ? 'Au ballottage' + (r.wv ? ' — réclamation traitée le ' + esc(dShort(r.wv)) : '') : 'Agent libre — ajout immédiat';
+  const act = r => r.inj ? '<span class="chip bad">blessé : non</span>' : (w.left === 0 ? '<span class="chip warn">plus d’acquisitions</span>' : (r.dtd ? '<span class="chip warn">oui (jour à jour)</span>' : '<span class="chip good">oui</span>'));
+  return '<div class="card"><h2>Décision W0</h2>' + head
+    + (first ? '<div style="margin:6px 0 8px">À faire : <b>ajouter ' + esc(first.name) + '</b> (' + first.x.toFixed(2) + ' FP/m, +' + first.gap.toFixed(2) + ') à la place de <b>' + esc(w.worst.name) + '</b>.</div>'
+             : '<div class="small" style="margin:6px 0 8px">Des joueurs dépassent le seuil, mais aucun n’est actionnable pour l’instant.</div>')
+    + '<table><tr><th class="l">Joueur</th><th>Rang libres</th><th>Xavier FP/m</th><th>Écart</th><th class="l">Disponibilité</th><th>Actionnable</th></tr>'
+    + w.rows.map(r => '<tr><td class="l">' + esc(r.name) + ' <span class="muted small">' + esc(r.nhl || '') + ' · ' + esc(r.grp) + '</span></td><td>' + r.rank + '</td><td>' + r.x.toFixed(2)
+      + '</td><td>+' + r.gap.toFixed(2) + '</td><td class="l small">' + dispo(r) + '</td><td>' + act(r) + '</td></tr>').join('')
+    + '</table>' + (w.nRec > w.rows.length ? '<div class="small muted">… et ' + (w.nRec - w.rows.length) + ' autres au-dessus du seuil.</div>' : '') + '</div>';
+}
 function vWaivers() {
   const pg = p => p.perGame ?? p.model;
   const sorters = { model: (a, b) => pg(b) - pg(a), week: (a, b) => pg(b) * b.left - pg(a) * a.left, real: (a, b) => (b.fpg || 0) - (a.fpg || 0), luck: (a, b) => (a.luck ?? 9) - (b.luck ?? 9) };
   let L = D.waivers.filter(p => p.gp >= 3 && (WF.pos === 'all' || p.grp === WF.pos) && (WF.sig === 'all' || p.signal === WF.sig) && (!WF.q || p.name.toLowerCase().includes(WF.q.toLowerCase())));
   L = L.sort(sorters[WF.sort]).slice(0, 80);
-  return watchCard() + goalieCompare(me().players) + `<div class="card"><h2>Joueurs disponibles</h2><div class="controls">
+  return w0Card() + watchCard() + goalieCompare(me().players) + `<div class="card"><h2>Joueurs disponibles</h2><div class="controls">
     <select id="wpos">${[['all','Toutes positions'],['F','Attaquants'],['D','Défenseurs'],['G','Gardiens']].map(([v, l]) => `<option value="${v}" ${WF.pos === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <select id="wsort">${[['model','Projection maison (par match d’équipe)'],['week','Maison × matchs restants'],['real','FP réels par match'],['luck','Les plus malchanceux']].map(([v, l]) => `<option value="${v}" ${WF.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <select id="wsig">${[['all','Tous'],['malchanceux','🟡 Malchanceux'],['chanceux','🔵 Chanceux']].map(([v, l]) => `<option value="${v}" ${WF.sig === v ? 'selected' : ''}>${l}</option>`).join('')}</select>

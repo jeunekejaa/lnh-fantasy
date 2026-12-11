@@ -871,6 +871,7 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
     teams: teamsOut, waivers: waivers, schedule: sched.games, warn: WARN.slice(),
     sources: ['LNH (api-web.nhle.com)', 'ESPN Fantasy', 'GAF Aggregate Projections', 'MoneyPuck.com']
   };
+  try { snap.w0 = w0Compute_(snap); w0Log_(snap.w0); } catch (e) { WARN.push('W0 : ' + e.message); }
   setProgress_(96, 'Enregistrement…');
   mark_('Écriture des données');
   const json = JSON.stringify(snap);
@@ -2196,3 +2197,44 @@ function getMpProbe_() {
   return sh && sh.getLastRow() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].join('') : '';
 }
 
+
+
+// ---------- W0 : règle d'ajout validée au laboratoire (simulateur honnête, 2016-2026) ----------
+// Ajouter un patineur libre si sa projection Xavier (FP/match) dépasse celle de ton pire patineur de plus de 0,15.
+// Pire patineur : le plus bas en projection parmi tes patineurs en santé, hors intouchables (on ne propose jamais de les retirer).
+// Trois niveaux : RECOMMANDÉ (dépasse le seuil) · DISPONIBLE (encore libre ; agent libre ou au ballottage) · ACTIONNABLE (en santé et une acquisition restante).
+// Aucune transaction n'est faite par l'app : c'est une indication.
+const W0 = { MARGIN: 0.15, MIN_GP: 3, AVOID: { 'Carter Hart': 1 }, INJ: /^(OUT|INJURY_RESERVE|SUSPENSION)$/, LOG: 'LAB W0' };
+function w0Compute_(snap) {
+  const me = (snap.teams || []).find(t => t.team === snap.me); if (!me) return null;
+  const unt = ((snap.untouch || {})[snap.me]) || [], pg = p => (p.perGame != null ? p.perGame : p.model);
+  const mine = me.players.filter(p => p.grp !== 'G' && pg(p) != null && unt.indexOf(p.name) < 0 && !W0.INJ.test(p.status || ''));
+  if (!mine.length) return null;
+  const worst = mine.reduce((a, b) => (pg(b) < pg(a) ? b : a));
+  const acq = snap.espn || {}, left = acq.acqLimit != null && acq.acqUsed != null ? Math.max(0, acq.acqLimit - acq.acqUsed) : null;
+  const fa = (snap.waivers || []).filter(p => p.grp !== 'G' && !W0.AVOID[p.name] && pg(p) != null && (p.gp || 0) >= W0.MIN_GP).sort((x, y) => pg(y) - pg(x));
+  const rows = [];
+  fa.forEach((p, i) => {
+    const gap = pg(p) - pg(worst); if (gap <= W0.MARGIN) return;
+    const inj = W0.INJ.test(p.status || ''), dtd = p.status === 'DAY_TO_DAY';
+    const dispo = p.wv ? 'ballottage' : 'libre';
+    const act = !inj && (left == null || left > 0);
+    rows.push({ name: p.name, id: p.id, grp: p.grp, nhl: p.nhl, rank: i + 1, x: Math.round(pg(p) * 100) / 100, gap: Math.round(gap * 100) / 100,
+                dispo: dispo, wv: p.wv || null, inj: inj, dtd: dtd, status: p.status || '', act: act, own: p.own != null ? p.own : null });
+  });
+  return { day: snap.fday, margin: W0.MARGIN, worst: { name: worst.name, id: worst.id, x: Math.round(pg(worst) * 100) / 100 }, left: left, limit: acq.acqLimit != null ? acq.acqLimit : null,
+           rows: rows.slice(0, 12), nRec: rows.length };
+}
+// Journal d'observation : une fois par jour (le premier rafraîchissement du jour fantasy), en ajout seulement.
+// Sert à comparer plus tard les recommandations aux ajouts réels de la ligue et aux FP produits ensuite.
+function w0Log_(w) {
+  if (!w) return;
+  const props = PropertiesService.getDocumentProperties(); if (props.getProperty('W0_LOG_DAY') === w.day) return;
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = txSheet_(ss, W0.LOG, ['jour fantasy', 'capture (Toronto)', 'pire patineur', 'FP/m pire', 'acquisitions restantes', 'rang agents libres', 'joueur recommandé', 'id LNH', 'FP/m Xavier', 'écart', 'disponibilité', 'traité le', 'statut ESPN', 'actionnable']);
+  const cap = Utilities.formatDate(new Date(), 'America/Toronto', "yyyy-MM-dd'T'HH:mm:ss");
+  const rows = w.rows.length ? w.rows.map(r => [w.day, cap, w.worst.name, w.worst.x, w.left == null ? '' : w.left, r.rank, r.name, r.id, r.x, r.gap, r.dispo, r.wv || '', r.status, r.act ? 'oui' : 'non'])
+                             : [[w.day, cap, w.worst.name, w.worst.x, w.left == null ? '' : w.left, '', '(aucune recommandation)', '', '', '', '', '', '', '']];
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, 14).setValues(rows);
+  props.setProperty('W0_LOG_DAY', w.day);
+}
