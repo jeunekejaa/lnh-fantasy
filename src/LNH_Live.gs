@@ -1643,6 +1643,8 @@ function archiveTx_(ss, mode) {
   const fmt = ms => ms ? Utilities.formatDate(new Date(ms), tz, "yyyy-MM-dd'T'HH:mm:ss") : '';
   if (mode === 'auto' && now.getTime() - +(props.getProperty('TX_ARCH_TS') || 0) < TX_ARCH.EVERY_MIN * 60000) return { skipped: true };
   const cap = fmt(now.getTime()), log = { cap: cap, source: mode, http: {}, fetched: 0, written: 0, err: '' };
+  const lock = LockService.getDocumentLock();                              // jamais deux captures en même temps
+  if (!lock.tryLock(30000)) return { skipped: 'capture déjà en cours' };
   try {
     const H = 'https://' + ESPN_HOSTS[0] + '/apis/v3/games/fhl/seasons/' + CONFIG.ESPN_SEASON + '/segments/0/leagues/' + CONFIG.ESPN_LEAGUE_ID;
     const st = JSON.parse(UrlFetchApp.fetch(H + '?view=mStatus', espnOptions_(true)).getContentText()).status || {};
@@ -1662,10 +1664,9 @@ function archiveTx_(ss, mode) {
     }
     log.fetched = Object.keys(all).length;
     const names = espnNames_();
-    let sh = ss.getSheetByName(TX_ARCH.SHEET);
-    if (!sh) { sh = ss.insertSheet(TX_ARCH.SHEET); sh.getRange(1, 1, 1, TX_ARCH.HEAD.length).setValues([TX_ARCH.HEAD]); sh.setFrozenRows(1); }
+    const sh = txSheet_(ss, TX_ARCH.SHEET, TX_ARCH.HEAD);
     const n0 = sh.getLastRow(), seen = {};
-    if (n0 > 1) sh.getRange(2, 1, n0 - 1, 1).getValues().forEach(r => { seen[r[0]] = 1; });
+    sh.getRange(1, 1, n0, 1).getValues().forEach(r => { seen[r[0]] = 1; });   // toutes les lignes (l'en-tête n'est pas une clé)
     const rows = [];
     Object.keys(all).forEach(k => {
       const t = all[k], items = (t.items && t.items.length) ? t.items : [null];
@@ -1681,8 +1682,21 @@ function archiveTx_(ss, mode) {
     log.written = rows.length;
     props.setProperty('TX_ARCH_TS', String(now.getTime()));
   } catch (e) { log.err = e.message; }
-  let lg = ss.getSheetByName(TX_ARCH.LOG);
-  if (!lg) { lg = ss.insertSheet(TX_ARCH.LOG); lg.getRange(1, 1, 1, 7).setValues([['capture (Toronto)', 'source', 'jours de pointage lus', 'réponses HTTP', 'transactions reçues', 'nouvelles lignes', 'erreur']]); lg.setFrozenRows(1); }
-  lg.appendRow([log.cap, log.source, log.periods || '', JSON.stringify(log.http), log.fetched, log.written, log.err]);
+  try {
+    const lg = txSheet_(ss, TX_ARCH.LOG, ['capture (Toronto)', 'source', 'jours de pointage lus', 'réponses HTTP', 'transactions reçues', 'nouvelles lignes', 'erreur']);
+    lg.getRange(lg.getLastRow() + 1, 1, 1, 7).setValues([[log.cap, log.source, log.periods || '', JSON.stringify(log.http), log.fetched, log.written, log.err]]);
+  } finally { lock.releaseLock(); }
   return log;
+}
+
+// Onglet du journal avec son en-tête garanti en ligne 1. S'il manque (onglet vide, ou données écrites dès la ligne 1),
+// on INSÈRE une ligne au-dessus : aucune donnée n'est effacée ni modifiée.
+function txSheet_(ss, name, head) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) { try { sh = ss.insertSheet(name); } catch (e) { SpreadsheetApp.flush(); sh = ss.getSheetByName(name); } }
+  if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, head.length).setValues([head]);
+  else if (String(sh.getRange(1, 1).getValue()) !== head[0]) { sh.insertRowBefore(1); sh.getRange(1, 1, 1, head.length).setValues([head]); }
+  if (sh.getFrozenRows() !== 1) sh.setFrozenRows(1);
+  SpreadsheetApp.flush();
+  return sh;
 }
