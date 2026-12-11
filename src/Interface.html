@@ -2721,20 +2721,23 @@ function vWeek() {
 }
 // ---------- Rôles sur la glace (feuilles de présences, 3 derniers matchs vs 3 d'avant) — info seulement, pas dans la projection ----------
 function roleOf(p) { return D.roles && p && p.id != null ? D.roles[p.id] || D.roles[String(p.id)] : null; }
-function ppUnit(r) { return !r || r.pp === 99 || r.share < 0.12 ? 0 : r.share >= 0.45 && r.pp <= 5 ? 1 : 2; }
+// Vague d'AN selon les présences : 1re si 48 % et plus du temps d'AN de l'équipe (et parmi les 5 premiers), 2e sous 38 % (ou hors des 5 premiers).
+// Entre 38 et 48 % : zone grise (certaines équipes partagent presque également) : null, et aucune flèche de promotion ou de recul.
+function ppUnit(r) { if (!r || r.pp === 99 || r.share < 0.12) return 0; if (r.share >= 0.48 && r.pp <= 5) return 1; if (r.share < 0.38 || r.pp > 5) return 2; return null; }
 function roleChange(p) {
   const r = roleOf(p); if (!r) return null;
   const now = ppUnit(r), prev = r.sharePrev == null ? null : ppUnit({ pp: r.ppPrev == null ? 99 : r.ppPrev, share: r.sharePrev });
   const m0 = (r.matesPrev || []).slice().sort().join('|'), m1 = (r.mates || []).slice().sort().join('|');
   const newMates = r.matesPrev && m0 !== m1 ? (r.mates || []).filter(x => (r.matesPrev || []).indexOf(x) < 0) : [];
-  return { r: r, now: now, prev: prev, up: prev != null && now && (prev === 0 || now < prev), down: prev != null && prev && (now === 0 || now > prev), newMates: newMates };
+  const clear = now != null && prev != null;
+  return { r: r, now: now, prev: prev, up: clear && now > 0 && (prev === 0 || now < prev), down: clear && prev > 0 && (now === 0 || now > prev), newMates: newMates };
 }
 function roleLines(p) {
   const c = roleChange(p); if (!c) return [];
   const r = c.r, L = [], U = ['pas sur l’AN', '1re vague', '2e vague'];
   if (p.lq && Math.abs(p.lq) >= 0.1) L.push(`<b>Trio au dernier match :</b> ${p.lq > 0 ? 'meilleur' : 'moins bon'} que ses compagnons habituels (${p.lq > 0 ? '+' : ''}${Math.round(p.lq * 100)} %) → attaque ${p.lq > 0 ? '+' : ''}${Math.round(p.lq * 10)} % dans sa projection (retenu par le backtest).`);
   if (p.inj) L.push(`<b>🚨 Joue peut-être blessé :</b> ${n1(r.toi / 60)} min/match sur ses 3 derniers matchs, 20 % et plus sous son temps habituel. Le modèle baisse sa projection (réglage retenu par le backtest).`);
-  L.push(`<b>Avantage numérique (3 derniers matchs) :</b> ${U[c.now]}${c.now ? ` — ${Math.round(r.ppm / 6) / 10} min/match, ${Math.round(r.share * 100)} % du temps d’AN de son équipe` : ''}${c.up ? ' <span class="chip good">promu</span>' : c.down ? ' <span class="chip bad">rétrogradé</span>' : ''}.`);
+  L.push(`<b>Avantage numérique (3 derniers matchs) :</b> ${c.now == null ? 'entre la 1re et la 2e vague' : U[c.now]}${c.now !== 0 ? ` — ${Math.round(r.ppm / 6) / 10} min/match, ${Math.round(r.share * 100)} % du temps d’AN de son équipe` : ''}${c.up ? ' <span class="chip good">promu</span>' : c.down ? ' <span class="chip bad">rétrogradé</span>' : ''}.`);
   if (r.mates && r.mates.length) L.push(`<b>${p.grp === 'D' ? 'Partenaire de paire' : 'À 5 c. 5 avec'} :</b> ${r.mates.map(esc).join(' et ')}${c.newMates.length ? ` <span class="chip blue">nouveau</span> <span class="muted">(avant : ${(r.matesPrev || []).map(esc).join(', ')})</span>` : ''}.`);
   return L;
 }
@@ -3449,7 +3452,10 @@ function infoNews(p) {
   });
   if (p.grp !== 'G' && D.roles) {
     const c = roleChange(p), U = ['pas sur l’AN', '1re vague', '2e vague'];
-    if (c && (c.up || c.down)) L.push(chip(c.up ? '▲ AN' : '▼ AN', c.up ? 'good' : 'bad') + `Avantage numérique : ${U[c.prev]} → <b>${U[c.now]}</b>${c.now ? ` (${Math.round(c.r.share * 100)} % du temps d’AN de son équipe)` : ''} <span class="muted">3 derniers matchs vs 3 d’avant · feuilles de présences LNH</span>`);
+    const dfo = ln && ln[1] ? String(ln[1]) : '';
+    const clash = c && dfo && ((c.down && dfo === 'pp1') || (c.up && dfo !== 'pp1'));
+    if (c && (c.up || c.down) && !clash) L.push(chip(c.up ? '▲ AN' : '▼ AN', c.up ? 'good' : 'bad') + `Avantage numérique : ${U[c.prev]} → <b>${U[c.now]}</b>${c.now ? ` (${Math.round(c.r.share * 100)} % du temps d’AN de son équipe)` : ''} <span class="muted">3 derniers matchs vs 3 d’avant · feuilles de présences LNH</span>`);
+    if (clash) L.push(chip('AN') + `Aujourd’hui : <b>${LNAME[dfo] || dfo}</b> selon DailyFaceoff, alors que ses 3 derniers matchs ressemblaient plutôt à la ${U[c.now]} (${Math.round(c.r.share * 100)} % du temps d’AN de son équipe). <span class="muted">On se fie à DailyFaceoff pour ce soir.</span>`);;
     if (c && c.newMates.length) L.push(chip('trio') + `Nouveaux compagnons : <b>${c.r.mates.map(esc).join(' et ')}</b> <span class="muted">(avant : ${(c.r.matesPrev || []).map(esc).join(', ')})</span>`);
   }
   if (p.grp === 'G') {
