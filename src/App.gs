@@ -2210,19 +2210,23 @@ function w0Compute_(snap) {
   const unt = ((snap.untouch || {})[snap.me]) || [], pg = p => (p.perGame != null ? p.perGame : p.model);
   const mine = me.players.filter(p => p.grp !== 'G' && pg(p) != null && unt.indexOf(p.name) < 0 && !W0.INJ.test(p.status || ''));
   if (!mine.length) return null;
-  const worst = mine.reduce((a, b) => (pg(b) < pg(a) ? b : a));
+  // par position : un attaquant libre remplace ton pire attaquant, un défenseur ton pire défenseur (ta ligue exige 10 A et 6 D)
+  const worstOf = g => { const L = mine.filter(p => p.grp === g); return L.length ? L.reduce((a, b) => (pg(b) < pg(a) ? b : a)) : null; };
+  const WG = { F: worstOf('F'), D: worstOf('D') };
   const acq = snap.espn || {}, left = acq.acqLimit != null && acq.acqUsed != null ? Math.max(0, acq.acqLimit - acq.acqUsed) : null;
   const fa = (snap.waivers || []).filter(p => p.grp !== 'G' && !W0.AVOID[p.name] && pg(p) != null && (p.gp || 0) >= W0.MIN_GP).sort((x, y) => pg(y) - pg(x));
   const rows = [];
   fa.forEach((p, i) => {
+    const worst = WG[p.grp]; if (!worst) return;
     const gap = pg(p) - pg(worst); if (gap <= W0.MARGIN) return;
     const inj = W0.INJ.test(p.status || ''), dtd = p.status === 'DAY_TO_DAY';
     const dispo = p.wv ? 'ballottage' : 'libre';
     const act = !inj && (left == null || left > 0);
-    rows.push({ name: p.name, id: p.id, grp: p.grp, nhl: p.nhl, rank: i + 1, x: Math.round(pg(p) * 100) / 100, gap: Math.round(gap * 100) / 100,
+    rows.push({ name: p.name, id: p.id, grp: p.grp, nhl: p.nhl, rank: i + 1, out: worst.name, outX: Math.round(pg(worst) * 100) / 100, x: Math.round(pg(p) * 100) / 100, gap: Math.round(gap * 100) / 100,
                 dispo: dispo, wv: p.wv || null, inj: inj, dtd: dtd, status: p.status || '', act: act, own: p.own != null ? p.own : null });
   });
-  return { day: snap.fday, margin: W0.MARGIN, worst: { name: worst.name, id: worst.id, x: Math.round(pg(worst) * 100) / 100 }, left: left, limit: acq.acqLimit != null ? acq.acqLimit : null,
+  const wo = g => WG[g] ? { name: WG[g].name, id: WG[g].id, x: Math.round(pg(WG[g]) * 100) / 100 } : null;
+  return { day: snap.fday, margin: W0.MARGIN, worst: wo('F'), worstD: wo('D'), left: left, limit: acq.acqLimit != null ? acq.acqLimit : null,
            rows: rows.slice(0, 12), nRec: rows.length };
 }
 // Journal d'observation : une fois par jour (le premier rafraîchissement du jour fantasy), en ajout seulement.
@@ -2231,10 +2235,10 @@ function w0Log_(w) {
   if (!w) return;
   const props = PropertiesService.getDocumentProperties(); if (props.getProperty('W0_LOG_DAY') === w.day) return;
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sh = txSheet_(ss, W0.LOG, ['jour fantasy', 'capture (Toronto)', 'pire patineur', 'FP/m pire', 'acquisitions restantes', 'rang agents libres', 'joueur recommandé', 'id LNH', 'FP/m Xavier', 'écart', 'disponibilité', 'traité le', 'statut ESPN', 'actionnable']);
+  const sh = txSheet_(ss, W0.LOG, ['jour fantasy', 'capture (Toronto)', 'joueur à remplacer', 'FP/m à remplacer', 'acquisitions restantes', 'rang agents libres', 'joueur recommandé', 'id LNH', 'FP/m Xavier', 'écart', 'disponibilité', 'traité le', 'statut ESPN', 'actionnable']);
   const cap = Utilities.formatDate(new Date(), 'America/Toronto', "yyyy-MM-dd'T'HH:mm:ss");
-  const rows = w.rows.length ? w.rows.map(r => [w.day, cap, w.worst.name, w.worst.x, w.left == null ? '' : w.left, r.rank, r.name, r.id, r.x, r.gap, r.dispo, r.wv || '', r.status, r.act ? 'oui' : 'non'])
-                             : [[w.day, cap, w.worst.name, w.worst.x, w.left == null ? '' : w.left, '', '(aucune recommandation)', '', '', '', '', '', '', '']];
+  const rows = w.rows.length ? w.rows.map(r => [w.day, cap, r.out, r.outX, w.left == null ? '' : w.left, r.rank, r.name, r.id, r.x, r.gap, r.dispo, r.wv || '', r.status, r.act ? 'oui' : 'non'])
+                             : [[w.day, cap, (w.worst || {}).name || '', (w.worst || {}).x || '', w.left == null ? '' : w.left, '', '(aucune recommandation)', '', '', '', '', '', '', '']];
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, 14).setValues(rows);
   props.setProperty('W0_LOG_DAY', w.day);
 }
