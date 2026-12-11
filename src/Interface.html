@@ -3453,7 +3453,7 @@ function infoNews(p) {
   if (p.grp !== 'G' && D.roles) {
     const c = roleChange(p), U = ['pas sur l’AN', '1re vague', '2e vague'];
     const dfo = ln && ln[1] ? String(ln[1]) : '';
-    const clash = c && dfo && ((c.down && dfo === 'pp1') || (c.up && dfo !== 'pp1'));
+    const clash = c && dfo && ((c.down && dfo === 'pp1') || (c.up && c.now === 1 && dfo !== 'pp1'));
     if (c && (c.up || c.down) && !clash) L.push(chip(c.up ? '▲ AN' : '▼ AN', c.up ? 'good' : 'bad') + `Avantage numérique : ${U[c.prev]} → <b>${U[c.now]}</b>${c.now ? ` (${Math.round(c.r.share * 100)} % du temps d’AN de son équipe)` : ''} <span class="muted">3 derniers matchs vs 3 d’avant · feuilles de présences LNH</span>`);
     if (clash) L.push(chip('AN') + `Aujourd’hui : <b>${LNAME[dfo] || dfo}</b> selon DailyFaceoff, alors que ses 3 derniers matchs ressemblaient plutôt à la ${U[c.now]} (${Math.round(c.r.share * 100)} % du temps d’AN de son équipe). <span class="muted">On se fie à DailyFaceoff pour ce soir.</span>`);;
     if (c && c.newMates.length) L.push(chip('trio') + `Nouveaux compagnons : <b>${c.r.mates.map(esc).join(' et ')}</b> <span class="muted">(avant : ${(c.r.matesPrev || []).map(esc).join(', ')})</span>`);
