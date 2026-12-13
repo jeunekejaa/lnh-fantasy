@@ -1451,7 +1451,7 @@ function stratTiming() {
     ${sell.length ? `<div class="tbl"><table>${head}${sell.slice(0, 8).map(p => row(p, D.me)).join('')}</table></div>` : '<div class="muted small">Aucun de tes joueurs n’est 20 % au-dessus de sa vraie valeur.</div>'}
     <div class="lbl" style="margin:12px 0 6px">Acheter bas : joueurs adverses sous-évalués</div>
     ${buy.length ? `<div class="tbl"><table>${head}${buy.slice(0, 8).map(x => row(x[0], x[1])).join('')}</table></div>` : '<div class="muted small">Aucun joueur adverse 20 % sous sa vraie valeur.</div>'}
-    <div class="legend"><span>Labo, 10 saisons (23 500 cas) : un joueur 20 % ou plus au-dessus du modèle produit ensuite 0,6 à 0,8 FP/match de moins que ce qu’il montre ; le modèle, lui, reste juste dans chaque groupe. Les gérants jugent sur « Vu ».</span><span>Jamais d’échange avec « ${esc((D.teams.find(t => NO_TRADE.test(t.team)) || {}).team || '—')} » · Snuggerud jamais proposé.</span></div></div>`;
+    <div class="legend"><span>Labo, 10 saisons (23 500 cas) : un joueur 20 % ou plus au-dessus du modèle produit ensuite 0,6 à 0,8 FP/match de moins que ce qu’il montre ; le modèle, lui, reste juste dans chaque groupe. Les gérants jugent sur « Vu ».</span><span>Jamais d’échange avec « ${esc((D.teams.find(t => NO_TRADE.test(t.team)) || {}).team || '—')} » · ${lnk('Jimmy Snuggerud')} jamais proposé.</span></div></div>`;
 }
 // Essai · analystes à jour (HashtagHockey, projections « reste de la saison ») : une photo par semaine, jugée contre le réel
 function stratHH() {
