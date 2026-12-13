@@ -369,6 +369,8 @@ function render() {
   document.querySelectorAll('[data-recap-reload]').forEach(b => b.onclick = () => { delete RECAP[+b.dataset.recapReload]; render(); });
   enableSorting();
   espnNames($('#view'));
+  linkPlayers($('#view'));
+  if (!PN_OBS.on) { PN_OBS.observe($('#view'), { childList: true, subtree: true }); PN_OBS.observe($('#psheet'), { childList: true, subtree: true }); PN_OBS.on = true; }
   mobileFit($('#view'));
 }
 // ---------- Téléphone : ajuste chaque tableau à la largeur de l'écran ----------
@@ -441,6 +443,58 @@ function espnNames(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { let t = n.nodeValue, c = false; pairs.forEach(k => { if (t.indexOf(k) >= 0) { t = t.split(k).join(N[k]); c = true; } }); if (c) n.nodeValue = t; }
 }
+
+// ---------- Noms de joueurs cliquables partout ----------
+// Après chaque affichage (onglets, fiche, nouvelles, récaps…), tout nom complet d'un joueur connu (alignements + joueurs libres)
+// devient cliquable et ouvre sa fiche. Ignore les menus, boutons, cases à cocher, en-têtes de tri et les noms déjà cliquables.
+let PNX = null;
+function playerIndex() {
+  if (PNX && PNX.k === D.updated) return PNX;
+  const by = {};
+  (D.teams || []).forEach(t => t.players.forEach(p => { if (p && p.name && !by[p.name]) by[p.name] = Object.assign({ owner: t.team }, p); }));
+  (D.waivers || []).forEach(p => { if (p && p.name && !by[p.name]) by[p.name] = p; });
+  const names = Object.keys(by).filter(n => n.length >= 5 && n.indexOf(' ') > 0).sort((a, b) => b.length - a.length);
+  const esc_ = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let rx = null;
+  try { rx = names.length ? new RegExp('(?<![\\p{L}\\p{N}])(' + names.map(esc_).join('|') + ')(?![\\p{L}\\p{N}])', 'gu') : null; }
+  catch (e) { rx = names.length ? new RegExp('\\b(' + names.map(esc_).join('|') + ')\\b', 'g') : null; }
+  PNX = { k: D.updated, by: by, rx: rx };
+  return PNX;
+}
+const PN_SKIP = 'a,button,select,option,textarea,input,label,th,script,style,svg,.pn,[data-pi],[data-pn],[data-nolink],#teamsel';
+let PN_BUSY = false;
+function linkPlayers(root) {
+  if (!root || !D || PN_BUSY) return;
+  const X = playerIndex(); if (!X.rx) return;
+  PN_BUSY = true;
+  try {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), todo = [];
+    let n;
+    while ((n = w.nextNode())) {
+      const el = n.parentElement;
+      if (!el || !n.nodeValue || n.nodeValue.length < 5 || el.closest(PN_SKIP)) continue;
+      X.rx.lastIndex = 0; if (X.rx.test(n.nodeValue)) todo.push(n);
+    }
+    todo.forEach(n => {
+      const t = n.nodeValue, frag = document.createDocumentFragment(); let last = 0, m;
+      X.rx.lastIndex = 0;
+      while ((m = X.rx.exec(t))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+        const sp = document.createElement('span'); sp.className = 'pn'; sp.dataset.pn = m[1]; sp.textContent = m[1];
+        frag.appendChild(sp); last = m.index + m[1].length;
+      }
+      if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  } finally { PN_BUSY = false; }
+}
+// tout contenu ajouté plus tard (nouvelles chargées, récaps, fiche) est relié aussi
+const PN_OBS = new MutationObserver(() => { if (PN_BUSY) return; clearTimeout(PN_OBS.t); PN_OBS.t = setTimeout(() => { linkPlayers($('#view')); linkPlayers($('#psheet')); }, 30); });
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-pn]'); if (!el) return;
+  const p = playerIndex().by[el.dataset.pn]; if (!p) return;
+  e.preventDefault(); e.stopPropagation(); openSheet(p);
+}, true);
 
 // Force si tout le monde était en santé : même meilleur alignement que la Force, mais aucun blessé retiré ni réduit
 function healthyPower(t) {
@@ -1871,6 +1925,7 @@ function openSheet(p) {
   $('#psheet').innerHTML = sheetHtml(p);
   espnNames($('#psheet'));
   bindSheet();
+  linkPlayers($('#psheet'));
   $('#ps').classList.add('on'); $('#ps').scrollTop = 0; document.body.style.overflow = 'hidden';
 }
 const kp = (v, l, t) => `<div class="kpi"${t ? ` title="${esc(t)}"` : ''}><div class="v">${v}</div><div class="l">${l}</div></div>`;
