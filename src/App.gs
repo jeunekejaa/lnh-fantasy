@@ -700,6 +700,7 @@ function simulate_(teamsOut, sched) {
 function buildAppSnapshot_(ss, teams, players, index, aliases) {
   mark_('Équipes LNH actuelles');
   try { INJ = injuries_(); } catch (e) { INJ = null; WARN.push('Blessures (dates de retour) : ' + e.message); }
+  try { INJ_FIRST = injFirstSeen_(); } catch (e) { INJ_FIRST = {}; }
   try { CUR_TEAMS = currentTeams_(); } catch (e) { CUR_TEAMS = null; WARN.push('Équipes LNH actuelles : ' + e.message); }
   // présences sur la glace d'abord : le drapeau « joue blessé » (temps de jeu −20 % sur 3 matchs) en a besoin
   mark_('Présences sur la glace');
@@ -787,6 +788,8 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
       liveLeft: sch.liveLeft && sch.liveLeft[team] != null ? sch.liveLeft[team] : null,
       id: p ? p.id : null,
       ret: ret, injT: ij ? ij.t : (absN >= 3 ? 'Absent' : null), injC: ij ? ij.c : (absN >= 3 ? 'N’a pas joué les ' + absN + ' derniers matchs de son équipe' : null), absN: absN || undefined, lq: m.lq || 0,
+      injD: ij && ij.d ? ij.d : undefined, injL: ij && ij.l ? ij.l : undefined, injDet: ij && ij.dt ? ij.dt : undefined, injSide: ij && ij.sd ? ij.sd : undefined,
+      injFirst: ij && INJ_FIRST[norm_(name)] ? INJ_FIRST[norm_(name)] : undefined,
       x: playerSheet_(g, p, m, p ? mp[p.id] : null, gafPrior, pjPrior, team)
     };
   };
@@ -1120,7 +1123,7 @@ let INJ = null;
 const addDays_ = (d, n) => ymd_(new Date(new Date(d + 'T12:00:00Z').getTime() + n * 86400000));
 const dayDiff_ = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);
 function injuries_() {
-  const cache = CacheService.getScriptCache(), hit = cache.get('INJ');
+  const cache = CacheService.getScriptCache(), hit = cache.get('INJ2');
   if (hit) return JSON.parse(hit);
   // site.web.api : site.api refuse les serveurs de Google (403)
   let r = UrlFetchApp.fetch('https://site.web.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries', { muteHttpExceptions: true });
@@ -1129,9 +1132,10 @@ function injuries_() {
   const out = {};
   (JSON.parse(r.getContentText()).injuries || []).forEach(t => (t.injuries || []).forEach(i => {
     const a = i.athlete || {}, d = i.details || {}; if (!a.displayName) return;
-    out[norm_(a.displayName)] = { r: d.returnDate ? String(d.returnDate).slice(0, 10) : '', t: d.type || '', s: (d.fantasyStatus && d.fantasyStatus.abbreviation) || i.status || '', c: String(i.shortComment || '').slice(0, 220) };
+    out[norm_(a.displayName)] = { r: d.returnDate ? String(d.returnDate).slice(0, 10) : '', t: d.type || '', s: (d.fantasyStatus && d.fantasyStatus.abbreviation) || i.status || '', c: String(i.shortComment || '').slice(0, 220),
+      d: i.date ? String(i.date).slice(0, 10) : '', l: d.location || '', dt: d.detail || '', sd: d.side || '' };
   }));
-  try { cache.put('INJ', JSON.stringify(out), 3600); } catch (e) {}
+  try { cache.put('INJ2', JSON.stringify(out), 3600); } catch (e) {}
   return out;
 }
 // Part d'une semaine (s → e) où un joueur est disponible, selon sa date de retour estimée
@@ -2241,4 +2245,18 @@ function w0Log_(w) {
                              : [[w.day, cap, (w.worst || {}).name || '', (w.worst || {}).x || '', w.left == null ? '' : w.left, '', '(aucune recommandation)', '', '', '', '', '', '', '']];
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, 14).setValues(rows);
   props.setProperty('W0_LOG_DAY', w.day);
+}
+
+
+// Date d'annonce d'une blessure : moment où elle est apparue chez ESPN, selon le journal LAB Blessures (dernier « nouveau » pour ce joueur).
+// Les blessés déjà présents au premier passage du journal (10 déc. 2026) n'ont pas de date d'annonce connue : on ne l'invente pas.
+let INJ_FIRST = {};
+function injFirstSeen_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('LAB Blessures'); if (!sh || sh.getLastRow() < 3) return {};
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues();
+  const first = v.reduce((m, r) => (r[0] && (!m || r[0] < m) ? r[0] : m), '');
+  const out = {};
+  v.forEach(r => { if (r[1] === 'nouveau' && r[0] > first && r[3]) { const k = norm_(r[3]); if (!out[k] || r[0] > out[k]) out[k] = r[0]; } });
+  Object.keys(out).forEach(k => { out[k] = out[k].slice(0, 10); });
+  return out;
 }
