@@ -444,6 +444,9 @@ function espnNames(root) {
   while ((n = w.nextNode())) { let t = n.nodeValue, c = false; pairs.forEach(k => { if (t.indexOf(k) >= 0) { t = t.split(k).join(N[k]); c = true; } }); if (c) n.nodeValue = t; }
 }
 
+// nom de famille cliquable : affiche le nom de famille, ouvre la fiche du joueur (nom complet)
+const lnk = n => { n = String(n || ''); return '<span class="pn" data-pn="' + esc(n) + '">' + esc(n.split(' ').slice(-1)[0]) + '</span>'; };
+
 // ---------- Noms de joueurs cliquables partout ----------
 // Après chaque affichage (onglets, fiche, nouvelles, récaps…), tout nom complet d'un joueur connu (alignements + joueurs libres)
 // devient cliquable et ouvre sa fiche. Ignore les menus, boutons, cases à cocher, en-têtes de tri et les noms déjà cliquables.
@@ -832,7 +835,7 @@ function qfWhy(m, steps) {
   days.forEach(d => { steps.filter(x => x.from === d).forEach(x => { r = r.filter(q => q !== x.w).concat([x.p]); }); rosterOn[d] = r; });
   const busy = d => { const L = dayLineup(rosterOn[d], d); return L.free.F + L.free.U === 0; };
   const nPlay = d => m.players.concat(steps.map(x => x.p)).filter(q => rosterOn[d].indexOf(q) >= 0 && q.grp !== 'G' && !OUT[q.status] && playsNow(q, d)).length;
-  const lastN = p => esc(p.name.split(' ').slice(-1)[0]);
+  const lastN = p => lnk(p.name);
   steps.forEach((x, i) => {
     const end = steps.slice(i + 1).find(y => y.w === x.p), span = days.filter(d => d >= x.from && (!end || d < end.from));
     const mine = span.filter(d => inLine(x.p, rosterOn[d], d));
@@ -896,9 +899,9 @@ function irReturns(m) {
 }
 function irCard(ir) {
   if (!ir || !ir.list.length) return '';
-  const ln = p => esc(p.name.split(' ').slice(-1)[0]);
+  const ln = p => lnk(p.name);
   const when = b => b.status === 'DAY_TO_DAY' ? 'il est passé à « incertain » chez ESPN : il n’est normalement plus admissible à l’IR' : !OUT[b.status] ? 'il est rétabli' : b.ret && b.ret <= todayStr() ? 'retour prévu aujourd’hui, pas encore confirmé par ESPN' : 'retour prévu ' + dLabel(b.ret);
-  const why = o => `${o.n ? `dans ton alignement ${o.n} fois d’ici dimanche` : 'n’entre pas dans ton alignement d’ici dimanche'} · ${f2(o.w.model)} FP par match${o.wk > 0.05 ? ` · coûte ${f1(o.wk)} FP cette semaine` : ' · ne coûte rien cette semaine'}${o.cover && o.cover.length ? ` (${o.cover.map(c => dLabel(c.d).split(' ')[0].replace('.', '') + ', ' + esc(c.by.name.split(' ').slice(-1)[0]) + ' prendrait sa place').join(' ; ')})` : ''}`;
+  const why = o => `${o.n ? `dans ton alignement ${o.n} fois d’ici dimanche` : 'n’entre pas dans ton alignement d’ici dimanche'} · ${f2(o.w.model)} FP par match${o.wk > 0.05 ? ` · coûte ${f1(o.wk)} FP cette semaine` : ' · ne coûte rien cette semaine'}${o.cover && o.cover.length ? ` (${o.cover.map(c => dLabel(c.d).split(' ')[0].replace('.', '') + ', ' + lnk(c.by.name) + ' prendrait sa place').join(' ; ')})` : ''}`;
   return `<div class="card" style="border-color:var(--warn)"><h2>🩹 Retour de blessure</h2>
     ${ir.list.map(x => `<div style="margin:8px 0;line-height:1.5"><div><b>${pname(x.b)}</b> revient (${when(x.b)}). Il est dans ta réserve des blessés : pour l’aligner, il doit reprendre une de tes 21 places.</div>
       ${x.irSwap ? `<div style="font-size:17px;margin-top:4px">☐ Mets <b>${pname(x.irSwap)}</b> (${esc({ OUT: 'absent', INJURY_RESERVE: 'IR' }[x.irSwap.status])}) à la réserve des blessés à sa place — personne à retirer.</div>`
@@ -960,9 +963,9 @@ function qfToday(pl, A, m, best1) {
     ${later.length ? `<details style="margin-top:10px"><summary class="small">Ensuite : ${later.length} move${later.length > 1 ? 's' : ''} d’ici dimanche ▾</summary>${qfSteps({ steps: later }, m, pl.steps)}</details>` : ''}
     <div class="small muted" style="margin-top:8px">Plan : <b>${esc(pl.lab)}</b> · ${sg1(pl.week)} FP cette semaine · ${sg0(pl.season)} sur la saison · ${pl.n} transaction${pl.n > 1 ? 's' : ''}</div>
     ${best1 && now[0] && best1.p !== now[0].p ? (() => { const nx = pl.steps.find(y => y.w === now[0].p);
-      return `<div class="small" style="margin-top:8px;line-height:1.5;border-top:1px solid var(--line);padding-top:8px"><b>Pourquoi ${esc(now[0].p.name.split(' ').slice(-1)[0])} et pas ${esc(best1.p.name.split(' ').slice(-1)[0])}</b> (le n° 1 de « Si tu fais un seul move ») ?
-        ${nx ? `Le plan est une suite de moves : ${esc(now[0].p.name.split(' ').slice(-1)[0])} joue ce soir, puis <b>${esc(nx.p.name)}</b> prend sa place ${dLabel(nx.from)}.` : 'Le plan combine plusieurs moves.'}
-        Au total : <b>${sg1(pl.week)} FP</b> cette semaine, contre ${sg1(best1.week)} si tu fais seulement ${esc(best1.w.name.split(' ').slice(-1)[0])} → ${esc(best1.p.name.split(' ').slice(-1)[0])} (1 transaction).</div>`; })() : ''}</div>`;
+      return `<div class="small" style="margin-top:8px;line-height:1.5;border-top:1px solid var(--line);padding-top:8px"><b>Pourquoi ${lnk(now[0].p.name)} et pas ${lnk(best1.p.name)}</b> (le n° 1 de « Si tu fais un seul move ») ?
+        ${nx ? `Le plan est une suite de moves : ${lnk(now[0].p.name)} joue ce soir, puis <b>${esc(nx.p.name)}</b> prend sa place ${dLabel(nx.from)}.` : 'Le plan combine plusieurs moves.'}
+        Au total : <b>${sg1(pl.week)} FP</b> cette semaine, contre ${sg1(best1.week)} si tu fais seulement ${lnk(best1.w.name)} → ${lnk(best1.p.name)} (1 transaction).</div>`; })() : ''}</div>`;
 }
 // toutes les options, une à la fois (patineurs, gardiens du soir, échanges)
 function qfMoves(m, H, left) {
@@ -978,7 +981,7 @@ function qfMoves(m, H, left) {
   const ALL = H === 'hail', baseWk = planFp(m.players, daysAct), dropsK = ALL ? allInDrops(m.players, daysAct) : dropCandidates({ players: m.players });
   faPool(daysWk.length ? daysWk : days2).slice(0, 40).concat(faPoolG(daysWk.length ? daysWk : days2).filter(g => (g.share || 0) >= 0.4)).forEach(p => {
     // une option par joueur à retirer (pas seulement la meilleure) : la liste peut alors comparer « Husso → X » et « Beniers → X »
-    const lastN = x => esc(x.name.split(' ').slice(-1)[0]);
+    const lastN = x => lnk(x.name);
     dropsK.forEach(w => {
       if (leavesHole(m.players, w, p)) return;
       const r = m.players.filter(q => q !== w).concat([p]), wk = planFp(r, daysAct) - baseWk, se = (ltv(p) - ltv(w)) * gpw * wks;
@@ -999,7 +1002,7 @@ function qfMoves(m, H, left) {
     if (best && best.gain > 0.3) {
       const wk = L0.goalies.find(q => q === best.w) ? best.w : null;
       out.push({ t: 'g', p: g, w: best.w, week: best.gain, season: 0, days: [A.d], night: true,
-        why: `${esc(g.name.split(' ').slice(-1)[0])} : ${starterOf(g, A.d) && starterOf(g, A.d).st === 'c' ? 'partant confirmé' : 'partant probable (' + pct(gShare(g, A.d)) + ')'} ${A.d === todayStr() ? 'ce soir' : dLabel(A.d)}${gameWin(g.nhl, A.d) ? ', son équipe gagne ' + pct(gameWin(g.nhl, A.d).p) : ''}. ${best.w.grp === 'G' ? esc(best.w.name.split(' ').slice(-1)[0]) + ' part ' + pct(gShare(best.w, A.d)) + ' de ses matchs.' : ''} À remplacer le lendemain.` });
+        why: `${lnk(g.name)} : ${starterOf(g, A.d) && starterOf(g, A.d).st === 'c' ? 'partant confirmé' : 'partant probable (' + pct(gShare(g, A.d)) + ')'} ${A.d === todayStr() ? 'ce soir' : dLabel(A.d)}${gameWin(g.nhl, A.d) ? ', son équipe gagne ' + pct(gameWin(g.nhl, A.d).p) : ''}. ${best.w.grp === 'G' ? lnk(best.w.name) + ' part ' + pct(gShare(best.w, A.d)) + ' de ses matchs.' : ''} À remplacer le lendemain.` });
     }
   });
   // échanges : pour tes 2 joueurs les plus faibles à long terme, le meilleur retour réaliste
@@ -1173,7 +1176,7 @@ function startChip(p, d) {
   const s = starterOf(p, d), g = gShare(p, d);
   if (s && s.me && s.st === 'c') return '<span class="chip" style="background:#12351f;color:var(--good)">✔ confirmé</span>';
   if (s && s.me) return `<span class="chip warn">probable · ${pct(g)}</span>`;
-  if (s && !s.me) return `<span class="chip" style="color:var(--bad)">${esc(s.n.split(' ').slice(-1)[0])} ${s.st === 'c' ? 'confirmé' : 'probable'}</span>`;
+  if (s && !s.me) return `<span class="chip" style="color:var(--bad)">${lnk(s.n)} ${s.st === 'c' ? 'confirmé' : 'probable'}</span>`;
   return `<span class="chip">incertain · ${pct(g)}</span>`;
 }
 function goalieTonight(m, LTW, acqLeft) {
@@ -1224,7 +1227,7 @@ function goalieTonight(m, LTW, acqLeft) {
     : `${lockInfo(today) ? 'Trop tard pour ce soir (alignement barré).' : 'Aucun match ce soir.'} Pour <b>${dLabel(d)}</b>, décide avant <b>${L.hm}</b>.`) : '';
   const condTxt = cond.length ? `<div class="lbl" style="margin:12px 0 4px">Pari conditionnel</div>${cond.map(x => {
       const late = L && D.gt[d] && D.gt[d][x.o.g.nhl] && new Date(D.gt[d][x.o.g.nhl]) > L.at;
-      return `<div class="small" style="margin:4px 0;line-height:1.5">Si <b>${esc(x.o.g.name)}</b> (${esc(x.o.g.nhl)}) est <b>confirmé avant ${L ? L.hm : 'le verrouillage'}</b>, prends-le : ${f1(x.fpIf)} FP attendus${sureBest ? ` contre ${f1(goalieEV(sureBest.g, d))} pour ${esc(sureBest.g.name.split(' ').slice(-1)[0])}` : ''}. Sinon, ${sureBest ? `prends <b>${esc(sureBest.g.name)}</b>` : 'ne fais rien'}.
+      return `<div class="small" style="margin:4px 0;line-height:1.5">Si <b>${esc(x.o.g.name)}</b> (${esc(x.o.g.nhl)}) est <b>confirmé avant ${L ? L.hm : 'le verrouillage'}</b>, prends-le : ${f1(x.fpIf)} FP attendus${sureBest ? ` contre ${f1(goalieEV(sureBest.g, d))} pour ${lnk(sureBest.g.name)}` : ''}. Sinon, ${sureBest ? `prends <b>${esc(sureBest.g.name)}</b>` : 'ne fais rien'}.
         <span class="muted">Aujourd'hui : ${startChip(x.o.g, d)}${late ? ` · son match commence à ${gTime(x.o.g.nhl, d)}, après le verrouillage : il faut l'annonce avant ${L.hm}` : ''}</span></div>`; }).join('')}` : '';
   // ligne du temps : le move de ce soir, puis le meilleur plan pour la suite (il se fait remplacer dès le lendemain)
   const days = horizonDays(D.weekEnd), rest = days.filter(x => x > d);
@@ -1236,8 +1239,8 @@ function goalieTonight(m, LTW, acqLeft) {
   const noGtot = planFp(R, days.filter(x => x >= d)) + noG.gain, delta = withG - noGtot;
   const step = (lab, txt, g) => `<div style="display:flex;gap:10px;align-items:flex-start;margin:6px 0"><div class="chip" style="flex:0 0 auto;min-width:64px;text-align:center">${lab}</div><div style="flex:1">${txt}${g != null ? ` <b class="up">+${f1(g)}</b>` : ''}</div></div>`;
   const tl = `<div class="lbl" style="margin:12px 0 4px">Ligne du temps</div>
-    ${step(d === today ? 'ce soir' : dLabel(d), `${esc(top.w.name.split(' ').slice(-1)[0])} → <b>${esc(top.g.name)}</b>`, top.gain)}
-    ${pl.steps.map(x => step(dLabel(x.from), `${esc(x.w.name.split(' ').slice(-1)[0])} → <b>${esc(x.p.name)}</b>${x.w === top.g ? ' <span class="small muted">(le gardien a fait sa job : on le remplace)</span>' : ''}`, x.gain)).join('')}
+    ${step(d === today ? 'ce soir' : dLabel(d), `${lnk(top.w.name)} → <b>${esc(top.g.name)}</b>`, top.gain)}
+    ${pl.steps.map(x => step(dLabel(x.from), `${lnk(x.w.name)} → <b>${esc(x.p.name)}</b>${x.w === top.g ? ' <span class="small muted">(le gardien a fait sa job : on le remplace)</span>' : ''}`, x.gain)).join('')}
     <div class="small" style="margin-top:8px">Total d’ici dimanche : <b class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : '−'}${f1(Math.abs(delta))} FP</b> par rapport au meilleur plan sans ce gardien · ${1 + pl.steps.length} transaction${pl.steps.length ? 's' : ''} sur ${acqLeft == null ? 7 : acqLeft} restantes.</div>`;
   const others = opts.filter(o => o !== top).slice(0, 3).map(o => `<div class="small" style="margin:3px 0">${pname(o.g)} <span class="pos">${esc(o.g.nhl)}</span> ${startChip(o.g, d)} <span class="muted">${f1(goalieEV(o.g, d))} FP attendus</span> <b class="up">+${f1(o.gain)}</b></div>`).join('');
   return `<div class="card" style="border-color:#1E4A63"><h2>🥅 Gardiens ${d === today ? 'ce soir' : dLabel(d)}</h2>
@@ -1422,7 +1425,7 @@ function stratLines() {
   const line = x => { const p = mine[x.k] || fa[x.k], u = up(x);
     return `<div class="small" style="margin:5px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:baseline"><span class="chip ${u ? 'good' : 'bad'}">${u ? '▲ promu' : '▼ recule'}</span>${pname(p, mine[x.k] ? D.me : '')}
       <span class="pos">${esc(p.pos)} · ${esc(p.nhl)}</span> <span>${desc(x)}</span> <span class="muted">${esc(dShort(x.d))}${mine[x.k] ? '' : ' · libre, ' + f2(p.model) + ' FP/m'}</span></div>`; };
-  const myNow = me().players.filter(p => lineOf(p)).map(p => `${esc(p.name.split(' ').slice(-1)[0])} ${lineChip(p)}`);
+  const myNow = me().players.filter(p => lineOf(p)).map(p => `${lnk(p.name)} ${lineChip(p)}`);
   return `<div class="card"><h2>Trios du jour</h2>
     ${rows.length ? rows.slice(0, 14).map(line).join('') : '<div class="muted small">Aucun changement de trio ou d’AN pour tes joueurs ou les bons joueurs libres ces 7 derniers jours.</div>'}
     <div class="lbl" style="margin:12px 0 6px">Tes joueurs aujourd’hui</div><div class="small" style="display:flex;flex-wrap:wrap;gap:8px">${myNow.join('') || '—'}</div>
@@ -2381,7 +2384,7 @@ function suggestedTrades() {
     <div id="tsres">${res}</div>
     <details ${give.length && TS.res && TS.key === key ? '' : 'open'} style="margin-top:8px"><summary class="small">Tes joueurs</summary><div style="margin-top:6px">${pick}</div></details>
     <div class="legend"><span>« Acceptable » = selon la réputation (projections des analystes) et les stats réelles qu’il voit, il reçoit au moins autant qu’il donne — en comptant ce que chaque joueur vaut <b>de plus qu’un joueur libre</b> (deux joueurs moyens ne valent pas une vedette), et son alignement ne s’affaiblit pas. Gain = ton meilleur alignement par semaine, projection maison. Les joueurs 🔴 en panne ne sont jamais proposés ; à gain presque égal, les 🟡 malchanceux passent devant.</span>
-    ${povOn() ? '' : `<span>Jamais avec « ${esc((D.teams.find(t => NO_TRADE.test(t.team)) || {}).team || '—')} » · Snuggerud protégé</span>`}</div></div>`;
+    ${povOn() ? '' : `<span>Jamais avec « ${esc((D.teams.find(t => NO_TRADE.test(t.team)) || {}).team || '—')} » · ${lnk('Jimmy Snuggerud')} protégé</span>`}</div></div>`;
 }
 // ---------- « Je veux… » : tu choisis ce que tu veux chez une équipe (et, si tu veux, ce que tu donnes) ; l'app complète ----------
 let WT = { team: '', get: {}, give: {}, res: null, key: '' };
@@ -2620,12 +2623,12 @@ function recapPanel(R, g, live) {
     ${row('Ajouts de la semaine', A.addsFP, B.addsFP, v => f1(v) + ' FP', 'points des joueurs ajoutés, quand alignés')}
     ${row('Points restés sur le banc', A.bench, B.bench, v => f1(v), 'FP faits par des joueurs non alignés')}</table></div>`;
   const perfL = (S, c) => { const L2 = S.list.filter(x => x.d != null && x.gs > 0), up = L2.slice().sort((a, b) => b.d - a.d).filter(x => x.d > 1).slice(0, 3), dn2 = L2.slice().sort((a, b) => a.d - b.d).filter(x => x.d < -1).slice(0, 3);
-    const li = x => `<div class="small" style="margin:3px 0">${esc(x.n.split(' ').slice(-1)[0])}${x.g ? ' <span class="pos">G</span>' : ''} <span class="muted">${f1(x.fp)} FP en ${x.gs} m. (attendu ${f1(x.exp)})</span> <b class="${x.d >= 0 ? 'up' : 'down'}">${sg(x.d)}</b>${x.add ? ' <span class="chip">ajout</span>' : ''}</div>`;
+    const li = x => `<div class="small" style="margin:3px 0">${lnk(x.n)}${x.g ? ' <span class="pos">G</span>' : ''} <span class="muted">${f1(x.fp)} FP en ${x.gs} m. (attendu ${f1(x.exp)})</span> <b class="${x.d >= 0 ? 'up' : 'down'}">${sg(x.d)}</b>${x.add ? ' <span class="chip">ajout</span>' : ''}</div>`;
     return `<div><div class="lbl" style="color:${c};margin-bottom:4px">Au-dessus des attentes</div>${up.map(li).join('') || '<div class="small muted">personne</div>'}
       <div class="lbl" style="color:${c};margin:8px 0 4px">En dessous</div>${dn2.map(li).join('') || '<div class="small muted">personne</div>'}
       ${S.adds.length ? `<div class="lbl" style="color:${c};margin:8px 0 4px">Ajouts (${S.adds.length})</div>${S.adds.map(x => `<div class="small" style="margin:3px 0">${esc(x.n)} <span class="muted">${f1(x.fp)} FP en ${x.gs} m. alignés</span></div>`).join('')}` : ''}
-      ${S.drops.length ? `<div class="small muted" style="margin-top:4px">Retirés : ${S.drops.map(n => esc(n.split(' ').slice(-1)[0])).join(', ')}</div>` : ''}
-      ${S.benchL.length ? `<div class="lbl" style="color:${c};margin:8px 0 4px">Sur le banc</div>${S.benchL.slice(0, 3).map(x => `<div class="small" style="margin:3px 0">${esc(x.n.split(' ').slice(-1)[0])} <span class="muted">${f1(x.fp)} FP non comptés</span></div>`).join('')}` : ''}</div>`; };
+      ${S.drops.length ? `<div class="small muted" style="margin-top:4px">Retirés : ${S.drops.map(n => lnk(n)).join(', ')}</div>` : ''}
+      ${S.benchL.length ? `<div class="lbl" style="color:${c};margin:8px 0 4px">Sur le banc</div>${S.benchL.slice(0, 3).map(x => `<div class="small" style="margin:3px 0">${lnk(x.n)} <span class="muted">${f1(x.fp)} FP non comptés</span></div>`).join('')}` : ''}</div>`; };
   let rest = '';
   const started = !live || (g.pa || 0) + (g.pb || 0) > 0 || A.gsSk + B.gsSk > 0;
   if (!started && calA) rest += `<div style="line-height:1.5">Lundi, l’app prévoyait ${f1(calA.me)} à ${f1(calA.op)} : <b>${calA.p >= 0.5 ? (meA ? 'tu étais favori' : esc(dn(na)) + ' favori') : (meA ? 'ton adversaire était favori' : esc(dn(nb)) + ' favori')} à ${Math.round(Math.max(calA.p, 1 - calA.p) * 100)} %</b>.</div>`;
@@ -2705,7 +2708,7 @@ function outlookPanel(m, ca, cb) {
   const pc = x => Math.round(x * 100) + ' %';
   const needB = (r.live || 0) + a0.mean - (r.oppLive || 0) - b0.mean;   // ce qu'il lui manque, en FP
   const hiB = b0.mean + 1.28 * b0.sd, loA = a0.mean - 1.28 * a0.sd;
-  const mvs = pl => pl.steps.slice(0, 4).map(x => `${esc(x.w.name.split(' ').slice(-1)[0])} → <b>${esc(x.p.name.split(' ').slice(-1)[0])}</b>`).join(', ');
+  const mvs = pl => pl.steps.slice(0, 4).map(x => `${lnk(x.w.name)} → <b>${lnk(x.p.name)}</b>`).join(', ');
   const catchUp = needB > 0 ? `<ul style="margin:6px 0 0 18px;padding:0;line-height:1.55">
       <li><b>Par les ajouts :</b> ${pb.steps.length ? `avec ses ${leftB} acquisitions restantes, son meilleur plan (${mvs(pb)}) rapporte environ <b>+${f1(pb.gain)} FP</b> — ses chances passeraient de ${pc(1 - pNow)} à <b>${pc(1 - P(0, pb.gain))}</b>.` : leftB ? 'aucun ajout ne l’aide vraiment : ses places sont déjà bien remplies.' : 'il n’a plus d’acquisitions cette semaine.'}</li>
       <li><b>Par la chance :</b> il lui manque ${f1(needB)} FP par rapport aux projections. ${isMe ? 'Ses' : 'Les'} joueurs feraient ${f1(hiB - b0.mean)} FP de plus que prévu une semaine sur 10, et ${isMe ? 'les tiens' : 'ceux d’en face'} ${f1(a0.mean - loA)} FP de moins une semaine sur 10.</li>
@@ -2762,7 +2765,7 @@ function vWeek() {
   let planTxt = '';
   if (isMe && !povOn()) try {
     // même calcul que « Que faire » : le plan ★ de l'objectif choisi, plus les gestes de la réserve des blessés
-    const C = qfCore(), pl = C.star ? C.plans.find(x => x.key === C.star) : null, ln = n => esc(n.split(' ').slice(-1)[0]);
+    const C = qfCore(), pl = C.star ? C.plans.find(x => x.key === C.star) : null, ln = n => lnk(n);
     const ir = [].concat(C.IRR ? C.IRR.list.map(x => x.irSwap ? ln(x.irSwap.name) + ' à l’IR' : x.drop ? 'retirer ' + ln(x.drop.w.name) + ' (retour de ' + ln(x.b.name) + ')' : '') : [],
       C.STA ? C.STA.list.map(x => ln(x.h.name) + ' à l’IR' + (x.add ? ' → ' + ln(x.add.p.name) : '')) : []).filter(Boolean);
     const steps = pl && pl.n ? pl.steps : [], n = ir.length + steps.length;
