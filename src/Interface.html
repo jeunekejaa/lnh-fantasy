@@ -2089,11 +2089,11 @@ function injBanner(p) {
   } else if (p.ret) dur = 'Retour estimé : <b>maintenant</b> (date de retour atteinte)';
   else dur = out ? 'Durée inconnue : aucune date de retour annoncée' : dtd ? 'Durée inconnue : évalué match par match' : '';
   const ann = p.injFirst ? 'Annoncé le <b>' + esc(dShort(p.injFirst)) + '</b>' : p.injD ? 'Dernière mise à jour ESPN : ' + esc(dShort(p.injD)) + ' <span class="muted">(date d’annonce inconnue)</span>' : '';
-  const where = [injFr(p.injL || p.injT), p.injDet ? injFr(p.injDet) : '', p.injSide ? '(' + injFr(p.injSide) + ')' : ''].filter(Boolean).join(' ');
+  const where = [injFr(p.injL || p.injT), p.injSide ? '(' + injFr(p.injSide) + ')' : ''].filter(Boolean).join(' ') + (p.injDet && injFr(p.injDet) !== injFr(p.injL || p.injT) ? ' — ' + injFr(p.injDet) : '');
   const what = p.injT === 'Absent' && !p.injL ? 'aucune blessure annoncée par ESPN — ' + esc(p.injC || '') : esc(where || 'non précisée');
   const color = out || susp ? 'var(--bad)' : 'var(--warn, #c90)';
   return '<div class="warnbox" style="border-color:' + color + ';margin:10px 0 12px;line-height:1.55">'
-    + '<div style="font-weight:700;color:' + color + '">' + esc(lab) + (dur ? ' · ' : '') + '</div>' + (dur ? '<div>' + dur + '</div>' : '')
+    + '<div style="font-weight:700;color:' + color + '">' + esc(lab) + '</div>' + (dur ? '<div>' + dur + '</div>' : '')
     + (ann ? '<div class="small">' + ann + '</div>' : '')
     + '<div class="small">Blessure : <b>' + what + '</b></div>'
     + (p.injC && p.injT !== 'Absent' ? '<div class="small muted" style="margin-top:4px">Note ESPN : ' + esc(p.injC) + '</div>' : '')
