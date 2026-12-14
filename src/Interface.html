@@ -1059,8 +1059,9 @@ function qfCore() {
   // acquisitions de l'équipe affichée : les tiennes viennent d'ESPN ; pour une autre équipe (point de vue), on les compte dans ses transactions de la semaine
   const lim = (D.espn && D.espn.acqLimit) || 7, used = acqUsedBy(m.team);
   const acq = { acqUsed: used, acqLimit: lim };
+  FA_TAKEN = {};
   const STA = irStash(m, acqLeft(acq, daysWk), IRR);
-  if (STA) STA.list.forEach(x => { if (x.add) { m.players = m.players.filter(p => p !== x.h).concat([x.add.p]); acq.acqUsed++; } });
+  if (STA) STA.list.forEach(x => { if (x.add) { m.players = m.players.filter(p => p !== x.h).concat([x.add.p]); acq.acqUsed++; FA_TAKEN[x.add.p.name] = 1; } });
   const left = acqLeft(acq, daysWk);
   const plans = left === 0 ? [] : qfFixMix(qfPlans(m, left, H), H), star = left === 0 ? null : qfStar(plans, H);
   QF_CORE = { D: D, key: key, H: H, m: m, IRR: IRR, STA: STA, acq: acq, left: left, plans: plans, star: star };
@@ -3160,19 +3161,21 @@ function extraGoalies(players) {
 }
 // gardiens libres utiles : partants probables (≥ 40 % des départs), triés par FP attendus par match de leur équipe
 function faPoolG(days, exclude) {
-  return D.waivers.filter(p => p.grp === 'G' && !AVOID[p.name] && !OUT[p.status] && !(exclude && exclude[p.name])
+  return D.waivers.filter(p => p.grp === 'G' && !AVOID[p.name] && !OUT[p.status] && !(exclude && exclude[p.name]) && !FA_TAKEN[p.name]
       && days.some(d => playsOn(p, d) && (!p.wv || d >= p.wv) && ((p.share || 0) >= 0.4 || gShare(p, d) >= 0.5)))   // partant régulier, ou partant ce soir-là
     .map(p => ({ p: p, v: days.reduce((t, d) => t + (playsOn(p, d) ? goalieEV(p, d) : 0), 0) }))   // FP attendus sur ces soirs-là (un auxiliaire confirmé ce soir compte)
     .sort((a, b) => b.v - a.v).slice(0, 6).map(x => x.p);
 }
 const isPanne = p => { const t = trend(p); return !!(t && t.cls === 'panne'); };
+// joueurs libres déjà pris en compte ailleurs (ex. l'ajout suggéré après une mise à l'IR) : jamais proposés une 2e fois
+var FA_TAKEN = {};
 function faPool(days, exclude) {
   // pas de joueurs 🔴 en panne : le backtest montre qu'ils font en moyenne un peu moins que leur projection
   // un joueur au ballotage (p.wv = date de traitement de la réclamation) n'est disponible qu'à partir de cette date
   // un blessé dont le retour est prévu dans ces soirs-là compte (avail le met à 85 % à partir de sa date) ;
   // moins de 3 matchs joués : accepté s'il a une projection d'analystes (ex. une vedette qui revient de blessure)
   const back = p => !OUT[p.status] || (p.ret && days.some(d => d >= p.ret && playsOn(p, d)));
-  return D.waivers.filter(p => p.grp !== 'G' && !AVOID[p.name] && back(p) && (p.gp >= 3 || p.gaf > 0) && !isPanne(p) && !(exclude && exclude[p.name]) && days.some(d => playsOn(p, d) && (!p.wv || d >= p.wv) && avail(p, d) > 0))
+  return D.waivers.filter(p => p.grp !== 'G' && !AVOID[p.name] && back(p) && (p.gp >= 3 || p.gaf > 0) && !isPanne(p) && !(exclude && exclude[p.name]) && !FA_TAKEN[p.name] && days.some(d => playsOn(p, d) && (!p.wv || d >= p.wv) && avail(p, d) > 0))
     .sort((a, b) => (b.model || 0) - (a.model || 0)).slice(0, 150);
 }
 // un retrait qui créerait une place vide toute la saison (ex. retirer un défenseur pour prendre un attaquant quand tu en as juste 6) : interdit
