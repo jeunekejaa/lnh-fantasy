@@ -959,14 +959,15 @@ function qfReason(x, WHY) {
   const chain = [x]; let c = x; while (WHY.det.get(c) && WHY.det.get(c).end && chain.length < 7) { c = WHY.det.get(c).end; chain.push(c); }
   if (x.p.grp !== 'G') {
     const nw = d.wLeft.length, fw = x.w.model || 0;
-    const parts = chain.map(y => { const dy = WHY.det.get(y) || { mine: [] }; return { p: y.p, n: dy.mine.length, fp: (y.p.model || 0) * dy.mine.length, from: y.from }; });
+    const parts = chain.map(y => { const dy = WHY.det.get(y) || { mine: [] }; return { p: y.p, n: dy.mine.length, fp: (y.p.model || 0) * dy.mine.length, from: y.from, days: dy.mine }; });
     const tot = parts.reduce((a, q) => a + q.fp, 0), nTot = parts.reduce((a, q) => a + q.n, 0);
-    lines.push(`Projection Xavier : ${W} ${f2(fw)} FP par match, ${nw} match${nw > 1 ? 's' : ''} dans ton alignement d’ici dimanche (≈ ${f1(nw * fw)} FP).`);
+    lines.push(`${W} ${f2(fw)} FP par match, ${nw} match${nw > 1 ? 's' : ''} dans ton alignement d’ici dimanche (≈ ${f1(nw * fw)} FP).`);
     const partTxt = q => '<b>' + esc(q.p.name) + '</b> (' + (q.from === todayStr() ? 'ce soir' : 'dès ' + dW(q.from)) + ' : ' + q.n + ' match' + (q.n > 1 ? 's' : '') + ', ' + f2(q.p.model || 0) + ' FP/m)';
     if (chain.length > 1) lines.push('Sa place servira à ' + parts.map(partTxt).join(', puis ') + ' : ' + nTot + ' matchs, ≈ ' + f1(tot) + ' FP au total.');
     else lines.push(`${P} : ${f2(x.p.model || 0)} FP par match, ${parts[0].n} match${parts[0].n > 1 ? 's' : ''} dans ton alignement (≈ ${f1(tot)} FP).`);
-    const fp = x.p.model || 0;
-    if (nTot > nw && fp < fw) lines.push(`Le gain vient du <b>nombre de matchs</b> : ${W} est meilleur par match, mais sa place jouera plus souvent sans lui.`);
+    const fp = x.p.model || 0, et = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a.join('');
+    const who = parts.filter(q => q.days.length).map(q => lnk(q.p.name) + ' ' + et(q.days.map(dW)));
+    if (chain.length > 1 && who.length) lines.push('<b>Donc</b>, ' + W + ' s’en va, mais sa place sera remplie par ' + et(who) + '.');
     else if (fp > fw && nTot >= nw) lines.push(`${P} est meilleur par match et joue au moins autant.`);
   }
   const lastP = chain[chain.length - 1], dl = WHY.det.get(lastP);
@@ -975,7 +976,7 @@ function qfReason(x, WHY) {
     if (lt2(lastP.p) + 0.15 < lt2(x.w)) lines.push(`⚠️ Pour la suite, ${W} vaut plus que ${Pl} : ce move rapporte cette semaine, mais coûte un peu après (voir « sur la saison » du plan). S’il reste libre, tu pourras reprendre ${W} plus tard.`);
     else if (lt2(lastP.p) > lt2(x.w) + 0.15) lines.push(`${Pl} est meilleur aussi pour la suite.`);
   }
-  return `<div class="small muted" style="margin:-2px 0 10px 22px;line-height:1.5">${lines.join(' ')}</div>`;
+  return `<div class="small muted" style="margin:-2px 0 10px 22px;line-height:1.5">${lines.join('<br>')}</div>`;
 }
 function qfToday(pl, A, m, best1) {
   if (!pl || !pl.steps.length) return `<div class="card"><h2>À faire aujourd’hui</h2><div class="muted">Rien : aucun move ne vaut la peine pour l’instant.</div></div>`;
