@@ -950,20 +950,30 @@ function stashCard(st) {
 }
 // Pourquoi ce move ? Les chiffres derrière la suggestion : projection Xavier, matchs dans ton alignement, effet cette semaine et pour la suite
 function qfReason(x, WHY) {
+  const lt2 = p => { try { return qfWhy.ltv ? qfWhy.ltv(p) : 0; } catch (e) { return 0; } };
   if (!WHY || !WHY.det || !WHY.det.get(x)) return '';
   const t = WHY.get(x), d = WHY.det.get(x), dW = dd => dLabel(dd).split(' ')[0].replace('.', ''), P = lnk(x.p.name), W = lnk(x.w.name);
   const lines = [];
-  if (t) lines.push(t.charAt(0).toUpperCase() + t.slice(1) + '.');
+  if (t) lines.push(t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? '' : '.'));
+  // la place libérée peut servir à plusieurs joueurs de suite (ex. un défenseur ce soir, puis un autre à partir de jeudi)
+  const chain = [x]; let c = x; while (WHY.det.get(c) && WHY.det.get(c).end && chain.length < 7) { c = WHY.det.get(c).end; chain.push(c); }
   if (x.p.grp !== 'G') {
-    const np = d.mine.length, nw = d.wLeft.length, fp = x.p.model || 0, fw = x.w.model || 0;
-    lines.push(`Projection Xavier : ${P} ${f2(fp)} FP par match, ${W} ${f2(fw)}. D’ici dimanche, dans ton alignement : ${P} ${np} match${np > 1 ? 's' : ''} (≈ ${f1(np * fp)} FP), ${W} ${nw} (≈ ${f1(nw * fw)} FP).`);
-    if (np > nw && fp < fw) lines.push(`${P} est moins bon par match, mais il joue <b>plus souvent</b> dans ton alignement cette semaine : c’est le nombre de matchs qui fait le gain.`);
-    else if (fp > fw && np >= nw) lines.push(`${P} est meilleur par match et joue au moins autant.`);
+    const nw = d.wLeft.length, fw = x.w.model || 0;
+    const parts = chain.map(y => { const dy = WHY.det.get(y) || { mine: [] }; return { p: y.p, n: dy.mine.length, fp: (y.p.model || 0) * dy.mine.length, from: y.from }; });
+    const tot = parts.reduce((a, q) => a + q.fp, 0), nTot = parts.reduce((a, q) => a + q.n, 0);
+    lines.push(`Projection Xavier : ${W} ${f2(fw)} FP par match, ${nw} match${nw > 1 ? 's' : ''} dans ton alignement d’ici dimanche (≈ ${f1(nw * fw)} FP).`);
+    const partTxt = q => '<b>' + esc(q.p.name) + '</b> (' + (q.from === todayStr() ? 'ce soir' : 'dès ' + dW(q.from)) + ' : ' + q.n + ' match' + (q.n > 1 ? 's' : '') + ', ' + f2(q.p.model || 0) + ' FP/m)';
+    if (chain.length > 1) lines.push('Sa place servira à ' + parts.map(partTxt).join(', puis ') + ' : ' + nTot + ' matchs, ≈ ' + f1(tot) + ' FP au total.');
+    else lines.push(`${P} : ${f2(x.p.model || 0)} FP par match, ${parts[0].n} match${parts[0].n > 1 ? 's' : ''} dans ton alignement (≈ ${f1(tot)} FP).`);
+    const fp = x.p.model || 0;
+    if (nTot > nw && fp < fw) lines.push(`Le gain vient du <b>nombre de matchs</b> : ${W} est meilleur par match, mais sa place jouera plus souvent sans lui.`);
+    else if (fp > fw && nTot >= nw) lines.push(`${P} est meilleur par match et joue au moins autant.`);
   }
-  if (d.end) lines.push(`Ajout temporaire : <b>${esc(d.end.p.name)}</b> prendra sa place ${dW(d.end.from)}.`);
-  else if (d.ltP != null && d.ltW != null && x.p.grp !== 'G' && !d.added) {
-    if (d.ltP + 0.15 < d.ltW) lines.push(`⚠️ Pour la suite, ${W} vaut plus que ${P} : ce move rapporte cette semaine, mais coûte un peu après (voir « sur la saison » du plan). S’il reste libre, tu pourras reprendre ${W} plus tard.`);
-    else if (d.ltP > d.ltW + 0.15) lines.push(`${P} est meilleur aussi pour la suite.`);
+  const lastP = chain[chain.length - 1], dl = WHY.det.get(lastP);
+  if (dl && dl.ltP != null && dl.ltW != null && x.p.grp !== 'G' && !d.added) {
+    const Pl = lnk(lastP.p.name);
+    if (lt2(lastP.p) + 0.15 < lt2(x.w)) lines.push(`⚠️ Pour la suite, ${W} vaut plus que ${Pl} : ce move rapporte cette semaine, mais coûte un peu après (voir « sur la saison » du plan). S’il reste libre, tu pourras reprendre ${W} plus tard.`);
+    else if (lt2(lastP.p) > lt2(x.w) + 0.15) lines.push(`${Pl} est meilleur aussi pour la suite.`);
   }
   return `<div class="small muted" style="margin:-2px 0 10px 22px;line-height:1.5">${lines.join(' ')}</div>`;
 }
