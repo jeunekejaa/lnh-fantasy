@@ -967,7 +967,7 @@ function qfReason(x, WHY) {
     else lines.push(`${P} : ${f2(x.p.model || 0)} FP par match, ${parts[0].n} match${parts[0].n > 1 ? 's' : ''} dans ton alignement (≈ ${f1(tot)} FP).`);
     const fp = x.p.model || 0, et = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a.join('');
     const who = parts.filter(q => q.days.length).map(q => lnk(q.p.name) + ' ' + et(q.days.map(dW)));
-    if (chain.length > 1 && who.length) lines.push('<b>Donc</b>, ' + W + ' s’en va, mais sa place sera remplie par ' + et(who) + '.');
+    if (chain.length > 1 && who.length) lines.push('<b>Donc</b>, ' + W + ' s’en va, mais sa place sera remplie par ' + (who.length > 1 ? who.slice(0, -1).join(', ') + ', puis ' + who[who.length - 1] : who[0]) + '.');
     else if (fp > fw && nTot >= nw) lines.push(`${P} est meilleur par match et joue au moins autant.`);
   }
   const lastP = chain[chain.length - 1], dl = WHY.det.get(lastP);
