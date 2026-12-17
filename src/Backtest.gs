@@ -565,11 +565,8 @@ function btEngine_() {
 // Âge de chaque patineur au 1er octobre 2025 (API stats LNH, fiches) — gardé 7 jours
 function btAges_() {
   const hit = pjCacheGet_('bt_ages_20252026'); if (hit) return hit;
-  const exp = encodeURIComponent('seasonId=20252026 and gameTypeId=2');
-  const r = UrlFetchApp.fetch(`https://api.nhle.com/stats/rest/en/skater/bios?isAggregate=false&isGame=false&start=0&limit=-1&cayenneExp=${exp}`, { muteHttpExceptions: true });
-  if (r.getResponseCode() !== 200) throw new Error('code ' + r.getResponseCode());
   const out = {}, ref = new Date('2025-10-01T12:00:00Z').getTime();
-  (JSON.parse(r.getContentText()).data || []).forEach(x => { if (x.playerId && x.birthDate) out[x.playerId] = Math.round((ref - new Date(x.birthDate + 'T12:00:00Z').getTime()) / 3.15576e10 * 10) / 10; });
+  nhlStatsAll_('skater/bios', { season: '20252026', gameType: 2 }).forEach(x => { if (x.playerId && x.birthDate) out[x.playerId] = Math.round((ref - new Date(x.birthDate + 'T12:00:00Z').getTime()) / 3.15576e10 * 10) / 10; });
   pjCachePut_('bt_ages_20252026', out);
   return out;
 }

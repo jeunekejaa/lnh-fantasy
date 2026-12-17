@@ -932,27 +932,42 @@ function playerSheet_(g, p, m, mp, gafPrior, pjPrior, team) {
 }
 // Fiche de joueur, vue « par semaine » : ses matchs de la saison, un par un (demandé par la page au besoin)
 function playerGames(id, grp) {
-  if (!id) return '[]';
-  const cache = CacheService.getScriptCache(), key = 'PG_' + id;
+  const cache = CacheService.getScriptCache(), key = 'PG2_' + id;
   const hit = cache.get(key);
   if (hit) return hit;
-  const exp = encodeURIComponent(`seasonId=${CONFIG.SEASON} and gameTypeId=${CONFIG.GAME_TYPE} and playerId=${id}`);
-  const url = path => `https://api.nhle.com/stats/rest/en/${path}?isAggregate=false&isGame=true&start=0&limit=100&cayenneExp=${exp}`;
-  const paths = grp === 'G' ? ['goalie/summary'] : ['skater/summary', 'skater/realtime'];
-  const res = UrlFetchApp.fetchAll(paths.map(p => ({ url: url(p), muteHttpExceptions: true })))
-    .map(r => (r.getResponseCode() === 200 ? JSON.parse(r.getContentText()).data || [] : []));
+  // l'API stats LNH refuse maintenant le filtre par joueur : journal de matchs de api-web, plus les feuilles de match
+  // (mises en échec et tirs bloqués, gardées 6 h par match pour servir à tous les joueurs)
+  const r = UrlFetchApp.fetch(`${WEB}/player/${id}/game-log/${CONFIG.SEASON}/${CONFIG.GAME_TYPE}`, { muteHttpExceptions: true });
+  const log = r.getResponseCode() === 200 ? (JSON.parse(r.getContentText()).gameLog || []) : [];
   let out;
   if (grp === 'G') {
-    out = res[0].map(r => ({ d: String(r.gameDate || '').slice(0, 10), w: r.wins || 0, ga: r.goalsAgainst || 0, sv: r.saves || 0, so: r.shutouts || 0, otl: r.otLosses || 0 }));
+    out = log.map(g => ({ d: String(g.gameDate || '').slice(0, 10), w: g.decision === 'W' ? 1 : 0, ga: g.goalsAgainst || 0,
+      sv: Math.max(0, (g.shotsAgainst || 0) - (g.goalsAgainst || 0)), so: g.shutouts || 0, otl: g.decision === 'O' ? 1 : 0 }));
   } else {
-    const rt = {}; res[1].forEach(r => { rt[r.gameId] = r; });
-    out = res[0].map(r => { const x = rt[r.gameId] || {};
-      return { d: String(r.gameDate || '').slice(0, 10), g: r.goals || 0, a: r.assists || 0, ppp: r.ppPoints || 0, shp: r.shPoints || 0, sog: r.shots || 0,
-               hit: x.hits || 0, blk: x.blockedShots || 0 }; });
+    const hb = boxHitsBlocks_(log.map(g => g.gameId));
+    out = log.map(g => { const x = (hb[g.gameId] || {})[id] || [0, 0];
+      return { d: String(g.gameDate || '').slice(0, 10), g: g.goals || 0, a: g.assists || 0, ppp: g.powerPlayPoints || 0, shp: g.shorthandedPoints || 0,
+               sog: g.shots || 0, hit: x[0], blk: x[1] }; });
   }
   const json = JSON.stringify(out.filter(g => g.d).sort((a, b) => (a.d < b.d ? -1 : 1)));
   try { cache.put(key, json, 1800); } catch (e) { /* rien */ }
   return json;
+}
+// Mises en échec et tirs bloqués de chaque joueur, par match : { gameId: { playerId: [mises en échec, tirs bloqués] } }
+function boxHitsBlocks_(ids) {
+  const cache = CacheService.getScriptCache(), out = {}, todo = [];
+  ids.forEach(g => { const h = cache.get('BXHB_' + g); if (h) { try { out[g] = JSON.parse(h); return; } catch (e) {} } todo.push(g); });
+  for (let k = 0; k < todo.length; k += 20) {
+    const batch = todo.slice(k, k + 20);
+    UrlFetchApp.fetchAll(batch.map(g => ({ url: `${WEB}/gamecenter/${g}/boxscore`, muteHttpExceptions: true }))).forEach((r, i) => {
+      if (r.getResponseCode() !== 200) return;
+      const b = JSON.parse(r.getContentText()).playerByGameStats || {}, m = {};
+      ['awayTeam', 'homeTeam'].forEach(t => ['forwards', 'defense'].forEach(k2 => ((b[t] || {})[k2] || []).forEach(p => { m[p.playerId] = [p.hits || 0, p.blockedShots || 0]; })));
+      out[batch[i]] = m;
+      try { cache.put('BXHB_' + batch[i], JSON.stringify(m), 21600); } catch (e) { /* rien */ }
+    });
+  }
+  return out;
 }
 // Infos de ligue ESPN pour l'app : limite d'acquisitions par duel (et ton total), calendrier des séries
 function espnLeagueInfo_() {
@@ -986,11 +1001,11 @@ function goalieRecentShares_(players, teamGames) {
   const cache = CacheService.getScriptCache(), hit = cache.get('GK_RECENT2');
   if (hit) return JSON.parse(hit);
   const gs = players.filter(p => p.pos === 'G' && p.gp >= 2), today = ymd_(new Date()), rec = {}, arr = {};
-  const exp = id => encodeURIComponent(`seasonId=${CONFIG.SEASON} and gameTypeId=${CONFIG.GAME_TYPE} and playerId=${id}`);
-  const res = UrlFetchApp.fetchAll(gs.map(p => ({ url: `https://api.nhle.com/stats/rest/en/goalie/summary?isAggregate=false&isGame=true&start=0&limit=100&cayenneExp=${exp(p.id)}`, muteHttpExceptions: true })));
+  // journal de matchs de api-web (l'API stats LNH refuse le filtre par joueur) : mêmes champs gameDate, gamesStarted, teamAbbrev
+  const res = UrlFetchApp.fetchAll(gs.map(p => ({ url: `${WEB}/player/${p.id}/game-log/${CONFIG.SEASON}/${CONFIG.GAME_TYPE}`, muteHttpExceptions: true })));
   res.forEach((r, i) => {
     if (r.getResponseCode() !== 200) return;
-    const p = gs[i], rows = JSON.parse(r.getContentText()).data || [];
+    const p = gs[i], rows = JSON.parse(r.getContentText()).gameLog || [];
     const played = (teamGames[p.team] || []).map(g => g[0]).filter(d => d < today);
     const last10 = played.slice(-10);
     if (last10.length >= 5) rec[p.id] = Math.round(rows.filter(g => (g.gamesStarted || 0) > 0 && last10.indexOf(String(g.gameDate || '').slice(0, 10)) >= 0).length / last10.length * 100) / 100;
@@ -1041,8 +1056,7 @@ function weekStats_(weekEnd) {
   const mon = ymd_(new Date(new Date(weekEnd + 'T12:00:00Z').getTime() - 6 * 86400000)), today = ymd_(new Date());
   const cache = CacheService.getScriptCache(), ck = 'WKST_' + mon, hit = cache.get(ck);
   if (hit) return JSON.parse(hit);
-  const exp = encodeURIComponent(`gameTypeId=${CONFIG.GAME_TYPE} and gameDate>="${mon}" and gameDate<="${today} 23:59:59"`);
-  const url = (path, start) => `https://api.nhle.com/stats/rest/en/${path}?isAggregate=true&isGame=true&start=${start}&limit=100&sort=${encodeURIComponent('[{"property":"playerId","direction":"ASC"}]')}&cayenneExp=${exp}`;
+  const url = (path, start) => nhlStatsUrl_(path, { agg: true, game: true, from: mon, to: today, start: start });
   const pages = (path, n) => { const L = []; for (let i = 0; i < n; i++) L.push({ url: url(path, i * 100), muteHttpExceptions: true, path: path }); return L; };
   const reqs = pages('skater/summary', 10).concat(pages('skater/realtime', 10), pages('goalie/summary', 2));
   const res = UrlFetchApp.fetchAll(reqs.map(r => ({ url: r.url, muteHttpExceptions: true })));
@@ -1253,9 +1267,8 @@ function oppAdjust_() {
   if (!B || !B.coef || !Object.keys(B.coef).length) return null;
   const cache = CacheService.getScriptCache(), hit = cache.get('OPP_ADJ2');
   if (hit) return JSON.parse(hit);
-  const exp = encodeURIComponent(`seasonId=${CONFIG.SEASON} and gameTypeId=${CONFIG.GAME_TYPE}`);
   const res = UrlFetchApp.fetchAll([
-    { url: `https://api.nhle.com/stats/rest/en/team/summary?isAggregate=false&isGame=false&start=0&limit=50&cayenneExp=${exp}`, muteHttpExceptions: true },
+    { url: nhlStatsUrl_('team/summary', { season: CONFIG.SEASON }), muteHttpExceptions: true },
     { url: 'https://api.nhle.com/stats/rest/en/team', muteHttpExceptions: true }]);
   if (res[0].getResponseCode() !== 200 || res[1].getResponseCode() !== 200) return null;
   const rows = JSON.parse(res[0].getContentText()).data || [], tri = {};
@@ -1660,9 +1673,9 @@ function leagueSv_() {
   if (hit) { try { LSV = JSON.parse(hit); return LSV; } catch (e) { /* on refait */ } }
   try {
     const cur = String(CONFIG.SEASON), prev = String(+cur.slice(0, 4) - 1) + String(+cur.slice(4) - 1);
-    const url = sid => `https://api.nhle.com/stats/rest/en/goalie/summary?limit=300&cayenneExp=${encodeURIComponent(`seasonId=${sid} and gameTypeId=${CONFIG.GAME_TYPE}`)}`;
+    const url = sid => ({ data: nhlStatsAll_('goalie/summary', { season: sid }) });
     const tot = j => { let sv = 0, sa = 0; ((j && j.data) || []).forEach(x => { sv += x.saves || 0; sa += x.shotsAgainst || 0; }); return { p: sa ? sv / sa : null, sa: sa }; };
-    const [c, pv] = fetchJsonAll_([url(cur), url(prev)]).map(tot);
+    const [c, pv] = [url(cur), url(prev)].map(tot);
     if (!pv.p) return null;
     const w = c.p ? c.sa / (c.sa + 10000) : 0, target = w * (c.p || 0) + (1 - w) * (pv.p - 0.0025);
     LSV = { target: Math.round(target * 10000) / 10000, cur: c.p, prev: pv.p, w: Math.round(w * 100) / 100 };
@@ -1678,9 +1691,9 @@ function gameModel_() {
   const cache = CacheService.getScriptCache(), hit = cache.get('GMODEL2');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* on refait */ } }
   const cur = +String(CONFIG.SEASON).slice(0, 4), sid = y => `${y}${y + 1}`;
-  const B = 'https://api.nhle.com/stats/rest/en', ex = y => encodeURIComponent(`seasonId=${sid(y)} and gameTypeId=${CONFIG.GAME_TYPE}`);
-  const gUrl = (y, st) => `${B}/goalie/summary?isAggregate=false&isGame=false&start=${st}&limit=100&cayenneExp=${ex(y)}`;
-  const tUrl = y => `${B}/team/summary?isAggregate=false&isGame=false&start=0&limit=50&cayenneExp=${ex(y)}`;
+  const B = 'https://api.nhle.com/stats/rest/en';
+  const gUrl = (y, st) => nhlStatsUrl_('goalie/summary', { season: sid(y), start: st });
+  const tUrl = y => nhlStatsUrl_('team/summary', { season: sid(y) });
   const urls = [], W = [[cur, 1], [cur - 1, 1], [cur - 2, 0.6], [cur - 3, 0.35]];
   W.forEach(([y]) => [0, 100, 200].forEach(st => urls.push(gUrl(y, st))));
   urls.push(tUrl(cur), tUrl(cur - 1), `${B}/team`);
@@ -1732,8 +1745,7 @@ function arenaFactors_() {
   const cache = CacheService.getScriptCache(), hit = cache.get('ARENA2');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* on refait */ } }
   const seasons = [String(CONFIG.SEASON), pjPrev_(String(CONFIG.SEASON), 1)];
-  const urls = seasons.map(s => `https://api.nhle.com/stats/rest/en/team/realtime?isAggregate=false&isGame=true&limit=-1&cayenneExp=` + encodeURIComponent(`seasonId=${s} and gameTypeId=2`));
-  const res = fetchJsonAll_(urls), rows = [];
+  const res = seasons.map(s => ({ data: nhlStatsAll_('team/realtime', { season: s, game: true, gameType: 2, sort: ['gameId', 'teamId'] }) })), rows = [];
   res.forEach((j, si) => {
     const L = (j && j.data) || [], byG = {};
     L.forEach(x => { (byG[x.gameId] = byG[x.gameId] || []).push(x); });
@@ -1766,8 +1778,7 @@ function arenaFactors_() {
 function penFactors_() {
   const cache = CacheService.getScriptCache(), hit = cache.get('PEN1');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* on refait */ } }
-  const url = 'https://api.nhle.com/stats/rest/en/team/penalties?isAggregate=false&isGame=false&limit=-1&cayenneExp=' + encodeURIComponent(`seasonId=${CONFIG.SEASON} and gameTypeId=2`);
-  const j = fetchJsonAll_([url])[0], L = (j && j.data) || [];
+  const L = nhlStatsAll_('team/penalties', { season: CONFIG.SEASON, gameType: 2 });
   const names = {}; Object.keys(DFO_SLUG).forEach(ab => { names[DFO_SLUG[ab]] = ab; });
   const rows = L.filter(x => x.gamesPlayed > 0).map(x => ({ ab: names[String(x.teamFullName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/ +/g, '-')], gp: x.gamesPlayed, pen: x.penalties || 0 }));
   if (rows.length < 20) return null;
@@ -2039,10 +2050,8 @@ function rookies_() {
   const cache = CacheService.getScriptCache(), hit = cache.get('ROOKIES');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* on refait */ } }
   try {
-    const exp = encodeURIComponent(`seasonId=${CONFIG.SEASON} and gameTypeId=${CONFIG.GAME_TYPE} and isRookie="1"`);
     const ids = [];
-    fetchJsonAll_(['skater', 'goalie'].map(k => `https://api.nhle.com/stats/rest/en/${k}/summary?limit=400&cayenneExp=${exp}`))
-      .forEach(j => ((j && j.data) || []).forEach(r => { if (r.playerId) ids.push(r.playerId); }));
+    ['skater', 'goalie'].forEach(k => nhlStatsAll_(k + '/summary', { season: CONFIG.SEASON, extra: ['isRookie="1"'] }).forEach(r => { if (r.playerId) ids.push(r.playerId); }));
     if (ids.length) cache.put('ROOKIES', JSON.stringify(ids), 43200);
     return ids;
   } catch (e) { WARN.push('Recrues : ' + e.message); return []; }

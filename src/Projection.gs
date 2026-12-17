@@ -56,9 +56,7 @@ const PJ_OFF = { g: 1, a: 1, ppp: 1, sog: 1 };   // stats offensives (âge et r�
 
 // ---------------- Données d'une saison (API LNH), gardées en cache pour les saisons terminées ----------------
 function pjReportUrl_(path, season, start) {
-  const sort = encodeURIComponent('[{"property":"playerId","direction":"ASC"}]');
-  const exp = encodeURIComponent(`seasonId=${season} and gameTypeId=2`);
-  return `https://api.nhle.com/stats/rest/en/${path}?isAggregate=true&start=${start}&limit=100&sort=${sort}&cayenneExp=${exp}`;
+  return nhlStatsUrl_(path, { season: season, agg: true, start: start, gameType: 2 });
 }
 function pjReports_(season, paths) {
   const first = UrlFetchApp.fetchAll(paths.map(p => ({ url: pjReportUrl_(p, season, 0), muteHttpExceptions: true })))

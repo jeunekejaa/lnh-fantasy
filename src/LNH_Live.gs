@@ -218,10 +218,32 @@ function clearBelow_(sh, firstEmptyRow, nCols) {
 }
 
 // ---------- API LNH (pages téléchargées en parallèle) ----------
+// API stats LNH : depuis le 17 déc. 2026, elle n'accepte que les requêtes au format du site nhl.com/stats
+// (isAggregate et isGame présents, tri obligatoire, saison en intervalle, filtres en ordre alphabétique, 100 lignes max par page).
+// Filtre par joueur refusé : le détail match par match d'un joueur vient de api-web (playerGames).
+// o : { season, from, to (dates AAAA-MM-JJ), agg, game, sort: [propriétés], extra: [filtres], gameType, start }
+function nhlStatsUrl_(path, o) {
+  o = o || {};
+  const cl = [];
+  if (o.season) cl.push('seasonId<=' + o.season, 'seasonId>=' + o.season);
+  if (o.from) cl.push('gameDate>="' + o.from + '"');
+  if (o.to) cl.push('gameDate<="' + o.to + ' 23:59:59"');
+  cl.push('gameTypeId=' + (o.gameType || CONFIG.GAME_TYPE));
+  (o.extra || []).forEach(x => cl.push(x));
+  cl.sort();
+  const sort = JSON.stringify((o.sort || [path.indexOf('team') === 0 ? 'teamId' : 'playerId']).map(p => ({ property: p, direction: 'ASC' })));
+  return 'https://api.nhle.com/stats/rest/en/' + path + '?isAggregate=' + (o.agg ? 'true' : 'false') + '&isGame=' + (o.game ? 'true' : 'false') +
+    '&sort=' + encodeURIComponent(sort) + '&start=' + (o.start || 0) + '&limit=100&cayenneExp=' + encodeURIComponent(cl.join(' and '));
+}
+// Toutes les pages d'un rapport (100 lignes chacune), téléchargées en parallèle
+function nhlStatsAll_(path, o) {
+  const first = fetchJsonAll_([nhlStatsUrl_(path, o)])[0] || {}, out = (first.data || []).slice(), urls = [];
+  for (let s = 100; s < (first.total || 0); s += 100) urls.push(nhlStatsUrl_(path, Object.assign({}, o, { start: s })));
+  for (let k = 0; k < urls.length; k += 30) fetchJsonAll_(urls.slice(k, k + 30)).forEach(j => ((j && j.data) || []).forEach(d => out.push(d)));
+  return out;
+}
 function reportUrl_(path, start) {
-  const sort = encodeURIComponent('[{"property":"playerId","direction":"ASC"}]');
-  const exp = encodeURIComponent(`seasonId=${CONFIG.SEASON} and gameTypeId=${CONFIG.GAME_TYPE}`);
-  return `https://api.nhle.com/stats/rest/en/${path}?isAggregate=true&start=${start}&limit=100&sort=${sort}&cayenneExp=${exp}`;
+  return nhlStatsUrl_(path, { season: CONFIG.SEASON, agg: true, start: start });
 }
 function parse_(res, path) {
   if (res.getResponseCode() !== 200) throw new Error(`API LNH (${path}) : code ${res.getResponseCode()}`);
@@ -310,6 +332,7 @@ function getPlayers_() {
 }
 
 // Les erreurs passagères du serveur LNH (5xx, 429 — ex. « 520 ») sont réessayées 3 fois avant d'abandonner.
+function urlName_(u) { u = String(u || ''); return u.indexOf('/v1/') >= 0 ? u.split('/v1/')[1] : u.split('?')[0].split('/rest/en/').pop(); }
 function fetchJsonAll_(urls) {
   if (!urls.length) return [];
   const out = new Array(urls.length);
@@ -323,11 +346,11 @@ function fetchJsonAll_(urls) {
       if (code === 200) { out[i] = JSON.parse(r.getContentText()); return; }
       lastCode[i] = code;
       if (code >= 500 || code === 429) retry.push(i);
-      else throw new Error(`code ${code} sur ${urls[i].split('/v1/')[1]}`);
+      else throw new Error(`code ${code} sur ${urlName_(urls[i])}`);
     });
     todo = retry;
   }
-  if (todo.length) throw new Error(`code ${lastCode[todo[0]]} sur ${urls[todo[0]].split('/v1/')[1]} (après 4 essais)`);
+  if (todo.length) throw new Error(`code ${lastCode[todo[0]]} sur ${urlName_(urls[todo[0]])} (après 4 essais)`);
   return out;
 }
 
