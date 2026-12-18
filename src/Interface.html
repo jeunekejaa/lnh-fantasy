@@ -998,9 +998,15 @@ function qfToday(pl, A, m, best1) {
     ${later.length ? `<details style="margin-top:10px"><summary class="small">Ensuite : ${later.length} move${later.length > 1 ? 's' : ''} d’ici dimanche ▾</summary>${qfSteps({ steps: later }, m, pl.steps)}</details>` : ''}
     <div class="small muted" style="margin-top:8px">Plan : <b>${esc(pl.lab)}</b> · ${sg1(pl.week)} FP cette semaine · ${sg0(pl.season)} sur la saison · ${pl.n} transaction${pl.n > 1 ? 's' : ''}</div>
     ${best1 && now[0] && best1.p !== now[0].p ? (() => { const nx = pl.steps.find(y => y.w === now[0].p);
-      return `<div class="small" style="margin-top:8px;line-height:1.5;border-top:1px solid var(--line);padding-top:8px"><b>Pourquoi ${lnk(now[0].p.name)} et pas ${lnk(best1.p.name)}</b> (le n° 1 de « Si tu fais un seul move ») ?
-        ${nx ? `Le plan est une suite de moves : ${lnk(now[0].p.name)} joue ce soir, puis <b>${esc(nx.p.name)}</b> prend sa place ${dLabel(nx.from)}.` : 'Le plan combine plusieurs moves.'}
-        Au total : <b>${sg1(pl.week)} FP</b> cette semaine, contre ${sg1(best1.week)} si tu fais seulement ${lnk(best1.w.name)} → ${lnk(best1.p.name)} (1 transaction).</div>`; })() : ''}</div>`;
+      const P1 = lnk(best1.p.name) + (best1.p.grp === 'G' ? ' (gardien, ' + esc(best1.p.nhl) + ')' : ''), W1 = lnk(best1.w.name);
+      let why;
+      if (best1.night) why = P1 + ' est un <b>gardien pour un seul soir</b> (' + dLabel(best1.days[0]) + ') : ses ' + sg1(best1.week) + ' FP comptent ce soir-là seulement, en supposant que tu reprennes ' + W1
+        + ' le lendemain. Ça fait <b>2 transactions</b>, et ' + W1 + ' pourrait être ramassé entre-temps. Le plan, lui, compte toute la semaine et la suite de la saison <b>sans</b> reprise : '
+        + (pl.n ? 'il garde ' + lnk(now[0].p.name) + ' (' + sg1(pl.week) + ' FP cette semaine, ' + sg0(pl.season) + ' sur la saison, ' + pl.n + ' transaction' + (pl.n > 1 ? 's' : '') + ').' : 'rien ne bat ne rien faire.')
+        + ' Si tu es sûr de pouvoir reprendre ' + W1 + ', le gardien du soir rapporte environ ' + f1(best1.week - pl.week) + ' FP de plus cette semaine.';
+      else if (nx) why = 'Le plan est une suite de moves : ' + lnk(now[0].p.name) + ' joue ce soir, puis <b>' + esc(nx.p.name) + '</b> prend sa place ' + dLabel(nx.from) + '. Au total : <b>' + sg1(pl.week) + ' FP</b> cette semaine (' + pl.n + ' transactions), contre ' + sg1(best1.week) + ' si tu fais seulement ' + W1 + ' → ' + P1 + ' (1 transaction).';
+      else why = 'Le plan regarde aussi la suite de la saison. Plan : <b>' + sg1(pl.week) + ' FP</b> cette semaine, ' + sg0(pl.season) + ' sur la saison (' + pl.n + ' transaction' + (pl.n > 1 ? 's' : '') + '). Seul move ' + W1 + ' → ' + P1 + ' : ' + sg1(best1.week) + ' cette semaine, ' + sg0(best1.season || 0) + ' sur la saison.';
+      return `<div class="small" style="margin-top:8px;line-height:1.5;border-top:1px solid var(--line);padding-top:8px"><b>Pourquoi ${lnk(now[0].p.name)} et pas ${lnk(best1.p.name)}</b> (le n° 1 de « Si tu fais un seul move ») ? ${why}</div>`; })() : ''}</div>`;
 }
 // toutes les options, une à la fois (patineurs, gardiens du soir, échanges)
 function qfMoves(m, H, left) {
@@ -1037,7 +1043,7 @@ function qfMoves(m, H, left) {
     if (best && best.gain > 0.3) {
       const wk = L0.goalies.find(q => q === best.w) ? best.w : null;
       out.push({ t: 'g', p: g, w: best.w, week: best.gain, season: 0, days: [A.d], night: true,
-        why: `${lnk(g.name)} : ${starterOf(g, A.d) && starterOf(g, A.d).st === 'c' ? 'partant confirmé' : 'partant probable (' + pct(gShare(g, A.d)) + ')'} ${A.d === todayStr() ? 'ce soir' : dLabel(A.d)}${gameWin(g.nhl, A.d) ? ', son équipe gagne ' + pct(gameWin(g.nhl, A.d).p) : ''}. ${best.w.grp === 'G' ? lnk(best.w.name) + ' part ' + pct(gShare(best.w, A.d)) + ' de ses matchs.' : ''} À remplacer le lendemain.` });
+        why: `${lnk(g.name)} : ${starterOf(g, A.d) && starterOf(g, A.d).st === 'c' ? 'partant confirmé' : 'partant probable (' + pct(gShare(g, A.d)) + ')'} ${A.d === todayStr() ? 'ce soir' : dLabel(A.d)}${gameWin(g.nhl, A.d) ? ', son équipe gagne ' + pct(gameWin(g.nhl, A.d).p) : ''}. ${best.w.grp === 'G' ? lnk(best.w.name) + ' part ' + pct(gShare(best.w, A.d)) + ' de ses matchs.' : ''} Un soir seulement : le lendemain, il faut reprendre ${lnk(best.w.name)} (2 transactions en tout, s’il est encore libre).` });
     }
   });
   // échanges : pour tes 2 joueurs les plus faibles à long terme, le meilleur retour réaliste
