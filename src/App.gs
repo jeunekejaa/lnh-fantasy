@@ -58,8 +58,7 @@ function doGet(e) {
   if (shareKeyOk_(e)) return api_(e, false);
   return HtmlService.createTemplateFromFile('Interface').evaluate()
     .setTitle('LNH Fantasy')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);   // permet l'intégration (Google Sites) sans le bandeau Apps Script
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');   // pas d'intégration dans d'autres sites (retirée le 18 déc. 2026)
 }
 function api_(e, post) {
   {
@@ -870,6 +869,7 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
   setProgress_(90, 'Simulation de 2 000 saisons…');
   const sched = remainingSchedule_();
   try { powerByPeriod_(teamsOut, sched, sch.weekEnd, sch.games && Object.keys(sch.games).length ? sch.games : null, sch.weeks); } catch (e) { WARN.push('Force par semaine : ' + e.message); }
+  try { calWeekLog_(ss, teamsOut, sched, sch.games); } catch (e) { console.log('Journal calendrier : ' + e.message); }
   if (sched.games.length) simulate_(teamsOut, sched);
 
   // Joueurs libres : tous les joueurs LNH ayant joué cette saison, absents de tous les alignements
@@ -1210,6 +1210,27 @@ function periodRange_(per) {
   for (let p = 1; p < per; p++) start += p === 1 ? 6 : (PERIODS.LONG[p] || 7);
   const len = per === 1 ? 6 : (PERIODS.LONG[per] || 7);
   return [addDays_(PERIODS.DAY1, start), addDays_(PERIODS.DAY1, start + len - 1)];
+}
+// Journal LAB Calendrier (ajout seulement) : le LUNDI, jour 1 de chaque période, prévision de chaque équipe pour la semaine avec
+// le vrai calendrier jour par jour et avec l'ancienne méthode (× 3 matchs), sur l'effectif du moment. Une seule fois par période.
+// Les points réels viennent ensuite des récapitulatifs ESPN (audit) ; aucun paramètre n'est réglé à partir de ce journal.
+function calWeekLog_(ss, teamsOut, sched, tg) {
+  const P = sched.current; if (!P || !tg || !Object.keys(tg).length) return;
+  const pr = periodRange_(P), today = ymd_(fantasyNow_());
+  if (today !== pr[0]) return;                                          // seulement le premier jour de la période
+  const props = PropertiesService.getDocumentProperties();
+  if (props.getProperty('CAL_WEEK_LOG') === String(P)) return;
+  const days = []; for (let d = pr[0], i = 0; d <= pr[1] && i < 21; d = addDays_(d, 1), i++) days.push(d);
+  const opp = {}; sched.games.forEach(g => { if (g.period === P) { opp[g.a] = g.b; opp[g.b] = g.a; } });
+  const cap = Utilities.formatDate(new Date(), 'America/Toronto', "yyyy-MM-dd'T'HH:mm:ss");
+  const rows = teamsOut.map(t => {
+    const v = p => (p.model || 0) * availWeek_(p, pr[0], pr[1]);
+    return [P, pr[0], pr[1], cap, t.team, opp[t.team] || '', round_(lineupPowerDays_(t.players, v, days, tg)),
+            round_(lineupPower_(t.players, v, {}) * days.length / 7)];
+  });
+  const sh = txSheet_(ss, 'LAB Calendrier', ['période', 'début', 'fin', 'capture (Toronto)', 'équipe', 'adversaire', 'prévision calendrier réel', 'prévision × 3 matchs']);
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, 8).setValues(rows);
+  props.setProperty('CAL_WEEK_LOG', String(P));
 }
 function powerByPeriod_(teamsOut, sched, weekEnd, tg, weeks) {
   if (!weekEnd || !sched.current) return;
