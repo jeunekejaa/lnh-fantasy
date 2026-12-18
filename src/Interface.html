@@ -2000,7 +2000,8 @@ function cmpTable(a0, b0) {
   const add = (l, va, vb, dir, fmt) => rows.push([l, va, vb, dir, fmt || (v => v == null || v === '' ? '–' : String(v))]);
   add('Équipe LNH', a.nhl, b.nhl, 0);
   add('Équipe fantasy', a.owner || 'Joueur libre', b.owner || 'Joueur libre', 0);
-  add('Statut', a.status || 'ACTIF', b.status || 'ACTIF', 0);
+  const STF = { ACTIVE: 'Actif', DAY_TO_DAY: 'Incertain (jour à jour)', OUT: 'Absent', INJURY_RESERVE: 'Blessé (IR)', SUSPENSION: 'Suspendu' };
+  add('Statut', STF[a.status] || a.status || 'Actif', STF[b.status] || b.status || 'Actif', 0);
   add('Matchs joués', a.gp || 0, b.gp || 0, 0);
   if (sk(a) && sk(b)) {
     const A = st(a), B = st(b), L = ['Buts', 'Passes', 'Pts en AN', 'Pts en DN', 'Tirs', 'Mises en échec', 'Tirs bloqués'];
