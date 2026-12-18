@@ -52,3 +52,30 @@ Modèles A3a-G et B2 : surveillance des espoirs seulement, sans rôle dans les d
 2. Valeur des recommandations : FP produits par les joueurs recommandés après la recommandation, en séparant ceux restés disponibles et ceux ramassés par un adversaire.
 3. Valeur réalisée : gain réel de ton équipe après les acquisitions et les remplacements, en tenant compte des limites d'ajouts.
 4. « Que faire ? » : tes ajouts réels ressemblent-ils à sa rotation ? FP gagnés par ces ajouts, et la limite d'ajouts réelle (anomalie 26-35 ajouts/semaine) permet-elle environ 6 ajouts par semaine ?
+
+
+## Composantes de Xavier présentes dans le code (inventaire du 2026-12-18)
+La référence gelée au 2026-12-10 = Xavier tel qu'il était dans l'app ce jour-là, avec TOUTES les composantes ci-dessous.
+Aucune n'a changé depuis. Preuve disponible pour chacune (et ce qui manque) :
+
+| Composante | Où | Joueurs touchés (18 déc.) | Preuve documentée | Statut |
+|---|---|---|---|---|
+| Mélange saison/base, K=20 | modelSkater_ | tous | labo, plusieurs saisons | validé |
+| Correction par arbres (ML_W) | MlModel.gs | 740, ±5 % | 5 saisons avec analystes, saison prédite sans elle : +0,0016 à +0,0020 FP/m, 5/5 | validé, gain minuscule |
+| Rôle en AN (3 derniers matchs + saison) | ROLES, ppR | 515 | labo 2026-11, 10 saisons hors échantillon : +0,0094 FP²/m (avec TJ 3 matchs), 10/10 | validé |
+| Temps de jeu des 3 derniers matchs, puissance 0,3 | ROLES, rt | 511 | même test que ci-dessus (ensemble) ; pas de test séparé | validé ensemble seulement |
+| TJ des 30 derniers jours, puissance 0,25 | APP.L30B | variable | labo 5 saisons avec analystes : +0,0010 FP/m, 4/5 | faible |
+| Compagnons de trio, coef 0,1 (±10 %) | LINEQ | 482, jusqu'à ±7 % | backtest de l'app 2025-26 SEULEMENT (une saison) ; le labo de déc. (coéquipiers reconstruits des présences, plusieurs saisons) n'a trouvé aucun gain | **à revalider — contradiction** |
+| Correction selon la tendance (FN.mult / FN.bias) | B.final | 0 (inactive) | backtest de l'app, 4 dates de 2025-26 | inactive |
+
+À faire après l'audit du 2027-01-03 : tester chaque composante séparément puis ensemble, sur les mêmes dates et joueurs, hors échantillon
+sur plusieurs saisons ; priorité aux compagnons de trio (seule composante active dont la preuve se limite à une saison et contredit le labo).
+
+## Autres décisions du 2026-12-18
+- Gardiens, départs au lieu de matchs joués (audit externe, point 6) : labo 2016-2025, coupe à 20 et 40 matchs d'équipe :
+  erreur 0,797 contre 0,787 (20 matchs, départs perdent 8/10 saisons) et 0,764 = 0,764 (40 matchs). Léger mieux pour les gardiens avec relèves,
+  pire dans l'ensemble. **Non retenu** : l'app garde les matchs joués.
+- Force par semaine de la simulation : vrai calendrier jour par jour (labo semaines 4-10 de la ligue, effectif du lundi :
+  corrélation 0,43 contre 0,33, erreur 18,7 contre 20,0 FP, duels 60 % contre 48 %, n = 42). **Retenu** (simulation seulement, ni Xavier, ni W0P, ni « Que faire ? »).
+- Dates des périodes ESPN vérifiées chez ESPN : période 19 = 1er-14 févr. (2 semaines) ; séries 24-26 = 15 mars-4 avril 2027.
+- Disponibilité individuelle (availFor_) dans la force future : non testée (pas d'historique des statuts avant le journal LAB Blessures) ; inchangé.
