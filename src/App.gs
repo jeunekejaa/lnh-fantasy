@@ -1201,16 +1201,25 @@ function lineupPowerDays_(players, val, days, tg) {
   });
   return tot;
 }
+// Dates de chaque période ESPN (vérifiées le 18 déc. 2026 directement chez ESPN, jour de pointage → période) :
+// période 1 = 29 sept.–4 oct. (6 jours), puis des semaines lundi–dimanche, SAUF la période 19 = 1er–14 févr. (2 semaines, pause LNH).
+// Séries : 24 = 15–21 mars, 25 = 22–28 mars, 26 = 29 mars–4 avril (dernier jour de pointage : 188 = 4 avril).
+const PERIODS = { DAY1: '2026-09-29', LONG: { 19: 14 } };
+function periodRange_(per) {
+  let start = 0;
+  for (let p = 1; p < per; p++) start += p === 1 ? 6 : (PERIODS.LONG[p] || 7);
+  const len = per === 1 ? 6 : (PERIODS.LONG[per] || 7);
+  return [addDays_(PERIODS.DAY1, start), addDays_(PERIODS.DAY1, start + len - 1)];
+}
 function powerByPeriod_(teamsOut, sched, weekEnd, tg, weeks) {
   if (!weekEnd || !sched.current) return;
   const pers = {}; sched.games.forEach(g => { if (g.period > sched.current) pers[g.period] = 1; });
   teamsOut.forEach(t => {
     const by = {}; let sum = 0, n = 0;
     Object.keys(pers).forEach(k => {
-      const per = +k, e = addDays_(weekEnd, 7 * (per - sched.current)), s = addDays_(e, -6);
+      const per = +k, pr = periodRange_(per), s = pr[0], e = pr[1], days = [];
       const wmap = new Map(t.players.map(p => [p, availWeek_(p, s, e)]));
-      const wk = weeks && weeks[per - 1], days = [];
-      for (let d = wk && wk.s ? wk.s : s, end = wk && wk.e ? wk.e : e, i = 0; d <= end && i < 21; d = addDays_(d, 1), i++) days.push(d);
+      for (let d = pr[0], i = 0; d <= pr[1] && i < 21; d = addDays_(d, 1), i++) days.push(d);
       by[per] = round_(tg ? lineupPowerDays_(t.players, p => (p.model || 0) * wmap.get(p), days, tg)
                           : lineupPower_(t.players, p => (p.model || 0) * wmap.get(p), {}));
       sum += by[per]; n++;
