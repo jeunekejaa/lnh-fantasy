@@ -608,6 +608,9 @@ function fetchLivePlayers_() {
 
 function reconcile_(ss, props, cache, doneGames) {
   const today = ymd_(new Date());
+  // vérification officielle en retard de 2 jours ou plus (ex. API LNH changée) : on le dit au lieu de laisser les stats dériver en silence
+  const lastR = props.getProperty('LIVE_RECONCILED') || '';
+  if (lastR && lastR < ymd_(new Date(Date.now() - 2 * 86400000))) WARN.push(`Stats LNH non vérifiées avec les chiffres officiels depuis le ${lastR}`);
   if (props.getProperty('LIVE_RECONCILED') === today) return;
   const hour = +Utilities.formatDate(new Date(), 'America/Toronto', 'H');
   if (hour < 6) return;
@@ -627,6 +630,21 @@ function reconcile_(ss, props, cache, doneGames) {
       l.hat = cache[l.id] ? cache[l.id].hat || 0 : 0;   // l'API officielle ne donne pas les tours du chapeau
       fresh[l.id] = l;
     });
+    // contrôle avant remplacement : écarts joueur par joueur entre le cache (feuilles de match) et les chiffres officiels
+    try {
+      const cnt = {}, ex = []; let nb = 0, gpBad = 0;
+      Object.keys(fresh).forEach(id => {
+        const c = cache[id], f = fresh[id]; if (!c) return;
+        const d = STAT_KEYS.filter(k => k !== 'hat' && (+c[k] || 0) !== (+f[k] || 0));
+        if (!d.length) return;
+        nb++; d.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; });
+        if (d.indexOf('gp') >= 0) gpBad++;
+        if (ex.length < 8) ex.push(f.name + ' ' + d.map(k => k + ' ' + (+c[k] || 0) + '→' + (+f[k] || 0)).join(' '));
+      });
+      const sh = techSheet_(ss, 'LAB Contrôle LNH', ['date', 'joueurs comparés', 'joueurs avec écart', 'écarts de matchs joués', 'écarts par stat', 'exemples']);
+      sh.getRange(sh.getLastRow() + 1, 1, 1, 6).setValues([[today, Object.keys(fresh).length, nb, gpBad, JSON.stringify(cnt), ex.join(' | ')]]);
+      if (gpBad) WARN.push(`Vérification officielle : ${gpBad} joueur(s) avec un nombre de matchs différent du cache (corrigé avec les chiffres officiels)`);
+    } catch (e) { console.log('Contrôle LNH : ' + e.message); }
     Object.keys(cache).forEach(k => delete cache[k]);
     Object.keys(fresh).forEach(k => { cache[k] = fresh[k]; });
     writeCache_(ss, cache);
@@ -1662,9 +1680,22 @@ function archiveInjuries_(ss, force) {
                d.returnDate ? String(d.returnDate).slice(0, 10) : '', i.date ? String(i.date).slice(0, 16) : '', String(i.shortComment || '').slice(0, 300)];
   }));
   let prev = {}; try { prev = JSON.parse(props.getProperty('INJ_ARCH_STATE') || '{}'); } catch (e) { prev = {}; }
-  const sig = v => [v[3], v[4], v[5], v[9]].join('|'), rows = [], state = {};
-  Object.keys(cur).forEach(id => { const v = cur[id], g = sig(v); state[id] = g; if (prev[id] !== g) rows.push([ts, prev[id] ? 'changement' : 'nouveau'].concat(v)); });
-  Object.keys(prev).forEach(id => { if (!cur[id]) rows.push([ts, 'retiré de la liste', id, '', '', '', '', '', '', '', '', '', '', '']); });
+  // Signature complète (statuts, type, endroit, détail, côté, retour, date de la blessure, commentaire) gardée en empreinte courte,
+  // avec le nom et l'équipe pour pouvoir nommer un joueur retiré de la liste. (Avant le 18 déc. 2026 : seulement statut|fantasy|type|retour,
+  // et pas de nom ; l'ancien format est reconnu pour ne pas créer de faux changements au passage.)
+  const oldSig = v => [v[3], v[4], v[5], v[9]].join('|');
+  const fullSig = v => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, v.slice(3).join('|'), Utilities.Charset.UTF_8)).slice(0, 12);
+  const rows = [], state = {};
+  let upgraded = 0;
+  Object.keys(cur).forEach(id => {
+    const v = cur[id], p = prev[id], f = fullSig(v);
+    state[id] = { s: f, n: v[1], t: v[2] };
+    if (p == null) rows.push([ts, 'nouveau'].concat(v));
+    else if (typeof p === 'string') { if (p !== oldSig(v)) rows.push([ts, 'changement'].concat(v)); else upgraded++; }
+    else if (p.s !== f) rows.push([ts, 'changement'].concat(v));
+  });
+  Object.keys(prev).forEach(id => { if (!cur[id]) { const p = prev[id] || {}; rows.push([ts, 'retiré de la liste', id, p.n || '', p.t || '', '', '', '', '', '', '', '', '', '']); } });
+  if (upgraded) rows.push([ts, '_format', '', 'signature complète à partir de maintenant (commentaire, détail, endroit, côté, date) ; ' + upgraded + ' joueurs repris sans changement', '', '', '', '', '', '', '', '', '', '']);
   rows.push([ts, '_vérif', '', Object.keys(cur).length + ' joueurs sur la liste', '', '', '', '', '', '', '', '', '', '']);
   let sh = ss.getSheetByName(INJ_ARCH.SHEET);
   if (!sh) {

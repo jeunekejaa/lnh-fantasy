@@ -245,7 +245,7 @@ function unzip(b64) {
   } catch (e) { return Promise.reject(e); }
 }
 function refreshZ(ok, ko) {
-  const save = t => { try { if (t) localStorage.setItem('snap', t); } catch (e) {} ok(t); };
+  const save = t => { try { if (t) { localStorage.setItem('snap', t); localStorage.setItem('snapTs', String(Date.now())); } } catch (e) {} ok(t); };
   if (window.DecompressionStream) google.script.run.withSuccessHandler(z => unzip(z).then(save, ko)).withFailureHandler(ko).refreshFromAppZ();
   else google.script.run.withSuccessHandler(save).withFailureHandler(ko).refreshFromApp();
 }
@@ -262,8 +262,9 @@ function load(force) {
     if (!force) {
       // ouverture instantanée : dernières données gardées sur cet appareil, puis les données fraîches en arrière-plan
       let shown = null;
+      try { if (Date.now() - +(localStorage.getItem('snapTs') || 0) > 7 * 86400000) { localStorage.removeItem('snap'); localStorage.removeItem('snapTs'); } } catch (e) {}   // copie locale effacée après 7 jours sans ouverture
       try { const t = localStorage.getItem('snap'); if (t) { D = JSON.parse(t); shown = D.updated; OWN = null; applyPending(); applyOvr(); render(); $('#stamp').textContent += ' · actualisation…'; } } catch (e) { shown = null; }
-      const okL = txt => { try { if (txt) localStorage.setItem('snap', txt); } catch (e) { try { localStorage.removeItem('snap'); } catch (e2) {} }
+      const okL = txt => { try { if (txt) { localStorage.setItem('snap', txt); localStorage.setItem('snapTs', String(Date.now())); } } catch (e) { try { localStorage.removeItem('snap'); } catch (e2) {} }
         if (shown && txt) { try { if (JSON.parse(txt.slice(0, 200).replace(/,"fday".*$/, '}')).updated === shown) { render(); return; } } catch (e) {} }
         ok(txt); };
       if (window.DecompressionStream) google.script.run.withSuccessHandler(z => unzip(z).then(okL, () => google.script.run.withSuccessHandler(okL).withFailureHandler(ko).getAppData()))
@@ -3243,7 +3244,9 @@ function streamSearch(m, days, forced, daysWk) {
 // Acquisitions qui restent cette semaine (ta ligue : 7 par duel, utilisables quand tu veux)
 function acqLeft(acq) {
   if (!acq || acq.acqLimit == null || acq.acqUsed == null) return null;
-  return Math.max(0, acq.acqLimit - acq.acqUsed);
+  let left = Math.max(0, acq.acqLimit - acq.acqUsed);
+  if (acq.acqSeasonLimit != null && acq.acqSeason != null) left = Math.min(left, Math.max(0, acq.acqSeasonLimit - acq.acqSeason));   // limite de saison (aucune en 2026-27)
+  return left;
 }
 // Idée 10 · Planificateur de semaine complet : recherche en faisceau, jour par jour, sur toute la semaine d'un coup.
 // Chaque jour, pour chaque plan gardé : ne rien faire, ou 1 à 2 transactions (un ajout qui joue ce soir-là contre un retrait,

@@ -208,7 +208,8 @@ function moneyPuck_(ss) {
   const sh = hiddenSheet_(ss, APP.MP_SHEET);
   const today = ymd_(new Date());
   const NC = 14;
-  if (String(sh.getRange('A1').getDisplayValue()) === today && sh.getLastRow() > 2 && sh.getLastColumn() >= NC) {   // texte : évite que Sheets en fasse une date
+  const age = Date.now() - (+sh.getRange('B1').getValue() || 0);                     // relu au plus toutes les 3 h
+  if (String(sh.getRange('A1').getDisplayValue()) === today && age < 3 * 3600000 && sh.getLastRow() > 2 && sh.getLastColumn() >= NC) {   // texte : évite que Sheets en fasse une date
     const map = {};
     sh.getRange(3, 1, sh.getLastRow() - 2, NC).getValues().forEach(r => {
       map[r[0]] = { gp: r[1], toi: r[2], ixg: r[3], onxg: r[4], ong: r[5], pptoi: r[6], gxg: r[7], gga: r[8],
@@ -254,7 +255,7 @@ function moneyPuck_(ss) {
   }
   const rows = Object.keys(map).map(id => { const m = map[id]; return [+id, m.gp, m.toi, m.ixg, m.onxg, m.ong, m.pptoi, m.gxg, m.gga, m.a1, m.a2, m.att, m.ppatt, m.sogm]; });
   sh.clearContents();
-  sh.getRange('A1').setValue("'" + today);
+  sh.getRange('A1').setValue("'" + today); sh.getRange('B1').setValue(Date.now());
   sh.getRange('A2').setValue('Source : MoneyPuck.com — playerId, MJ, temps de jeu (s), xG individuels, xG sur la glace, buts sur la glace, temps en AN 5c4 (s), xG contre (gardien), buts contre (gardien), passes primaires, passes secondaires, tentatives de tir, tentatives en AN 5c4, tirs cadrés');
   if (rows.length) sh.getRange(3, 1, rows.length, NC).setValues(rows);
   return map;
@@ -725,6 +726,11 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
   let mp = {};
   setProgress_(76, 'Stats avancées MoneyPuck…');
   try { mp = moneyPuck_(ss); } catch (e) { WARN.push('Stats avancées MoneyPuck : ' + e.message); }
+  try {   // fraîcheur : matchs de retard de MoneyPuck sur la LNH (joueurs réguliers) ; Xavier utilise des taux par match MoneyPuck, mais un retard de 2 matchs ou plus mérite d'être signalé
+    const lag = players.filter(p => p.pos !== 'G' && p.gp >= 10 && mp[p.id] && mp[p.id].gp > 0).map(p => p.gp - mp[p.id].gp).sort((a, b) => a - b);
+    const med = lag.length ? lag[Math.floor(lag.length / 2)] : 0;
+    if (med >= 2) WARN.push(`Stats avancées MoneyPuck en retard de ${med} matchs sur la LNH (mises à jour de MoneyPuck en attente)`);
+  } catch (e) { /* rien */ }
   mark_('Projections GAF');
   const gaf = gafStats_(ss);
   setProgress_(82, 'Calendrier et moteur de projection…');
@@ -1204,8 +1210,9 @@ function mpGames_(games) {
     todo.forEach(g => ['predictions/' + g.id + '.csv', 'start_predictions/' + g.id + 'A.csv', 'start_predictions/' + g.id + 'H.csv']
       .forEach(u => reqs.push({ url: B + u, muteHttpExceptions: true })));
     const res = UrlFetchApp.fetchAll(reqs);
-    const csv = r => { if (r.getResponseCode() !== 200) return []; const L = r.getContentText().trim().split(/\r?\n/); if (L.length < 2 || !/,/.test(L[0])) return [];
-      const H = L[0].split(','); return L.slice(1).map(l => { const c = l.split(','), o = {}; H.forEach((h, i) => { o[h] = c[i]; }); return o; }); };
+    const csv = r => { if (r.getResponseCode() !== 200) return []; let L; try { L = Utilities.parseCsv(r.getContentText().trim()); } catch (e) { return []; }   // vrai lecteur CSV (champs entre guillemets)
+      if (L.length < 2 || L[0].length < 2) return [];
+      const H = L[0]; return L.slice(1).map(c => { const o = {}; H.forEach((h, i) => { o[h] = c[i]; }); return o; }); };
     todo.forEach((g, i) => {
       const pr = csv(res[3 * i])[0], ga = csv(res[3 * i + 1]), gh = csv(res[3 * i + 2]);
       const hw = pr ? +pr.preGameMoneyPuckHomeWinPrediction || +pr.preGameHomeTeamWinOverallScore : NaN;
@@ -2233,7 +2240,7 @@ function getMpProbe_() {
 // Pire patineur : le plus bas en projection parmi tes patineurs en santé, hors intouchables (on ne propose jamais de les retirer).
 // Trois niveaux : RECOMMANDÉ (dépasse le seuil) · DISPONIBLE (encore libre ; agent libre ou au ballottage) · ACTIONNABLE (en santé et une acquisition restante).
 // Aucune transaction n'est faite par l'app : c'est une indication.
-const W0 = { MARGIN: 0.15, MIN_GP: 3, AVOID: { 'Carter Hart': 1 }, INJ: /^(OUT|INJURY_RESERVE|SUSPENSION)$/, LOG: 'LAB W0' };
+const W0 = { MARGIN: 0.15, MIN_GP: 3, AVOID: { 'Carter Hart': 1 }, INJ: /^(OUT|INJURY_RESERVE|IR|SUSPENSION)$/, LOG: 'LAB W0' };
 function w0Compute_(snap) {
   const me = (snap.teams || []).find(t => t.team === snap.me); if (!me) return null;
   const unt = ((snap.untouch || {})[snap.me]) || [], pg = p => (p.perGame != null ? p.perGame : p.model);
@@ -2242,7 +2249,10 @@ function w0Compute_(snap) {
   // par position : un attaquant libre remplace ton pire attaquant, un défenseur ton pire défenseur (ta ligue exige 10 A et 6 D)
   const worstOf = g => { const L = mine.filter(p => p.grp === g); return L.length ? L.reduce((a, b) => (pg(b) < pg(a) ? b : a)) : null; };
   const WG = { F: worstOf('F'), D: worstOf('D') };
-  const acq = snap.espn || {}, left = acq.acqLimit != null && acq.acqUsed != null ? Math.max(0, acq.acqLimit - acq.acqUsed) : null;
+  const acq = snap.espn || {};
+  let left = acq.acqLimit != null && acq.acqUsed != null ? Math.max(0, acq.acqLimit - acq.acqUsed) : null;
+  // limite pour toute la saison, si la ligue en a une (aucune en 2026-27 : ESPN renvoie null) : jamais d'ajout « actionnable » au-delà
+  if (acq.acqSeasonLimit != null && acq.acqSeason != null) { const ls = Math.max(0, acq.acqSeasonLimit - acq.acqSeason); left = left == null ? ls : Math.min(left, ls); }
   const fa = (snap.waivers || []).filter(p => p.grp !== 'G' && !W0.AVOID[p.name] && pg(p) != null && (p.gp || 0) >= W0.MIN_GP).sort((x, y) => pg(y) - pg(x));
   const rows = [];
   fa.forEach((p, i) => {
