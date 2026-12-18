@@ -41,12 +41,30 @@ const APP = {
 };
 
 // ---------------- App web ----------------
-// ?k=<clé> renvoie les données brutes (JSON, lecture seule) — pour que Claude puisse consulter l'app.
-// Change la clé (ou mets '') pour couper cet accès.
-const SHARE_KEY = 'HZwSztv5v7cUf41u';
+// ?k=<clé> donne accès aux données brutes (JSON) — pour que Claude puisse consulter l'app.
+// La clé n'est PAS dans le code (le dépôt GitHub est public) : propriété du script « SHARE_KEY »
+// (Éditeur Apps Script → Paramètres du projet → Propriétés du script). Absente ou trop courte (< 16 caractères) = accès coupé.
+// Lecture : GET. Tout ce qui modifie des données ou lance un traitement : POST seulement (une adresse ouverte ne déclenche rien).
+const API_WRITE = { pts: 1, start: 1, runbt: 1, caljournow: 1, hhtest: 1, txarch: 1, injarch: 1, update: 1, refresh: 1 };
+function shareKeyOk_(e) {
+  let key = ''; try { key = PropertiesService.getScriptProperties().getProperty('SHARE_KEY') || ''; } catch (x) {}
+  return !!(e && e.parameter && e.parameter.k && key.length >= 16 && e.parameter.k === key);
+}
+function doPost(e) {
+  if (!shareKeyOk_(e)) return ContentService.createTextOutput('{"err":"clé"}').setMimeType(ContentService.MimeType.JSON);
+  return api_(e, true);
+}
 function doGet(e) {
-  if (e && e.parameter && e.parameter.k && SHARE_KEY && e.parameter.k === SHARE_KEY) {
+  if (shareKeyOk_(e)) return api_(e, false);
+  return HtmlService.createTemplateFromFile('Interface').evaluate()
+    .setTitle('LNH Fantasy')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);   // permet l'intégration (Google Sites) sans le bandeau Apps Script
+}
+function api_(e, post) {
+  {
     const what = e.parameter.what;
+    if (API_WRITE[what] && !post) return ContentService.createTextOutput('{"err":"POST requis pour cette action"}').setMimeType(ContentService.MimeType.JSON);
     if (what === 'pts' && e.parameter.n) {          // « Mon estimé » d'un joueur (total de points de la saison) ; pts vide = effacer
       const cur = getOverrides_()[e.parameter.n] || {};
       return ContentService.createTextOutput(saveOverride(e.parameter.n, Object.assign({}, cur, { pts: e.parameter.pts || '' }))).setMimeType(ContentService.MimeType.JSON);
@@ -102,10 +120,6 @@ function doGet(e) {
       : getAppData();
     return ContentService.createTextOutput(body || '{}').setMimeType(ContentService.MimeType.JSON);
   }
-  return HtmlService.createTemplateFromFile('Interface').evaluate()
-    .setTitle('LNH Fantasy')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);   // permet l'intégration (Google Sites) sans le bandeau Apps Script
 }
 // Appelée par la page (google.script.run.getAppData)
 function getAppData() {
@@ -177,7 +191,8 @@ function refreshFromApp() { refreshLocked_(true); return getAppData(); }
 function refreshLocked_(wait) {
   const L = LockService.getScriptLock();
   if (!L.tryLock(wait ? 300000 : 2000)) return JSON.stringify({ ok: false, err: 'Une mise à jour est déjà en cours.' });
-  try { updateData(); } finally { L.releaseLock(); }
+  RUN_HELD = true;
+  try { updateData(); } finally { RUN_HELD = false; L.releaseLock(); }
   return codeStatus_();
 }
 

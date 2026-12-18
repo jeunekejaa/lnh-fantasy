@@ -107,8 +107,18 @@ function onOpen() {
 // updateLive  : mise à jour complète (installe/vérifie la mise en page au besoin)
 // updateData  : mise à jour RAPIDE — seulement les données (LNH, ESPN, équipes, Waivers, leaderboard)
 let DATA_ONLY = false;
-function updateLive() { DATA_ONLY = false; run_(); }
-function updateData() { DATA_ONLY = true; run_(); }
+function updateLive() { DATA_ONLY = false; runLocked_(); }
+function updateData() { DATA_ONLY = true; runLocked_(); }
+// Jamais deux mises à jour en même temps (déclencheur, menu, app) : elles liraient le même cache et pourraient
+// additionner deux fois le même match. Si une autre tourne déjà, on attend jusqu'à 60 s, sinon on passe notre tour.
+let RUN_HELD = false;
+function runLocked_() {
+  if (RUN_HELD) return run_();                        // verrou déjà pris par l'appelant (refreshLocked_)
+  const L = LockService.getScriptLock();
+  if (!L.tryLock(60000)) { console.log('Mise à jour sautée : une autre est déjà en cours'); return; }
+  RUN_HELD = true;
+  try { return run_(); } finally { RUN_HELD = false; L.releaseLock(); }
+}
 // chronométrage fin (voir mark_ dans App.gs)
 const M_ = l => { try { if (typeof mark_ === 'function') mark_(l); } catch (e) { /* rien */ } };
 
@@ -243,7 +253,8 @@ function nhlStatsAll_(path, o) {
   return out;
 }
 function reportUrl_(path, start) {
-  return nhlStatsUrl_(path, { season: CONFIG.SEASON, agg: true, start: start });
+  // rapports d'équipe : l'API refuse isAggregate=true (erreur de tri) ; une ligne par équipe de toute façon
+  return nhlStatsUrl_(path, { season: CONFIG.SEASON, agg: path.indexOf('team') !== 0, start: start });
 }
 function parse_(res, path) {
   if (res.getResponseCode() !== 200) throw new Error(`API LNH (${path}) : code ${res.getResponseCode()}`);
@@ -452,12 +463,27 @@ function readCache_(ss) {
   }
   return map;
 }
-function writeCache_(ss, map) {
+// lot : matchs dont les stats viennent d'être ajoutées au cache. Ils sont notés dans la colonne suivante de l'en-tête,
+// dans la MÊME écriture que les stats : si l'exécution s'arrête avant que la feuille des matchs traités soit à jour,
+// la prochaine mise à jour les y inscrit (repairCacheLot_) au lieu de les additionner une 2e fois.
+function writeCache_(ss, map, lot) {
   const sh = techSheet_(ss, CONFIG.CACHE_SHEET, ['playerId', 'Joueur', 'Équipe', 'Pos'].concat(STAT_KEYS));
-  const rows = Object.keys(map).map(k => map[k]).map(l => [l.id, l.name, l.team, l.pos].concat(STAT_KEYS.map(k => l[k])));
-  sh.getRange(1, 1, 1, CACHE_COLS).setValues([['playerId', 'Joueur', 'Équipe', 'Pos'].concat(STAT_KEYS)]);
-  if (rows.length) sh.getRange(2, 1, rows.length, CACHE_COLS).setValues(rows);
-  clearBelow_(sh, rows.length + 2, CACHE_COLS);
+  const head = ['playerId', 'Joueur', 'Équipe', 'Pos'].concat(STAT_KEYS, [lot && lot.length ? 'lot:' + JSON.stringify(lot.map(g => [g.id, g.date, g.away, g.home])) : '']);
+  const rows = [head].concat(Object.keys(map).map(k => map[k]).map(l => [l.id, l.name, l.team, l.pos].concat(STAT_KEYS.map(k => l[k]), [''])));
+  sh.getRange(1, 1, rows.length, CACHE_COLS + 1).setValues(rows);
+  clearBelow_(sh, rows.length + 1, CACHE_COLS + 1);
+}
+function repairCacheLot_(ss, done, doneGames) {
+  const sh = ss.getSheetByName(CONFIG.CACHE_SHEET);
+  if (!sh || sh.getLastColumn() < CACHE_COLS + 1) return;
+  const v = String(sh.getRange(1, CACHE_COLS + 1).getValue() || '');
+  if (v.indexOf('lot:') !== 0) return;
+  let lot = []; try { lot = JSON.parse(v.slice(4)); } catch (e) { return; }
+  const miss = lot.filter(x => !done[x[0]]).map(x => ({ id: x[0], date: x[1], away: x[2], home: x[3] }));
+  if (!miss.length) return;
+  appendGames_(ss, miss);
+  miss.forEach(g => { done[g.id] = true; doneGames.push(g); });
+  WARN.push(`${miss.length} match(s) déjà dans le cache mais pas notés comme traités (mise à jour interrompue) : notés, sans double comptage`);
 }
 function readGames_(ss) {
   const sh = ss.getSheetByName(CONFIG.GAMES_SHEET);
@@ -512,6 +538,7 @@ function fetchLivePlayers_() {
   const done = {};
   const doneGames = readGames_(ss);
   doneGames.forEach(g => { done[g.id] = true; });
+  repairCacheLot_(ss, done, doneGames);
 
   const t0 = Date.now();
   // Calendrier à relire : jamais après HIER (un match commencé le 29 peut finir après minuit le 30),
@@ -544,7 +571,7 @@ function fetchLivePlayers_() {
   }
   if (added.length) {
     fillNames_(cache);
-    writeCache_(ss, cache);
+    writeCache_(ss, cache, added);
     appendGames_(ss, added);
     added.forEach(g => { done[g.id] = true; doneGames.push(g); });
   }
