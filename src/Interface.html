@@ -1951,6 +1951,7 @@ function bindSheet() {
   const sv = $('#ovsave'); if (sv) sv.onclick = () => saveOvr(CURP);
   const ws = $('#wstar'); if (ws) ws.onclick = () => toggleWatch(CURP);
   const cb = $('#cmpbtn'); if (cb) cb.onclick = () => cmpOpen();
+  cmpBind();
   const ut = $('#untouch'); if (ut) ut.onclick = () => { toggleUntouch(CURP); rerenderSheet(); render(); };
   const cl = $('#ovclear'); if (cl) cl.onclick = () => saveOvr(CURP, true);
   const nb = $('#newsbtn'); if (nb) nb.onclick = () => loadNews(CURP);
@@ -1961,22 +1962,22 @@ function rerenderSheet() { const y = $('#ps').scrollTop; $('#psheet').innerHTML 
 // ---------- Comparer deux joueurs (bouton « Comparer » de la fiche) ----------
 const CMP_REG_END = '2027-03-14', CMP_PO = [['2027-03-15', '2027-03-21'], ['2027-03-22', '2027-03-28'], ['2027-03-29', '2027-04-04']];   // séries : périodes 24-26
 function cmpGames(team, a, b) { return ((D.teamGames || {})[team] || []).filter(g => g[0] >= a && g[0] <= b).length; }
-function cmpOpen() {
-  if (!CURP) return;
-  let box = $('#cmpbox');
-  if (box) { box.querySelector('input').focus(); return; }
-  const names = Object.keys(playerIndex().by).filter(n => n !== CURP.name).sort();
-  box = document.createElement('div'); box.id = 'cmpbox'; box.className = 'card'; box.setAttribute('data-nolink', '1');
-  box.style.cssText = 'margin:10px 0;padding:12px';
-  box.innerHTML = '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>⚖️ Comparer ' + esc(CURP.name) + ' avec</b>'
-    + '<input id="cmpin" list="cmplist" placeholder="Nom d’un joueur…" autocomplete="off" style="flex:1;min-width:180px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit">'
+// état gardé : la fiche se redessine (ex. quand ses matchs arrivent) sans perdre la comparaison
+let CMP = { for: '', q: '' };
+function cmpOpen() { if (!CURP) return; CMP = { for: CURP.name, q: CMP.for === CURP.name ? CMP.q : '' }; rerenderSheet(); const i = $('#cmpin'); if (i) i.focus(); }
+function cmpBoxHtml(p) {
+  if (CMP.for !== p.name) return '';
+  const X = playerIndex().by, names = Object.keys(X).filter(n => n !== p.name).sort(), q = X[CMP.q];
+  return '<div id="cmpbox" class="card" data-nolink="1" style="margin:10px 0;padding:12px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>⚖️ Comparer ' + esc(p.name) + ' avec</b>'
+    + '<input id="cmpin" list="cmplist" value="' + esc(CMP.q) + '" placeholder="Nom d’un joueur…" autocomplete="off" style="flex:1;min-width:180px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:inherit">'
     + '<button class="btn" id="cmpx" style="min-height:30px">✕</button></div><datalist id="cmplist">'
-    + names.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist><div id="cmpout" style="margin-top:10px"></div>';
-  const hd = $('#psheet .hd'); if (hd && hd.parentNode) hd.parentNode.insertBefore(box, hd.nextSibling); else $('#psheet').prepend(box);
-  const inp = $('#cmpin'), go = () => { const q = playerIndex().by[inp.value.trim()]; if (q) { $('#cmpout').innerHTML = cmpTable(CURP, q); linkPlayers($('#cmpout')); } };
+    + names.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist><div id="cmpout" style="margin-top:10px">' + (q ? cmpTable(p, q) : '') + '</div></div>';
+}
+function cmpBind() {
+  const inp = $('#cmpin'); if (!inp) return;
+  const go = () => { const v = inp.value.trim(), q = playerIndex().by[v]; if (q) { CMP.q = v; $('#cmpout').innerHTML = cmpTable(CURP, q); linkPlayers($('#cmpout')); } };
   inp.addEventListener('change', go); inp.addEventListener('input', go);
-  $('#cmpx').onclick = () => box.remove();
-  inp.focus();
+  const x = $('#cmpx'); if (x) x.onclick = () => { CMP = { for: '', q: '' }; const b = $('#cmpbox'); if (b) b.remove(); };
 }
 function cmpTable(a0, b0) {
   const X = playerIndex().by, a = X[a0.name] || a0, b = X[b0.name] || b0;
@@ -2210,7 +2211,7 @@ function sheetHtml(p) {
     ${kp(f1((p.perGame ?? p.model) * p.left), 'FP attendus d’ici dimanche', 'Projection maison × matchs restants cette semaine')}${kp(f1((p.perGame ?? p.model) * p.next), 'FP attendus sem. proch.')}</div>
     ${nextGames(p)}`;
   const inj = injBanner(p);
-  if (isG) return head + inj + goalieSheet(p, x) + formChart(p) + wk + ovrBox(p) + newsBox(p) + foot();
+  if (isG) return head + cmpBoxHtml(p) + inj + goalieSheet(p, x) + formChart(p) + wk + ovrBox(p) + newsBox(p) + foot();
   const s = x.s || [0, 0, 0, 0, 0, 0, 0], r = x.r, gp = p.gp || 0;
   const pts = s[0] + s[1], fp = (p.fpg || 0) * gp;
   // reste de la saison : matchs de son équipe × part des matchs réellement joués (blessures, repos)
@@ -2239,7 +2240,7 @@ function sheetHtml(p) {
       ${kp(a.ong + ' / ' + f1(a.onxg), 'Buts / xG de l’équipe quand il est sur la glace', 'Au-dessus de 1 : l’équipe marque plus que ses chances quand il joue (chance sur la glace)')}${kp(onl ? onl.toFixed(2) : '–', 'Ratio buts / xG sur la glace')}
       ${kp(f2(p.deserved), 'FP mérités / match', 'Mêmes stats, mais buts attendus et passes corrigées de la chance sur la glace')}${kp(sgn(p.luck, 2), 'Chance (réel − mérité)')}</div>`;
   } else adv = '<h3>Stats avancées</h3><div class="muted small">Pas encore de données MoneyPuck pour ce joueur.</div>';
-  return head + inj + live + proj + adv + wk + ovrBox(p) + newsBox(p) + foot();
+  return head + cmpBoxHtml(p) + inj + live + proj + adv + wk + ovrBox(p) + newsBox(p) + foot();
 }
 function goalieSheet(p, x) {
   const s = x.s || [0, 0, 0, 0, 0], gp = p.gp || 0, S = D.config;
