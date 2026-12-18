@@ -869,7 +869,7 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
   try { JOURNAL = espnJournal_(); } catch (e) { WARN.push('Journal ESPN : ' + e.message); }
   setProgress_(90, 'Simulation de 2 000 saisons…');
   const sched = remainingSchedule_();
-  try { powerByPeriod_(teamsOut, sched, sch.weekEnd); } catch (e) { WARN.push('Force par semaine : ' + e.message); }
+  try { powerByPeriod_(teamsOut, sched, sch.weekEnd, sch.games && Object.keys(sch.games).length ? sch.games : null, sch.weeks); } catch (e) { WARN.push('Force par semaine : ' + e.message); }
   if (sched.games.length) simulate_(teamsOut, sched);
 
   // Joueurs libres : tous les joueurs LNH ayant joué cette saison, absents de tous les alignements
@@ -1184,7 +1184,24 @@ function availWeek_(p, s, e) {
   return (dayDiff_(p.ret, e) + 1) / 7;
 }
 // Force de chaque équipe semaine par semaine (période ESPN → FP attendus), blessés comptés selon leur retour
-function powerByPeriod_(teamsOut, sched, weekEnd) {
+// Force d'une période avec le VRAI calendrier : chaque jour, meilleur alignement (10 A, 6 D, 2 UTIL) parmi les patineurs dont
+// l'équipe joue ce jour-là, et les 2 meilleurs gardiens qui jouent (selon leur part de départs). Labo (18 déc. 2026, semaines 4 à 10 de la ligue,
+// effectif du lundi, sans regarder les moves) : corrélation avec les points réels 0,43 contre 0,33 avec « × 3 matchs »,
+// erreur 18,7 contre 20,0 FP, bon gagnant des duels 60 % contre 48 % (n = 42, petit échantillon).
+function lineupPowerDays_(players, val, days, tg) {
+  const L = CONFIG.LINEUP, by = (a, b) => val(b) - val(a), set = {};
+  Object.keys(tg).forEach(t => { set[t] = {}; (tg[t] || []).forEach(g => { set[t][g[0]] = 1; }); });
+  let tot = 0;
+  days.forEach(d => {
+    const on = players.filter(p => set[p.nhl] && set[p.nhl][d]);
+    const F = on.filter(p => p.grp === 'F').sort(by), D = on.filter(p => p.grp === 'D').sort(by);
+    const util = F.slice(L.F).concat(D.slice(L.D)).sort(by).slice(0, L.UTIL);
+    tot += F.slice(0, L.F).concat(D.slice(0, L.D), util).reduce((s, p) => s + val(p), 0) * APP.INJURY_FACTOR;
+    tot += on.filter(p => p.grp === 'G').map(p => val(p) * (p.share || CONFIG.GOALIE_START_SHARE)).sort((a, b) => b - a).slice(0, L.G).reduce((s, x) => s + x, 0);
+  });
+  return tot;
+}
+function powerByPeriod_(teamsOut, sched, weekEnd, tg, weeks) {
   if (!weekEnd || !sched.current) return;
   const pers = {}; sched.games.forEach(g => { if (g.period > sched.current) pers[g.period] = 1; });
   teamsOut.forEach(t => {
@@ -1192,7 +1209,10 @@ function powerByPeriod_(teamsOut, sched, weekEnd) {
     Object.keys(pers).forEach(k => {
       const per = +k, e = addDays_(weekEnd, 7 * (per - sched.current)), s = addDays_(e, -6);
       const wmap = new Map(t.players.map(p => [p, availWeek_(p, s, e)]));
-      by[per] = round_(lineupPower_(t.players, p => (p.model || 0) * wmap.get(p), {}));
+      const wk = weeks && weeks[per - 1], days = [];
+      for (let d = wk && wk.s ? wk.s : s, end = wk && wk.e ? wk.e : e, i = 0; d <= end && i < 21; d = addDays_(d, 1), i++) days.push(d);
+      by[per] = round_(tg ? lineupPowerDays_(t.players, p => (p.model || 0) * wmap.get(p), days, tg)
+                          : lineupPower_(t.players, p => (p.model || 0) * wmap.get(p), {}));
       sum += by[per]; n++;
     });
     t.powerBy = by;
