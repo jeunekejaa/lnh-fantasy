@@ -79,3 +79,11 @@ sur plusieurs saisons ; priorité aux compagnons de trio (seule composante activ
   corrélation 0,43 contre 0,33, erreur 18,7 contre 20,0 FP, duels 60 % contre 48 %, n = 42). **Retenu** (simulation seulement, ni Xavier, ni W0P, ni « Que faire ? »).
 - Dates des périodes ESPN vérifiées chez ESPN : période 19 = 1er-14 févr. (2 semaines) ; séries 24-26 = 15 mars-4 avril 2027.
 - Disponibilité individuelle (availFor_) dans la force future : non testée (pas d'historique des statuts avant le journal LAB Blessures) ; inchangé.
+
+## Passes principales (A1) contre secondaires (A2) — testé le 2026-12-20, NON retenu
+Données HockeyStats (abonnement d'Ulysse), 2016-17 à 2025-26, toutes situations ; fichier du labo lab/hockeystats/a1a2_2016-2027.csv (SHA256SUMS).
+- En saison (stats au 15 déc. + saison précédente → FP/match du reste de la saison), validation chronologique 2018-19 à 2025-26 :
+  attaquants 0,3523 (A ensemble) contre 0,3522 (A1/A2 séparés), 5/8 saisons ; défenseurs 0,2842 contre 0,2866, 3/8. Aucun gain.
+- Avant-saison (2 saisons précédentes → saison suivante), 2019-20 à 2025-26 : attaquants 0,3584 contre 0,3580 (5/7), défenseurs 0,2816 contre 0,2818 (3/7). Aucun gain.
+- Les passes secondaires de la saison précédente valent moins (coef. 0,48 contre 0,81 pour les attaquants), mais une fois les tirs, les chances de marquer (ixG)
+  et le temps de jeu dans le modèle, les séparer n'apporte rien. Modèles simplifiés (FP sans points AN/DN), pas Xavier ni v7.1 exacts.
