@@ -108,6 +108,7 @@ function api_(e, post) {
     if (what === 'txarch') { const L = LockService.getScriptLock(); if (!L.tryLock(20000)) return ContentService.createTextOutput('{"err":"occupé"}'); try { return ContentService.createTextOutput(JSON.stringify(archiveTx_(SpreadsheetApp.getActiveSpreadsheet(), e.parameter.imp === '1' ? 'import' : 'manuel'))).setMimeType(ContentService.MimeType.JSON); } finally { L.releaseLock(); } }
     if (what === 'lgstatus') { const r = UrlFetchApp.fetch(`https://${ESPN_HOSTS[0]}/apis/v3/games/fhl/seasons/${CONFIG.ESPN_SEASON}/segments/0/leagues/${CONFIG.ESPN_LEAGUE_ID}?view=mStatus&view=mSettings`, espnOptions_(true)); let j = {}; try { j = JSON.parse(r.getContentText()); } catch (x) {} const st = j.status || {}; return ContentService.createTextOutput(JSON.stringify({ http: r.getResponseCode(), previousSeasons: st.previousSeasons, created: (j.settings || {}).name ? st.createdAsLeagueType : null, firstScoringPeriod: st.firstScoringPeriod, latest: st.latestScoringPeriod, waiverProcess: ((j.settings || {}).acquisitionSettings || {}) })).setMimeType(ContentService.MimeType.JSON); }
     if (what === 'txprobe') return ContentService.createTextOutput(JSON.stringify(txProbe_(+e.parameter.season || CONFIG.ESPN_SEASON, +e.parameter.a || 1, +e.parameter.b || 30, e.parameter.h === '1'))).setMimeType(ContentService.MimeType.JSON);
+    if (what === 'dfocmp') return ContentService.createTextOutput(JSON.stringify({ nouveau: dfoStarters_(), ancien: dfoStartersLegacy_() })).setMimeType(ContentService.MimeType.JSON);
     if (what === 'regtick') return ContentService.createTextOutput(JSON.stringify(regTick_(SpreadsheetApp.getActiveSpreadsheet(), true))).setMimeType(ContentService.MimeType.JSON);
     if (what === 'injarch') return ContentService.createTextOutput(JSON.stringify(archiveInjuries_(SpreadsheetApp.getActiveSpreadsheet(), e.parameter.f === '1'))).setMimeType(ContentService.MimeType.JSON);
     if (what === 'ver') return ContentService.createTextOutput(codeStatus_()).setMimeType(ContentService.MimeType.JSON);
@@ -1304,11 +1305,44 @@ function currentTeams_() {
   try { cache.put('CUR_TEAMS', JSON.stringify(out), 3600); } catch (e) {}
   return out;
 }
-// Gardiens partants (DailyFaceoff, page « starting goalies » : statut Confirmed / Likely / Unconfirmed), aujourd'hui et demain.
-// Résultat : { 'aaaa-mm-jj': { ÉQUIPE: { n: nom, s: statut } } } — l'équipe vient du nom du gardien (cache LNH de la saison). Gardé 20 min.
+// Gardiens partants (DailyFaceoff, page « starting goalies » : statut Confirmed / Likely / non indiqué), aujourd'hui et demain.
+// Résultat : { 'aaaa-mm-jj': { ÉQUIPE: { n: nom, s: statut, t: heure de l'annonce } } }. Gardé 20 min.
+// Depuis le 22 déc. 2026 : l'équipe vient de l'ABRÉVIATION donnée par la source (normalisée vers la LNH), plus du nom du gardien
+// retrouvé dans le cache (cette association ne trouvait plus aucun gardien). Abréviation absente, inconnue ou en double ce jour-là :
+// le gardien n'est PAS deviné ; l'erreur est notée dans _err (et dans les avertissements de l'app).
+const DFO2NHL = { TB: 'TBL', NJ: 'NJD', SJ: 'SJS', LA: 'LAK', UTAH: 'UTA', ARI: 'UTA', MON: 'MTL', NAS: 'NSH', WAS: 'WSH', VEG: 'VGK', CLB: 'CBJ', CAL: 'CGY' };
+function dfoTeam_(a) { const x = String(a || '').trim().toUpperCase(); if (!x) return null; const t = DFO2NHL[x] || x; return NHL_TEAMS.indexOf(t) >= 0 ? t : null; }
 function dfoStarters_() {
-  const cache = CacheService.getScriptCache(), hit = cache.get('DFO_STARTERS');
+  const cache = CacheService.getScriptCache(), hit = cache.get('DFO_STARTERS2');
   if (hit) return JSON.parse(hit);
+  const days = [ymd_(new Date()), ymd_(new Date(Date.now() + 86400000))], out = { _err: [] };
+  const UA = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept': 'text/html' };
+  const res = UrlFetchApp.fetchAll(days.map(d => ({ url: 'https://www.dailyfaceoff.com/starting-goalies/' + d, muteHttpExceptions: true, followRedirects: true, headers: UA })));
+  let complete = true;
+  res.forEach((r, i) => {
+    const day = out[days[i]] = {};
+    if (r.getResponseCode() !== 200) { out._err.push(days[i] + ' : HTTP ' + r.getResponseCode()); complete = false; return; }
+    const m = r.getContentText().match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+    if (!m) { out._err.push(days[i] + ' : page sans données'); complete = false; return; }
+    let games; try { games = JSON.parse(m[1]).props.pageProps.data || []; } catch (e) { out._err.push(days[i] + ' : format inattendu'); complete = false; return; }
+    const seen = {};
+    games.forEach(g => ['home', 'away'].forEach(side => {
+      const nm = g[side + 'GoalieName']; if (!nm) return;
+      const raw = g[side + 'TeamAbbreviation'], tm = dfoTeam_(raw);
+      if (!tm) { out._err.push(days[i] + ' : abréviation absente ou inconnue « ' + (raw || '') + ' » pour ' + nm + ' (non associé)'); return; }
+      if (seen[tm]) { out._err.push(days[i] + ' : ' + tm + ' apparaît deux fois (' + seen[tm] + ', ' + nm + ') : aucun gardien retenu'); day[tm] = null; return; }
+      seen[tm] = nm;
+      const st = g[side + 'NewsStrengthName'];
+      day[tm] = { n: nm, s: st == null ? 'non indiqué' : String(st), t: g[side + 'NewsCreatedAt'] || '' };
+    }));
+    Object.keys(day).forEach(t => { if (day[t] === null) delete day[t]; });
+  });
+  if (out._err.length) { try { WARN.push('Gardiens partants : ' + out._err.join(' · ')); } catch (e) {} }
+  if (complete) { try { cache.put('DFO_STARTERS2', JSON.stringify(out), 1200); } catch (e) {} }
+  return out;
+}
+function dfoStartersLegacy_() {   // ANCIEN comportement (association par nom via le cache LNH), gardé pour comparaison avant/après ; sans cache
+
   const ss = SpreadsheetApp.getActiveSpreadsheet(), teamOf = {}, map = readCache_(ss);
   Object.keys(map).forEach(id => { const l = map[id]; if (l.pos === 'G' && l.name) teamOf[norm_(l.name)] = l.team; });
   const days = [ymd_(new Date()), ymd_(new Date(Date.now() + 86400000))], out = {};
@@ -1329,7 +1363,6 @@ function dfoStarters_() {
       day[tm] = { n: nm, s: String(st) };
     }));
   });
-  try { cache.put('DFO_STARTERS', JSON.stringify(out), 1200); } catch (e) {}
   return out;
 }
 // Adversaire du soir (retenu par le backtest par match) : défense adverse (buts et tirs accordés, ramenés vers la ligue avec 10 matchs)
