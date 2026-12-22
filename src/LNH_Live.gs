@@ -1816,7 +1816,8 @@ function regSheets_(ss) {
 function regGames_(day) {
   const ymd = day.replace(/-/g, '');
   const r = UrlFetchApp.fetchAll([{ url: 'https://api-web.nhle.com/v1/schedule/' + day, muteHttpExceptions: true },
-                                  { url: 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=' + ymd, muteHttpExceptions: true }]);
+                                  { url: 'https://site.web.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=' + ymd, muteHttpExceptions: true }]);
+  if (r[1].getResponseCode() !== 200) r[1] = UrlFetchApp.fetch('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=' + ymd, { muteHttpExceptions: true });
   const out = { games: [], http: [r[0].getResponseCode(), r[1].getResponseCode()] };
   if (r[0].getResponseCode() !== 200) return out;
   const wk = JSON.parse(r[0].getContentText()).gameWeek || [], d0 = wk.find(w => w.date === day);
@@ -1831,6 +1832,34 @@ function regGames_(day) {
   }
   return out;
 }
+// Correction ponctuelle (ajout seulement) des lignes de la toute première capture (22 déc. 2026, 16 h 09) :
+// fenêtre « 11 h » posée à tort (première capture de la journée après 11 h), gardiens notés manquants alors que la lecture avait échoué,
+// cotes notées « aucune cote publiée » alors que le tableau ESPN avait refusé la requête (HTTP 403).
+function regFix1_(cap, row) {
+  const v = cap.getRange(2, 1, Math.max(1, cap.getLastRow() - 1), REG.HEAD_CAP.length).getValues();
+  v.filter(r => String(r[1]).indexOf('2026-12-22T16:09') === 0 && r[5] !== 'correction').forEach(r => {
+    const why = [];
+    if (r[22] === '11 h') why.push('fenêtre réelle : première capture de la journée à 16 h 09, PAS un instantané de 11 h');
+    if (r[4] === 'gardien' && r[5] === 'donnée manquante') why.push('lecture de Daily Faceoff échouée côté app (fonction de l\'app), PAS absence d\'annonce de gardien');
+    if (r[4] === 'cote' && r[5] === 'donnée manquante') why.push('tableau ESPN inaccessible (HTTP 403), PAS absence de cote');
+    if (why.length) row({ src: r[3], type: r[4], ev: 'correction', gid: r[6], eid: r[7], team: r[8], opp: r[9], ha: r[10], win: r[22] === '11 h' ? 'capture de démarrage (16 h 09)' : r[22], fix: r[0], note: why.join(' ; ') });
+  });
+}
+// Lecture des gardiens propre au registre : l'équipe vient de la source (abréviation Daily Faceoff = LNH), avec le code HTTP noté.
+function regDfoStarters_(day) {
+  const UA = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept': 'text/html' };
+  const r = UrlFetchApp.fetch('https://www.dailyfaceoff.com/starting-goalies/' + day, { muteHttpExceptions: true, followRedirects: true, headers: UA });
+  const out = { http: r.getResponseCode(), map: {}, err: '' };
+  if (out.http !== 200) { out.err = 'HTTP ' + out.http; return out; }
+  const m = r.getContentText().match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) { out.err = 'page sans données (__NEXT_DATA__ absent)'; return out; }
+  let d; try { d = JSON.parse(m[1]).props.pageProps.data || []; } catch (e) { out.err = 'format inattendu : ' + e.message; return out; }
+  d.forEach(g => ['home', 'away'].forEach(side => {
+    const t = g[side + 'TeamAbbreviation'], n = g[side + 'GoalieName'];
+    if (t && n) out.map[t] = { n: n, s: g[side + 'NewsStrengthName'] == null ? 'non indiqué' : String(g[side + 'NewsStrengthName']) };
+  }));
+  return out;
+}
 function regTick_(ss, force) {
   const props = PropertiesService.getDocumentProperties(), now = new Date(), ts = regNow_(now);
   const day = Utilities.formatDate(now, REG.TZ, 'yyyy-MM-dd'), hour = +Utilities.formatDate(now, REG.TZ, 'H');
@@ -1839,24 +1868,26 @@ function regTick_(ss, force) {
   const sh = regSheets_(ss), rows = [], aud = [];
   const row = o => { const r = REG.HEAD_CAP.map(() => ''); const k = { id: 0, ts: 1, day: 2, src: 3, type: 4, ev: 5, gid: 6, eid: 7, team: 8, opp: 9, ha: 10, who: 11, raw: 12, norm: 13, sst: 14, book: 15, mkt: 16, line: 17, odds: 18, open: 19, devig: 20, p: 21, win: 22, fix: 23, note: 24 };
     r[0] = Utilities.getUuid(); r[1] = ts; r[2] = day; Object.keys(o).forEach(x => { if (k[x] != null) r[k[x]] = o[x]; }); rows.push(r); };
-  const snap11 = hour >= REG.SNAP_HOUR && !st.done['11|' + day];
+  const snap11 = hour === REG.SNAP_HOUR && !st.done['11|' + day];
+  if (hour > REG.SNAP_HOUR && !st.done['11|' + day] && !st.done['11manq|' + day]) { aud.push([ts, 'registre', day, 0, 0, 0, 1, '', 'instantané de 11 h manqué (aucun passage entre 11 h et midi)']); st.done['11manq|' + day] = 1; }
   let G = { games: [], http: [] };
   try { G = regGames_(day); } catch (e) { aud.push([ts, 'calendrier LNH + tableau ESPN', day, 0, 0, 0, 0, '', e.message]); }
   const playing = {}; G.games.forEach(g => { playing[g.home] = [g, 'dom.', g.away]; playing[g.away] = [g, 'vis.', g.home]; });
   // --- Gardiens (Daily Faceoff) ---
   try {
-    const S = dfoStarters_(), today = S[day] || {}; let n = 0, ch = 0, miss = 0; const n0 = rows.length;
+    const S = regDfoStarters_(day), today = S.map; let n = 0, ch = 0, miss = 0; const n0 = rows.length;
+    if (S.err) { aud.push([ts, 'Daily Faceoff gardiens', day, 0, 0, 0, 0, 'HTTP ' + S.http, 'source inaccessible : ' + S.err]); throw new Error('_deja_note'); }
     Object.keys(playing).forEach(t => {
       const [g, ha, opp] = playing[t], v = today[t], key = day + '|' + t;
-      if (!v) { if (!st.gk[key + '|manq'] || snap11) { row({ src: 'Daily Faceoff', type: 'gardien', ev: 'donnée manquante', gid: g.id, eid: g.espn || '', team: t, opp: opp, ha: ha, raw: '', win: snap11 ? '11 h' : '', note: 'aucun gardien annoncé pour cette équipe' }); st.gk[key + '|manq'] = 1; miss++; } return; }
+      if (!v) { if (!st.gk[key + '|manq'] || snap11) { row({ src: 'Daily Faceoff', type: 'gardien', ev: 'donnée manquante', gid: g.id, eid: g.espn || '', team: t, opp: opp, ha: ha, raw: '', win: snap11 ? '11 h' : '', note: 'page lue (HTTP 200) mais aucun gardien affiché pour cette équipe' }); st.gk[key + '|manq'] = 1; miss++; } return; }
       n++; const sig = v.n + '|' + v.s, prev = st.gk[key];
       if (prev == null) row({ src: 'Daily Faceoff', type: 'gardien', ev: 'nouveau', gid: g.id, eid: g.espn || '', team: t, opp: opp, ha: ha, who: v.n, raw: sig, norm: v.n, sst: v.s });
       else if (prev !== sig) { ch++; row({ src: 'Daily Faceoff', type: 'gardien', ev: 'changement', gid: g.id, eid: g.espn || '', team: t, opp: opp, ha: ha, who: v.n, raw: sig, norm: v.n, sst: v.s, note: 'avant : ' + prev }); }
       if (snap11) row({ src: 'Daily Faceoff', type: 'gardien', ev: 'instantané', gid: g.id, eid: g.espn || '', team: t, opp: opp, ha: ha, who: v.n, raw: sig, norm: v.n, sst: v.s, win: '11 h' });
       st.gk[key] = sig;
     });
-    aud.push([ts, 'Daily Faceoff gardiens', day, n, rows.length - n0, ch, miss, '', '']);
-  } catch (e) { aud.push([ts, 'Daily Faceoff gardiens', day, 0, 0, 0, 0, '', e.message]); }
+    aud.push([ts, 'Daily Faceoff gardiens', day, n, rows.length - n0, ch, miss, 'HTTP ' + S.http, '']);
+  } catch (e) { if (e.message !== '_deja_note') aud.push([ts, 'Daily Faceoff gardiens', day, 0, 0, 0, 0, '', e.message]); }
   // --- Trios (Daily Faceoff) : instantané à 11 h ---
   if (snap11) {
     try {
@@ -1880,7 +1911,8 @@ function regTick_(ss, force) {
       if (now.getTime() >= t0 - 3600000 && now.getTime() < t0 && !st.done['T60|' + g.id]) { wins.push('~1 h avant'); st.done['T60|' + g.id] = 1; }
       wins.forEach(w => {
         const o = g.odds, base = { src: 'ESPN tableau', type: 'cote', gid: g.id, eid: g.espn || '', team: g.home, opp: g.away, ha: 'dom.', win: w };
-        if (!o || !o.moneyline) { miss++; row(Object.assign({ ev: 'donnée manquante', note: 'aucune cote publiée par ESPN' }, base)); return; }
+        if (G.http[1] !== 200) { miss++; row(Object.assign({ ev: 'donnée manquante', note: 'tableau ESPN inaccessible (HTTP ' + G.http[1] + ') : absence de lecture, pas absence de cote' }, base)); return; }
+        if (!o || !o.moneyline) { miss++; row(Object.assign({ ev: 'donnée manquante', note: 'tableau ESPN lu (HTTP 200) mais aucune cote pour ce match' }, base)); return; }
         n++; const book = (o.provider && o.provider.name) || '', P = (x, k) => (x && x[k]) || {};
         const ml = o.moneyline, mh = P(ml.home, 'close').odds, ma = P(ml.away, 'close').odds, dv = regDevig_(mh, ma);
         row(Object.assign({}, base, { ev: 'instantané', book: book, mkt: 'ligne d\'argent (domicile)', odds: mh || '', open: P(ml.home, 'open').odds || '', devig: 'proportionnelle (2 issues)', p: dv[0] }));
@@ -1896,6 +1928,7 @@ function regTick_(ss, force) {
     aud.push([ts, 'ESPN cotes', day, n, rows.length - n0, 0, miss, 'HTTP ' + G.http.join('/'), '']);
   } catch (e) { aud.push([ts, 'ESPN cotes', day, 0, 0, 0, 0, '', e.message]); }
   if (snap11) st.done['11|' + day] = 1;
+  if (!st.done['fix1']) { try { regFix1_(sh.cap, row); } catch (e) { aud.push([ts, 'registre', day, 0, 0, 0, 0, '', 'correction 1 : ' + e.message]); } st.done['fix1'] = 1; }
   // ménage de l'état (pas des journaux) : on garde 4 jours
   const lim = Utilities.formatDate(new Date(now.getTime() - 4 * 86400000), REG.TZ, 'yyyy-MM-dd');
   Object.keys(st.gk).forEach(k => { if (k.slice(0, 10) < lim) delete st.gk[k]; });
