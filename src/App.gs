@@ -45,7 +45,7 @@ const APP = {
 // La clé n'est PAS dans le code (le dépôt GitHub est public) : propriété du script « SHARE_KEY »
 // (Éditeur Apps Script → Paramètres du projet → Propriétés du script). Absente ou trop courte (< 16 caractères) = accès coupé.
 // Lecture : GET. Tout ce qui modifie des données ou lance un traitement : POST seulement (une adresse ouverte ne déclenche rien).
-const API_WRITE = { pts: 1, start: 1, runbt: 1, caljournow: 1, hhtest: 1, txarch: 1, injarch: 1, update: 1, refresh: 1 };
+const API_WRITE = { pts: 1, start: 1, runbt: 1, caljournow: 1, hhtest: 1, txarch: 1, injarch: 1, regtick: 1, update: 1, refresh: 1 };
 function shareKeyOk_(e) {
   let key = ''; try { key = PropertiesService.getScriptProperties().getProperty('SHARE_KEY') || ''; } catch (x) {}
   return !!(e && e.parameter && e.parameter.k && key.length >= 16 && e.parameter.k === key);
@@ -108,6 +108,7 @@ function api_(e, post) {
     if (what === 'txarch') { const L = LockService.getScriptLock(); if (!L.tryLock(20000)) return ContentService.createTextOutput('{"err":"occupé"}'); try { return ContentService.createTextOutput(JSON.stringify(archiveTx_(SpreadsheetApp.getActiveSpreadsheet(), e.parameter.imp === '1' ? 'import' : 'manuel'))).setMimeType(ContentService.MimeType.JSON); } finally { L.releaseLock(); } }
     if (what === 'lgstatus') { const r = UrlFetchApp.fetch(`https://${ESPN_HOSTS[0]}/apis/v3/games/fhl/seasons/${CONFIG.ESPN_SEASON}/segments/0/leagues/${CONFIG.ESPN_LEAGUE_ID}?view=mStatus&view=mSettings`, espnOptions_(true)); let j = {}; try { j = JSON.parse(r.getContentText()); } catch (x) {} const st = j.status || {}; return ContentService.createTextOutput(JSON.stringify({ http: r.getResponseCode(), previousSeasons: st.previousSeasons, created: (j.settings || {}).name ? st.createdAsLeagueType : null, firstScoringPeriod: st.firstScoringPeriod, latest: st.latestScoringPeriod, waiverProcess: ((j.settings || {}).acquisitionSettings || {}) })).setMimeType(ContentService.MimeType.JSON); }
     if (what === 'txprobe') return ContentService.createTextOutput(JSON.stringify(txProbe_(+e.parameter.season || CONFIG.ESPN_SEASON, +e.parameter.a || 1, +e.parameter.b || 30, e.parameter.h === '1'))).setMimeType(ContentService.MimeType.JSON);
+    if (what === 'regtick') return ContentService.createTextOutput(JSON.stringify(regTick_(SpreadsheetApp.getActiveSpreadsheet(), true))).setMimeType(ContentService.MimeType.JSON);
     if (what === 'injarch') return ContentService.createTextOutput(JSON.stringify(archiveInjuries_(SpreadsheetApp.getActiveSpreadsheet(), e.parameter.f === '1'))).setMimeType(ContentService.MimeType.JSON);
     if (what === 'ver') return ContentService.createTextOutput(codeStatus_()).setMimeType(ContentService.MimeType.JSON);
     if (what === 'update') return ContentService.createTextOutput(checkCodeFromApp()).setMimeType(ContentService.MimeType.JSON);

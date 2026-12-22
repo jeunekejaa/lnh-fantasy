@@ -170,6 +170,7 @@ function run_() {
   maybeDailyNews_(ss);
   try { archiveInjuries_(ss, false); } catch (e) { console.log('Archive blessures : ' + e.message); }
   try { archiveTx_(ss, 'auto'); } catch (e) { console.log('Archive transactions : ' + e.message); }
+  try { regTick_(ss, false); } catch (e) { console.log('Registre : ' + e.message); }
   prog(100, 'Terminé');
 }
 
@@ -1780,4 +1781,128 @@ function txSheet_(ss, name, head) {
   if (sh.getFrozenRows() !== 1) sh.setFrozenRows(1);
   SpreadsheetApp.flush();
   return sh;
+}
+
+
+// =====================================================================================
+// ---------- Registre prospectif de l'onglet Prédiction (laboratoire, 22 déc. 2026) ----------
+// Isolé : ne lit ni ne modifie Xavier, W0P ou « Que faire ? ». Journaux en AJOUT SEULEMENT : aucune ligne n'est jamais
+// réécrite ; une correction est une nouvelle ligne qui cite l'id corrigé (colonne « corrige id »).
+// Capte ce qui est perdu si on ne le note pas AVANT le match : gardiens (Daily Faceoff), trios (Daily Faceoff), cotes ESPN.
+//  · gardiens : une ligne à chaque changement (heure réelle de détection, statut de la source) + un instantané à 11 h ;
+//  · trios : instantané à 11 h ;
+//  · cotes : instantanés à 11 h et ~1 h avant le match (premier passage dans l'heure qui précède ; heure réelle notée).
+// Une donnée absente est notée « donnée manquante », jamais comme une valeur. Les vérifications sans changement ne créent pas
+// de ligne de capture : elles sont comptées dans « REG Audit » (une ligne par passage et par source).
+// Tourne à chaque mise à jour automatique (aux 30 min) ; une erreur ici n'arrête jamais le reste.
+const REG = { TZ: 'America/Toronto', SNAP_HOUR: 11, CAP: 'REG Captures', AUD: 'REG Audit', PRED: 'REG Prédictions', SNAPS: 'REG Instantanés', RES: 'REG Résultats',
+  HEAD_CAP: ['id capture', 'moment (Toronto, fuseau)', 'jour de match', 'source', 'type', 'événement', 'id match LNH', 'id match ESPN', 'équipe', 'adversaire', 'dom./vis.',
+             'joueur / élément', 'valeur brute', 'valeur normalisée', 'statut source', 'bookmaker', 'marché', 'ligne', 'cote brute (actuelle)', 'cote ouverture',
+             'retrait de marge', 'probabilité sans marge', 'fenêtre', 'corrige id', 'note'],
+  HEAD_AUD: ['moment (Toronto, fuseau)', 'source', 'jour', 'éléments lus', 'nouvelles lignes', 'changements', 'manquants', 'réponse', 'erreur'],
+  HEAD_PRED: ['id prédiction', 'moment (Toronto, fuseau)', 'registre (11 h / gardien confirmé)', 'statut (provisoire / publiée / remplacée / annulée)', 'remplace id',
+              'modèle', 'version', 'empreinte modèle', 'id instantané', 'empreinte données', 'id match LNH', 'équipe / joueur', 'sortie', 'valeur', 'note'],
+  HEAD_SNAPS: ['id instantané', 'moment (Toronto, fuseau)', 'contenu', 'empreinte', 'taille', 'emplacement', 'note'],
+  HEAD_RES: ['id résultat', 'moment (Toronto, fuseau)', 'id match LNH', 'jour', 'domicile', 'visiteur', 'score final', 'fin (REG/OT/SO)', 'score à 60 min', 'gardien partant dom.', 'gardien partant vis.', 'note'] };
+const ESPN2NHL = { TB: 'TBL', NJ: 'NJD', SJ: 'SJS', LA: 'LAK', UTAH: 'UTA', UTA: 'UTA', WSH: 'WSH', VGK: 'VGK', MON: 'MTL', NAS: 'NSH' };
+function regNow_(d) { return Utilities.formatDate(d || new Date(), REG.TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"); }
+function regIp_(o) { const x = parseFloat(String(o).replace('+', '')); if (!isFinite(x) || x === 0) return null; return x > 0 ? 100 / (x + 100) : -x / (-x + 100); }
+function regDevig_(a, b) { const pa = regIp_(a), pb = regIp_(b); return (pa == null || pb == null) ? ['', ''] : [Math.round(pa / (pa + pb) * 10000) / 10000, Math.round(pb / (pa + pb) * 10000) / 10000]; }
+function regSheets_(ss) {
+  return { cap: txSheet_(ss, REG.CAP, REG.HEAD_CAP), aud: txSheet_(ss, REG.AUD, REG.HEAD_AUD),
+           pred: txSheet_(ss, REG.PRED, REG.HEAD_PRED), snaps: txSheet_(ss, REG.SNAPS, REG.HEAD_SNAPS), res: txSheet_(ss, REG.RES, REG.HEAD_RES) };
+}
+// Matchs du jour : calendrier LNH (id de match officiel, heure de début) + tableau ESPN (id ESPN, cotes)
+function regGames_(day) {
+  const ymd = day.replace(/-/g, '');
+  const r = UrlFetchApp.fetchAll([{ url: 'https://api-web.nhle.com/v1/schedule/' + day, muteHttpExceptions: true },
+                                  { url: 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=' + ymd, muteHttpExceptions: true }]);
+  const out = { games: [], http: [r[0].getResponseCode(), r[1].getResponseCode()] };
+  if (r[0].getResponseCode() !== 200) return out;
+  const wk = JSON.parse(r[0].getContentText()).gameWeek || [], d0 = wk.find(w => w.date === day);
+  (d0 ? d0.games : []).filter(g => g.gameType === 2 || g.gameType === 3).forEach(g => out.games.push({ id: String(g.id), start: g.startTimeUTC, home: g.homeTeam.abbrev, away: g.awayTeam.abbrev, espn: null, odds: null }));
+  if (r[1].getResponseCode() === 200) {
+    (JSON.parse(r[1].getContentText()).events || []).forEach(e => {
+      const c = (e.competitions || [])[0]; if (!c) return;
+      const tm = side => { const t = (c.competitors || []).find(x => x.homeAway === side); const a = t && t.team && t.team.abbreviation; return a ? (ESPN2NHL[a] || a) : ''; };
+      const g = out.games.find(x => x.home === tm('home') && x.away === tm('away')); if (!g) return;
+      g.espn = String(e.id); g.odds = (c.odds || [])[0] || null;
+    });
+  }
+  return out;
+}
+function regTick_(ss, force) {
+  const props = PropertiesService.getDocumentProperties(), now = new Date(), ts = regNow_(now);
+  const day = Utilities.formatDate(now, REG.TZ, 'yyyy-MM-dd'), hour = +Utilities.formatDate(now, REG.TZ, 'H');
+  let st = {}; try { st = JSON.parse(props.getProperty('REG_STATE') || '{}'); } catch (e) { st = {}; }
+  st.gk = st.gk || {}; st.done = st.done || {};
+  const sh = regSheets_(ss), rows = [], aud = [];
+  const row = o => { const r = REG.HEAD_CAP.map(() => ''); const k = { id: 0, ts: 1, day: 2, src: 3, type: 4, ev: 5, gid: 6, eid: 7, team: 8, opp: 9, ha: 10, who: 11, raw: 12, norm: 13, sst: 14, book: 15, mkt: 16, line: 17, odds: 18, open: 19, devig: 20, p: 21, win: 22, fix: 23, note: 24 };
+    r[0] = Utilities.getUuid(); r[1] = ts; r[2] = day; Object.keys(o).forEach(x => { if (k[x] != null) r[k[x]] = o[x]; }); rows.push(r); };
+  const snap11 = hour >= REG.SNAP_HOUR && !st.done['11|' + day];
+  let G = { games: [], http: [] };
+  try { G = regGames_(day); } catch (e) { aud.push([ts, 'calendrier LNH + tableau ESPN', day, 0, 0, 0, 0, '', e.message]); }
+  const playing = {}; G.games.forEach(g => { playing[g.home] = [g, 'dom.', g.away]; playing[g.away] = [g, 'vis.', g.home]; });
+  // --- Gardiens (Daily Faceoff) ---
+  try {
+    const S = dfoStarters_(), today = S[day] || {}; let n = 0, ch = 0, miss = 0; const n0 = rows.length;
+    Object.keys(playing).forEach(t => {
+      const [g, ha, opp] = playing[t], v = today[t], key = day + '|' + t;
+      if (!v) { if (!st.gk[key + '|manq'] || snap11) { row({ src: 'Daily Faceoff', type: 'gardien', ev: 'donnée manquante', gid: g.id, eid: g.espn || '', team: t, opp: opp, ha: ha, raw: '', win: snap11 ? '11 h' : '', note: 'aucun gardien annoncé pour cette équipe' }); st.gk[key + '|manq'] = 1; miss++; } return; }
+      n++; const sig = v.n + '|' + v.s, prev = st.gk[key];
+      if (prev == null) row({ src: 'Daily Faceoff', type: 'gardien', ev: 'nouveau', gid: g.id, eid: g.espn || '', team: t, opp: opp, ha: ha, who: v.n, raw: sig, norm: v.n, sst: v.s });
+      else if (prev !== sig) { ch++; row({ src: 'Daily Faceoff', type: 'gardien', ev: 'changement', gid: g.id, eid: g.espn || '', team: t, opp: opp, ha: ha, who: v.n, raw: sig, norm: v.n, sst: v.s, note: 'avant : ' + prev }); }
+      if (snap11) row({ src: 'Daily Faceoff', type: 'gardien', ev: 'instantané', gid: g.id, eid: g.espn || '', team: t, opp: opp, ha: ha, who: v.n, raw: sig, norm: v.n, sst: v.s, win: '11 h' });
+      st.gk[key] = sig;
+    });
+    aud.push([ts, 'Daily Faceoff gardiens', day, n, rows.length - n0, ch, miss, '', '']);
+  } catch (e) { aud.push([ts, 'Daily Faceoff gardiens', day, 0, 0, 0, 0, '', e.message]); }
+  // --- Trios (Daily Faceoff) : instantané à 11 h ---
+  if (snap11) {
+    try {
+      const L = dfoLines_(), n0 = rows.length; let n = 0, miss = 0;
+      Object.keys(playing).forEach(t => {
+        const [g, ha, opp] = playing[t], c = (L.cur || {})[t];
+        if (!c || !c.p || !Object.keys(c.p).length) { miss++; row({ src: 'Daily Faceoff', type: 'trios', ev: 'donnée manquante', gid: g.id, eid: g.espn || '', team: t, opp: opp, ha: ha, win: '11 h' }); return; }
+        n++; const comp = Object.keys(c.p).map(k => c.p[k][2] + ':' + (c.p[k][0] || '-') + '/' + (c.p[k][1] || '-')).sort().join('; ');
+        row({ src: 'Daily Faceoff', type: 'trios', ev: 'instantané', gid: g.id, eid: g.espn || '', team: t, opp: opp, ha: ha, raw: comp, sst: 'mis à jour ' + (c.u || '?') + ' · ' + (c.s || ''), win: '11 h',
+              note: 'format : joueur:trio 5 c. 5 (f1-f4, d1-d3)/unité AN (pp1, pp2) ; lu au plus toutes les 3 h' });
+      });
+      aud.push([ts, 'Daily Faceoff trios', day, n, rows.length - n0, 0, miss, '', '']);
+    } catch (e) { aud.push([ts, 'Daily Faceoff trios', day, 0, 0, 0, 0, '', e.message]); }
+  }
+  // --- Cotes ESPN : 11 h et ~1 h avant le match ---
+  try {
+    let n = 0, miss = 0; const n0 = rows.length;
+    G.games.forEach(g => {
+      const t0 = new Date(g.start).getTime(), wins = [];
+      if (snap11 && now.getTime() < t0) wins.push('11 h');
+      if (now.getTime() >= t0 - 3600000 && now.getTime() < t0 && !st.done['T60|' + g.id]) { wins.push('~1 h avant'); st.done['T60|' + g.id] = 1; }
+      wins.forEach(w => {
+        const o = g.odds, base = { src: 'ESPN tableau', type: 'cote', gid: g.id, eid: g.espn || '', team: g.home, opp: g.away, ha: 'dom.', win: w };
+        if (!o || !o.moneyline) { miss++; row(Object.assign({ ev: 'donnée manquante', note: 'aucune cote publiée par ESPN' }, base)); return; }
+        n++; const book = (o.provider && o.provider.name) || '', P = (x, k) => (x && x[k]) || {};
+        const ml = o.moneyline, mh = P(ml.home, 'close').odds, ma = P(ml.away, 'close').odds, dv = regDevig_(mh, ma);
+        row(Object.assign({}, base, { ev: 'instantané', book: book, mkt: 'ligne d\'argent (domicile)', odds: mh || '', open: P(ml.home, 'open').odds || '', devig: 'proportionnelle (2 issues)', p: dv[0] }));
+        row(Object.assign({}, base, { ev: 'instantané', team: g.away, opp: g.home, ha: 'vis.', book: book, mkt: 'ligne d\'argent (visiteur)', odds: ma || '', open: P(ml.away, 'open').odds || '', devig: 'proportionnelle (2 issues)', p: dv[1] }));
+        const tot = o.total; if (tot) { const ov = P(tot.over, 'close'), un = P(tot.under, 'close'), dt = regDevig_(ov.odds, un.odds);
+          row(Object.assign({}, base, { ev: 'instantané', book: book, mkt: 'total (plus de)', line: String(ov.line || '').replace(/^o/, ''), odds: ov.odds || '', open: (P(tot.over, 'open').line || '') + ' ' + (P(tot.over, 'open').odds || ''), devig: 'proportionnelle (2 issues)', p: dt[0] }));
+          row(Object.assign({}, base, { ev: 'instantané', book: book, mkt: 'total (moins de)', line: String(un.line || '').replace(/^u/, ''), odds: un.odds || '', open: (P(tot.under, 'open').line || '') + ' ' + (P(tot.under, 'open').odds || ''), devig: 'proportionnelle (2 issues)', p: dt[1] })); }
+        const sp = o.pointSpread; if (sp) { const h = P(sp.home, 'close'), a = P(sp.away, 'close'), ds = regDevig_(h.odds, a.odds);
+          row(Object.assign({}, base, { ev: 'instantané', book: book, mkt: 'écart (domicile)', line: h.line || '', odds: h.odds || '', open: (P(sp.home, 'open').line || '') + ' ' + (P(sp.home, 'open').odds || ''), devig: 'proportionnelle (2 issues)', p: ds[0] }));
+          row(Object.assign({}, base, { ev: 'instantané', team: g.away, opp: g.home, ha: 'vis.', book: book, mkt: 'écart (visiteur)', line: a.line || '', odds: a.odds || '', open: (P(sp.away, 'open').line || '') + ' ' + (P(sp.away, 'open').odds || ''), devig: 'proportionnelle (2 issues)', p: ds[1] })); }
+      });
+    });
+    aud.push([ts, 'ESPN cotes', day, n, rows.length - n0, 0, miss, 'HTTP ' + G.http.join('/'), '']);
+  } catch (e) { aud.push([ts, 'ESPN cotes', day, 0, 0, 0, 0, '', e.message]); }
+  if (snap11) st.done['11|' + day] = 1;
+  // ménage de l'état (pas des journaux) : on garde 4 jours
+  const lim = Utilities.formatDate(new Date(now.getTime() - 4 * 86400000), REG.TZ, 'yyyy-MM-dd');
+  Object.keys(st.gk).forEach(k => { if (k.slice(0, 10) < lim) delete st.gk[k]; });
+  Object.keys(st.done).forEach(k => { const d = k.split('|')[1] || ''; if (/^\d{4}-/.test(d) && d < lim) delete st.done[k]; });
+  if (Object.keys(st.done).length > 600) st.done = Object.fromEntries(Object.entries(st.done).slice(-300));
+  if (rows.length) sh.cap.getRange(sh.cap.getLastRow() + 1, 1, rows.length, REG.HEAD_CAP.length).setValues(rows);
+  if (aud.length) sh.aud.getRange(sh.aud.getLastRow() + 1, 1, aud.length, REG.HEAD_AUD.length).setValues(aud);
+  props.setProperty('REG_STATE', JSON.stringify(st));
+  return { written: rows.length, audit: aud.length, games: G.games.length, snap11: snap11 };
 }
