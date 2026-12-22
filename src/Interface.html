@@ -949,6 +949,19 @@ function stashCard(st) {
     ${st.dtd.length ? `<div class="small" style="margin-top:6px">${st.dtd.map(p => `<b>${pname(p)}</b>`).join(', ')} : incertain (day-to-day). ESPN n’accepte normalement pas un joueur incertain à l’IR. ${st.dtd.some(p => playsOn(p, A)) ? 'S’il est retiré de l’alignement ce soir, mets-le au banc avant le premier match.' : ''}</div>` : ''}
     ${st.list.length ? `<div class="small muted" style="margin-top:6px">L’ajout compte dans tes acquisitions. Les plans plus bas supposent que tu fais ce changement.</div>` : ''}</div>`;
 }
+// Gain affiché à côté d'un move : si la place libérée sert à une suite de joueurs (rotation), le gain de TOUTE la suite cette semaine,
+// avec le gain du move seul entre parenthèses (un move seul peut être légèrement négatif cette semaine et pourtant faire partie d'un bon plan).
+function qfChain(x, WHY) {
+  if (!WHY || !WHY.det || !WHY.det.get(x)) return null;
+  const chain = [x]; let c = x; while (WHY.det.get(c) && WHY.det.get(c).end && chain.length < 7) { c = WHY.det.get(c).end; chain.push(c); }
+  const d = WHY.det.get(x), tot = chain.reduce((a, y) => a + (y.p.model || 0) * ((WHY.det.get(y) || { mine: [] }).mine.length), 0);
+  return { chain: chain, week: tot - d.wLeft.length * (x.w.model || 0) };
+}
+function qfBadge(x, WHY) {
+  const c = x.p.grp !== 'G' ? qfChain(x, WHY) : null;
+  if (!c || c.chain.length < 2) return `<b class="${x.gain >= 0 ? 'up' : 'down'}">${sg1(x.gain)}</b>`;
+  return `<b class="${c.week >= 0 ? 'up' : 'down'}">${sg1(c.week)}</b> <span class="small muted">avec la suite (ce move seul : ${sg1(x.gain)})</span>`;
+}
 // Pourquoi ce move ? Les chiffres derrière la suggestion : projection Xavier, matchs dans ton alignement, effet cette semaine et pour la suite
 function qfReason(x, WHY) {
   const lt2 = p => { try { return qfWhy.ltv ? qfWhy.ltv(p) : 0; } catch (e) { return 0; } };
@@ -993,7 +1006,7 @@ function qfToday(pl, A, m, best1) {
     if (alt) cond = `<div class="small" style="margin-top:8px;line-height:1.5">🎯 <b>Pari :</b> si <b>${pname(alt.g)}</b> (${esc(alt.g.nhl)}) est confirmé avant ${A.L.hm}, prends-le plutôt (${f1(alt.fp)} FP contre ${f1(goalieEV(gStep.p, A.d))}). Aujourd’hui : ${startChip(alt.g, A.d)}</div>`;
   }
   return `<div class="card" style="border-color:#1E4A63"><h2>À faire aujourd’hui ${dl ? `<span class="small" style="color:var(--warn);font-weight:600;text-transform:none;letter-spacing:0">· ${dl}</span>` : ''}</h2>
-    ${now.length ? now.map(x => `<div style="font-size:17px;margin:6px 0">☐ Retire <b>${pname(x.w)}</b>, prends <b>${pname(x.p)}</b>${x.p.grp === 'G' ? ` 🥅 ${startChip(x.p, x.from)}` : ''} <b class="up">${sg1(x.gain)}</b></div>${qfReason(x, WHY)}`).join('') : '<div class="muted">Rien aujourd’hui.</div>'}
+    ${now.length ? now.map(x => `<div style="font-size:17px;margin:6px 0">☐ Retire <b>${pname(x.w)}</b>, prends <b>${pname(x.p)}</b>${x.p.grp === 'G' ? ` 🥅 ${startChip(x.p, x.from)}` : ''} ${qfBadge(x, WHY)}</div>${qfReason(x, WHY)}`).join('') : '<div class="muted">Rien aujourd’hui.</div>'}
     ${cond}
     ${later.length ? `<details style="margin-top:10px"><summary class="small">Ensuite : ${later.length} move${later.length > 1 ? 's' : ''} d’ici dimanche ▾</summary>${qfSteps({ steps: later }, m, pl.steps)}</details>` : ''}
     <div class="small muted" style="margin-top:8px">Plan : <b>${esc(pl.lab)}</b> · ${sg1(pl.week)} FP cette semaine · ${sg0(pl.season)} sur la saison · ${pl.n} transaction${pl.n > 1 ? 's' : ''}</div>
