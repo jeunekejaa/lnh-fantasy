@@ -1,0 +1,39 @@
+== conf  joueurs-dates 17955 (dont 5.4% sans match apres T)
+  naive                MAE 5.616 RMSE 8.226 biais -1.131 | couverture 50/80/95 0.367/0.575/0.750 | largeur 4.8/9.0/13.8 | log score 3.6009
+  independants         MAE 5.616 RMSE 8.224 biais -1.130 | couverture 50/80/95 0.454/0.703/0.869 | largeur 6.6/12.5/19.2 | log score 3.2159
+  facteur commun       MAE 5.616 RMSE 8.224 biais -1.131 | couverture 50/80/95 0.473/0.728/0.893 | largeur 7.1/13.5/20.6 | log score 3.1744
+  + dependance retour  MAE 5.620 RMSE 8.240 biais -1.184 | couverture 50/80/95 0.472/0.725/0.891 | largeur 7.0/13.4/20.5 | log score 3.1772
+  log score independants - facteur commun: +0.0415 [+0.0355;+0.0471]
+  log score facteur commun - facteur commun: +0.0000 [+0.0000;+0.0000]
+  log score + dependance retour - facteur commun: +0.0028 [-0.0005;+0.0061]
+-- facteur commun, par age
+             n  predit   reel  couv80   MAE
+age                                        
+(0, 23]   2276   12.88  14.65    0.68  5.91
+(23, 27]  5830   13.96  15.70    0.71  5.69
+(27, 31]  5533   16.32  17.19    0.74  5.56
+(31, 35]  3269   15.93  16.49    0.75  5.53
+(35, 50]  1047   16.84  16.36    0.78  5.11
+-- facteur commun, par experience
+                n  predit   reel  couv80   MAE
+car                                           
+(-1, 0]       967    6.50   6.54    0.79  3.73
+(0, 100]     3836    8.66   9.53    0.72  4.48
+(100, 300]   4613   13.88  15.26    0.71  5.54
+(300, 600]   6537   18.95  20.70    0.72  6.48
+(600, 5000]  2002   21.61  21.17    0.77  6.08
+-- facteur commun, par presence recente
+                  n  predit   reel  couv80   MAE
+pres10                                          
+(-0.01, 0.35]  2676    4.47   5.00    0.80  3.38
+(0.35, 0.75]   2824    9.38  10.28    0.71  5.12
+(0.75, 0.95]   3890   14.95  16.11    0.72  5.71
+(0.95, 1.0]    8565   20.33  21.71    0.72  6.43
+-- facteur commun, par niveau de production prevu (pts/match)
+               n  predit   reel  couv80   MAE
+lam                                          
+(0.0, 0.2]  2652    4.35   4.42    0.78  2.65
+(0.2, 0.4]  7692    8.98   9.30    0.74  4.19
+(0.4, 0.6]  3752   17.93  19.69    0.68  6.86
+(0.6, 0.8]  2075   26.39  29.49    0.67  8.81
+(0.8, 2.0]  1784   38.12  40.73    0.75  9.83

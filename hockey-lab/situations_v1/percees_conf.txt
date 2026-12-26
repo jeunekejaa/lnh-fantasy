@@ -1,0 +1,7 @@
+chances     actuelle 0.628 | toutes les stats 0.653 [+0.016;+0.034] | arbres 0.644 [+0.003;+0.028] | melange 3 0.653 [+0.017;+0.032]
+finition    actuelle 0.271 | toutes les stats 0.276 [-0.013;+0.022] | arbres 0.267 [-0.023;+0.016] | melange 3 0.282 [+0.001;+0.021]
+passes      actuelle 0.724 | toutes les stats 0.741 [+0.010;+0.024] | arbres 0.733 [+0.001;+0.017] | melange 3 0.741 [+0.012;+0.022]
+avantage    actuelle 0.458 | toutes les stats 0.483 [+0.005;+0.041] | arbres 0.465 [-0.017;+0.033] | melange 3 0.484 [+0.013;+0.039]
+attaque     actuelle 0.618 | toutes les stats 0.640 [+0.015;+0.030] | arbres 0.632 [+0.006;+0.023] | melange 3 0.639 [+0.016;+0.027]
+defense     actuelle 0.421 | toutes les stats 0.422 [-0.013;+0.013] | arbres 0.423 [-0.010;+0.014] | melange 3 0.433 [+0.004;+0.020]
+discipline  actuelle 0.540 | toutes les stats 0.544 [-0.006;+0.015] | arbres 0.538 [-0.014;+0.011] | melange 3 0.553 [+0.006;+0.020]

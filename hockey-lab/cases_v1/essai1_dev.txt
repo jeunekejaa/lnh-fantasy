@@ -1,0 +1,8 @@
+﻿dev : correlation avec la meme habilete la saison suivante (dans la meme position et saison)
+chances     n=2300 seule 0.655 mesures 0.666 ecart +0.011 [+0.004;+0.019] 3/4
+finition    n=1998 seule 0.264 mesures 0.248 ecart -0.016 [-0.036;-0.001] 1/4
+passes      n=2277 seule 0.646 mesures 0.675 ecart +0.030 [+0.020;+0.041] 4/4
+avantage    n=1106 seule 0.289 mesures 0.347 ecart +0.058 [+0.024;+0.092] 4/4
+attaque     n=2299 seule 0.470 mesures 0.483 ecart +0.012 [+0.000;+0.024] 3/4
+defense     n=2299 seule 0.361 mesures 0.363 ecart +0.003 [-0.008;+0.013] 2/4
+discipline  n=2277 seule 0.545 mesures 0.553 ecart +0.008 [+0.000;+0.016] 3/4

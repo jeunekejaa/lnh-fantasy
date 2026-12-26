@@ -1,0 +1,9 @@
+== DEV 2016-2019  n=4640
+  V2.1 gardien reel       0.2408
+  V2.2 melange 11 h       0.2411  vs V2.1 +0.00036 [-0.00013;+0.00087]  vs plus probable -0.00023 [-0.00052;+0.00006]
+  V2.2b plus probable     0.2414  vs V2.1 +0.00059 [+0.00003;+0.00115]
+== 2020-2026 (avec cotes)  n=7698
+  V2.1 gardien reel       0.2338
+  V2.2 melange 11 h       0.2338  vs V2.1 +0.00000 [-0.00032;+0.00031]  vs plus probable -0.00010 [-0.00028;+0.00008]
+  V2.2b plus probable     0.2339  vs V2.1 +0.00010 [-0.00026;+0.00045]
+  marche (fermeture)      0.2323  | V2.2 melange vs marche +0.00149 [+0.00053;+0.00249] | V2.1 vs marche +0.00149 [+0.00052;+0.00243]

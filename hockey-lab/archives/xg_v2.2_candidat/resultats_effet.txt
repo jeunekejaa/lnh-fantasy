@@ -1,0 +1,22 @@
+﻿prevision vrais buts 5c5 saison suivante, 2023-2025 n= 1831 v2.1 0.4005 v2.2 0.4012
+2026-27 n= 582 correlation talent 0.99899 changement de rang moyen 1.23 max 7.6
+              nom    r1    r2    d
+       Sean Durzi  48.7  41.1 -7.6
+       Ben Hutton  49.7  42.6 -7.1
+   Jakob Chychrun  65.0  58.4 -6.6
+   Mason McTavish  57.7  51.4 -6.2
+      Marco Rossi  44.4  38.4 -6.0
+   Colton Parayko  47.2  53.3  6.1
+    Adam Engstrom  40.1  46.2  6.1
+Alexandre Carrier  41.1  46.7  5.6
+  Jalen Chatfield  57.9  62.9  5.1
+   Uvis Balinskis  21.8  26.9  5.1
+   Connor McDavid 100.0 100.0  0.0
+      Nick Suzuki  94.8  94.0 -0.8
+    Cole Caufield  79.2  77.4 -1.8
+gardiens 2025-26 : changement moyen de buts sauves -0.12 min/max -1.39 1.45
+               nom    s   s2    d
+        Cam Talbot -7.1 -8.5 -1.4
+       Jakub Dobes 12.7 11.4 -1.3
+Andrei Vasilevskiy 18.7 17.4 -1.2
+        Jake Allen 13.5 12.4 -1.1

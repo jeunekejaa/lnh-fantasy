@@ -1,0 +1,7 @@
+chances     appris 0.628 | egaux 0.565 | hasard median 0.540 meilleur des 1000 0.610 | battus 100.0 % | plafond (triche) 0.635
+finition    appris 0.271 | egaux 0.246 | hasard median 0.235 meilleur des 1000 0.267 | battus 100.0 % | plafond (triche) 0.276
+passes      appris 0.723 | egaux 0.655 | hasard median 0.631 meilleur des 1000 0.703 | battus 100.0 % | plafond (triche) 0.725
+avantage    appris 0.446 | egaux 0.423 | hasard median 0.401 meilleur des 1000 0.448 | battus 99.3 % | plafond (triche) 0.465
+attaque     appris 0.618 | egaux 0.598 | hasard median 0.582 meilleur des 1000 0.610 | battus 100.0 % | plafond (triche) 0.624
+defense     appris 0.421 | egaux 0.385 | hasard median 0.362 meilleur des 1000 0.414 | battus 100.0 % | plafond (triche) 0.437
+discipline  appris 0.541 | egaux 0.502 | hasard median 0.435 meilleur des 1000 0.537 | battus 100.0 % | plafond (triche) 0.543

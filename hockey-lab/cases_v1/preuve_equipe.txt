@@ -1,0 +1,11 @@
+colonnes saison [np.int64(2017), np.int64(2018), np.int64(2019)]
+284 equipes-saisons 0 sans resultat
+chances            lien avec la difference de buts de l equipe +0.52 [+0.41;+0.60]
+finition           lien avec la difference de buts de l equipe +0.31 [+0.12;+0.49]
+passes             lien avec la difference de buts de l equipe +0.55 [+0.43;+0.64]
+avantage           lien avec la difference de buts de l equipe +0.37 [+0.23;+0.49]
+attaque            lien avec la difference de buts de l equipe +0.55 [+0.44;+0.63]
+defense            lien avec la difference de buts de l equipe +0.41 [+0.27;+0.54]
+discipline         lien avec la difference de buts de l equipe +0.08 [-0.14;+0.31]
+note globale       lien avec la difference de buts de l equipe +0.59 [+0.48;+0.68]
+points par match   lien avec la difference de buts de l equipe +0.59 [+0.48;+0.67]

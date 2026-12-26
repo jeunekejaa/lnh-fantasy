@@ -1,0 +1,11 @@
+﻿import re
+s=open(__file__.replace('final.py','controle.py'),encoding='utf-8-sig').read().split("def J(")[0]; exec(s)
+def q(d,cas): return juge(d,cas=cas,silence=True,B_=2)
+print('## g_rond, toutes les cases (chances... net)',flush=True); juge({'g_rond':g6['g_rond']}); print('## rond arena corrigee'); ar=fam('arena'); juge({'rond':ar['rond']},cas=('defense','net'))
+P=[q({'g_rond':pl(g6['g_rond'])},('defense','net')) for _ in range(25)]; P=pd.DataFrame(P); print('25 placebos g_rond',P.agg(['mean','std','max']).round(4).to_dict(),flush=True)
+P=[q({k:pl(v) for k,v in g6.items()},('defense',)) for _ in range(15)]; P=pd.DataFrame(P); print('15 placebos familles',P.agg(['mean','std','max']).round(4).to_dict(),flush=True)
+P=[q({k:pl(ME['fut_'+k]) for k in ('o_st','d_st')},('attaque','defense')) for _ in range(15)]; P=pd.DataFrame(P); print('15 placebos st',P.agg(['mean','std','max']).round(4).to_dict(),flush=True)
+u=z[['g_rond','toi']].reset_index(); u=u[u.season<2020]; u['r']=u.g_rond/u.toi*60; m=u.merge(u.assign(season=u.season-1),on=['pid','season']); m=m[(m.toi_x>300)&(m.toi_y>300)]; print('stabilite brute g_rond',round(m.r_x.corr(m.r_y),3),len(m),'ecart-type',round(u.r[u.toi>300].std(),4))
+print('lien avec stats de D',pd.Series(np.asarray(banc.XT.corrwith(banc._col(g6['g_rond']))),banc.XT.columns).sort_values().round(2).iloc[[0,1,2,-3,-2,-1]].to_dict())
+v=g6['g_rond'].xs(2019,level=1); v=v[z.toi.xs(2019,level=1).reindex(v.index)>600]; dd=D[D.season==2019].set_index('pid').isD; v=v[v.index.isin(dd.index)]; o=v.sort_values()
+for n,w in (('haut',o.iloc[::-1][:8]),('bas',o[:8])): print(n,[(int(i),round(a,3),int(dd[i])) for i,a in w.items()])

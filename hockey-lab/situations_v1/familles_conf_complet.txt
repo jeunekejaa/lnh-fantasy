@@ -1,0 +1,7 @@
+chances     base 0.6276 avec 0.6416 ecart +0.0140 [+0.0067;+0.0204] 5/6 ['fin_retard', 'coups', 'poteaux', 'ouvert_off', 'ouvert_def', 'part_ouvert']
+finition    base 0.2709 avec 0.2741 ecart +0.0033 [-0.0103;+0.0158] 4/6 ['fin_avance', 'mises_z_def', 'mises_z_off', 'mises_def', 'mises_off', 'coups', 'poteaux', 'part_ouvert']
+passes      base 0.7238 avec 0.7284 ecart +0.0046 [+0.0009;+0.0087] 5/6 ['fin_avance', 'fin_retard', 'coups', 'poteaux', 'ouvert_off', 'part_ouvert']
+avantage    base 0.4575 avec 0.4611 ecart +0.0036 [-0.0051;+0.0103] 5/6 ['ouvert_off', 'part_ouvert']
+attaque     base 0.6184 avec 0.6274 ecart +0.0090 [+0.0009;+0.0151] 4/6 ['fin_retard', 'part_dn', 'mises_z_def', 'mises_z_off', 'coups', 'poteaux', 'ouvert_off', 'part_ouvert']
+defense     base 0.4212 avec 0.4321 ecart +0.0109 [+0.0004;+0.0202] 5/6 ['fin_retard', 'mises_z_def', 'mises_def', 'mises_off', 'poteaux', 'ouvert_def', 'part_ouvert']
+discipline  base 0.5401 avec 0.5457 ecart +0.0056 [+0.0011;+0.0099] 5/6 ['fin_avance', 'part_dn', 'mises_def', 'mises_off', 'coups', 'part_ouvert']

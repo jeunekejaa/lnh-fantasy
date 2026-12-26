@@ -1,0 +1,10 @@
+base 0.21
+forme 15 jours [(50, np.float64(0.21)), (100, np.float64(0.21)), (200, np.float64(0.21))]
+forme 30 jours [(50, np.float64(0.208)), (100, np.float64(0.21)), (200, np.float64(0.21))]
+forme 60 jours [(50, np.float64(0.205)), (100, np.float64(0.208)), (200, np.float64(0.209))]
+biais d'equipe (autres gardiens) [(100, 0.25, np.float64(0.272)), (100, 0.5, np.float64(0.26)), (100, 1.0, np.float64(0.014)), (300, 0.25, np.float64(0.251)), (300, 0.5, np.float64(0.273)), (300, 1.0, np.float64(0.26))]
+biais d'arena [(200, 0.25, np.float64(0.623)), (200, 0.5, np.float64(0.932)), (200, 1.0, np.float64(1.236)), (600, 0.25, np.float64(0.453)), (600, 0.5, np.float64(0.663)), (600, 1.0, np.float64(0.985))]
+zones separees 0 0.21
+zones separees 0.3 0.262
+zones separees 0.6 0.269
+zones separees 1.0 0.209

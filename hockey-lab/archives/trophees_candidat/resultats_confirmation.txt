@@ -1,0 +1,88 @@
+== conf : 25 courses (saison x date), 5 saisons
+-- Art Ross (1er)
+   P x D              Brier(x1000) 0.956  logloss 0.0031 | proba moyenne donnee au vrai gagnant 0.345 | vrai gagnant = favori 0.36, dans le top 3 0.92, top 5 0.92 | par saison: 2021:0.43 2022:0.65 2023:0.21 2024:0.18 2025:0.25
+   P x D + vedettes   Brier(x1000) 0.962  logloss 0.0031 | proba moyenne donnee au vrai gagnant 0.341 | vrai gagnant = favori 0.36, dans le top 3 0.92, top 5 0.96 | par saison: 2021:0.43 2022:0.64 2023:0.21 2024:0.18 2025:0.25
+   rythme actuel      Brier(x1000) 0.986  logloss 0.0039 | proba moyenne donnee au vrai gagnant 0.427 | vrai gagnant = favori 0.44, dans le top 3 0.84, top 5 0.92 | par saison: 2021:0.44 2022:0.88 2023:0.40 2024:0.21 2025:0.21
+     calibration P x D:
+                       n  predit   reel
+     P x D|art                         
+     [0.0, 0.01)   17786   0.000  0.000
+     [0.01, 0.05)     84   0.024  0.012
+     [0.05, 0.15)     36   0.092  0.111
+     [0.15, 0.3)      20   0.226  0.400
+     [0.3, 0.5)       18   0.413  0.444
+     [0.5, 0.7)        9   0.580  0.222
+     [0.7, 1.0)        2   0.939  1.000
+     calibration P x D + vedettes:
+                               n  predit   reel
+     P x D + vedettes|art                      
+     [0.0, 0.01)           17784   0.000  0.000
+     [0.01, 0.05)             86   0.023  0.012
+     [0.05, 0.15)             35   0.092  0.114
+     [0.15, 0.3)              21   0.223  0.381
+     [0.3, 0.5)               19   0.415  0.474
+     [0.5, 0.7)                8   0.587  0.125
+     [0.7, 1.0)                2   0.930  1.000
+-- Rocket Richard (1er)
+   P x D              Brier(x1000) 0.618  logloss 0.0025 | proba moyenne donnee au vrai gagnant 0.487 | vrai gagnant = favori 0.64, dans le top 3 0.88, top 5 0.92 | par saison: 2021:0.28 2022:0.49 2023:0.56 2024:0.45 2025:0.65
+   P x D + vedettes   Brier(x1000) 0.620  logloss 0.0025 | proba moyenne donnee au vrai gagnant 0.484 | vrai gagnant = favori 0.64, dans le top 3 0.88, top 5 0.92 | par saison: 2021:0.28 2022:0.48 2023:0.56 2024:0.45 2025:0.65
+   rythme actuel      Brier(x1000) 0.738  logloss 0.0034 | proba moyenne donnee au vrai gagnant 0.537 | vrai gagnant = favori 0.60, dans le top 3 0.80, top 5 0.84 | par saison: 2021:0.15 2022:0.66 2023:0.59 2024:0.57 2025:0.72
+     calibration P x D:
+                       n  predit   reel
+     P x D|rr                          
+     [0.0, 0.01)   17728   0.000  0.000
+     [0.01, 0.05)    121   0.022  0.008
+     [0.05, 0.15)     61   0.083  0.033
+     [0.15, 0.3)      25   0.220  0.240
+     [0.3, 0.5)        8   0.385  0.625
+     [0.5, 0.7)        4   0.607  0.750
+     [0.7, 1.0)        8   0.855  1.000
+     calibration P x D + vedettes:
+                              n  predit   reel
+     P x D + vedettes|rr                      
+     [0.0, 0.01)          17731   0.000  0.000
+     [0.01, 0.05)           121   0.023  0.017
+     [0.05, 0.15)            58   0.086  0.017
+     [0.15, 0.3)             25   0.220  0.240
+     [0.3, 0.5)               8   0.384  0.625
+     [0.5, 0.7)               6   0.632  0.833
+     [0.7, 1.0)               6   0.901  1.000
+-- Top 3 points
+   P x D              Brier(x1000) 1.885  logloss 0.0067 | attendu 3.00 vs reel 3.00 par course
+   P x D + vedettes   Brier(x1000) 1.895  logloss 0.0067 | attendu 3.00 vs reel 3.00 par course
+   rythme actuel      Brier(x1000) 2.437  logloss 0.0117 | attendu 3.00 vs reel 3.00 par course
+     calibration P x D:
+                       n  predit   reel
+     P x D|t3                          
+     [0.0, 0.01)   17552   0.000  0.000
+     [0.01, 0.05)    183   0.024  0.038
+     [0.05, 0.15)     94   0.094  0.096
+     [0.15, 0.3)      52   0.214  0.135
+     [0.3, 0.5)       22   0.378  0.409
+     [0.5, 0.7)       16   0.591  0.688
+     [0.7, 1.0)       36   0.873  0.889
+     calibration P x D + vedettes:
+                              n  predit   reel
+     P x D + vedettes|t3                      
+     [0.0, 0.01)          17547   0.000  0.000
+     [0.01, 0.05)           186   0.024  0.032
+     [0.05, 0.15)            98   0.095  0.102
+     [0.15, 0.3)             50   0.218  0.140
+     [0.3, 0.5)              22   0.380  0.409
+     [0.5, 0.7)              15   0.578  0.733
+     [0.7, 1.0)              37   0.864  0.865
+-- Top 10 points
+   P x D              Brier(x1000) 6.040  logloss 0.0193 | attendu 10.00 vs reel 10.00 par course
+   P x D + vedettes   Brier(x1000) 6.042  logloss 0.0193 | attendu 10.00 vs reel 10.00 par course
+   rythme actuel      Brier(x1000) 7.205  logloss 0.0340 | attendu 10.00 vs reel 10.00 par course
+-- Top 10 buts
+   P x D              Brier(x1000) 7.540  logloss 0.0265 | attendu 10.00 vs reel 10.00 par course
+   P x D + vedettes   Brier(x1000) 7.552  logloss 0.0266 | attendu 10.00 vs reel 10.00 par course
+   rythme actuel      Brier(x1000) 8.995  logloss 0.0415 | attendu 10.00 vs reel 10.00 par course
+-- Vedettes (>=0,8 pt/match a la date) : probabilite totale attendue vs gagnants reels, par course
+   art  vedettes  n= 1784 reel 1.00 | P x D 1.00 | P x D + vedettes 1.00 | rythme actuel 1.00
+   art  autres    n=16171 reel 0.00 | P x D 0.00 | P x D + vedettes 0.00 | rythme actuel 0.00
+   rr   vedettes  n= 1784 reel 1.00 | P x D 1.07 | P x D + vedettes 1.07 | rythme actuel 0.95
+   rr   autres    n=16171 reel 0.00 | P x D 0.01 | P x D + vedettes 0.01 | rythme actuel 0.11
+   t10  vedettes  n= 1784 reel 9.96 | P x D 9.82 | P x D + vedettes 9.89 | rythme actuel 9.48
+   t10  autres    n=16171 reel 0.04 | P x D 0.18 | P x D + vedettes 0.11 | rythme actuel 0.52

@@ -1,0 +1,6 @@
+# Trajectoire et cibles moins bruitees : NON RETENU (2026-12-22)
+moities.py, prog.py dev 1|3 (tests 2017-2019). Ecart moyen de correlation sur l'impact, contre le modele actuel (1 an / 3 ans) :
+trajectoire -0,008 / -0,017 ; cible xG+buts -0,003 / -0,008 ; trajectoire + cible -0,010 / -0,021 ; cible 3 ans -0,018 (1 an seulement) ; moyenne de toutes -0,003 / -0,003. Points : ~0. Saisons 2020-2025 non lues.
+Descriptif (3 549 joueurs-saisons, resultats_sequence.txt) : 2e moitie de saison contre 1re, pour annoncer la saison suivante. Poids points/60 0,44 et 0,40 ; xG individuel 0,47 et 0,45 ; temps de glace 0,58 et 0,34. Chez les 10 % plus fortes hausses, la saison suivante garde 46 % de la hausse en points, 39 % en xG individuel, 59 % en temps de glace.
+Lecture : la moyenne de la saison vaut mieux que la forme recente, sauf pour le temps de glace.
+Bilan talent : equipe, patinage, avant-LNH, jumeaux, trajectoire n'ont rien ajoute ; seuls les gestes ont aide (jeunes). Donnees actuelles probablement presque epuisees pour cette question.

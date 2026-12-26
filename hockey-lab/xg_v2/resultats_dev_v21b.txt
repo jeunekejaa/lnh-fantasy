@@ -1,0 +1,16 @@
+﻿2024 poids 0,5                        tout 0.21206 (+0.00000) 5c5 0.18926 AUC5c5 0.7937 | <=1s predit 0.067 reel 0.024
+2024 poids 0,3                        tout 0.21072 (-0.00134) 5c5 0.18783 AUC5c5 0.7985 | <=1s predit 0.054 reel 0.024
+2024 0 s distinct, poids 0,3          tout 0.21065 (-0.00140) 5c5 0.18783 AUC5c5 0.7986 | <=1s predit 0.054 reel 0.024
+2024 saison en variable, poids 0,9    tout 0.21177 (-0.00029) 5c5 0.18914 AUC5c5 0.7951 | <=1s predit 0.050 reel 0.024
+2025 poids 0,5                        tout 0.21558 (+0.00000) 5c5 0.19383 AUC5c5 0.8009 | <=1s predit 0.048 reel 0.030
+2025 poids 0,3                        tout 0.21511 (-0.00046) 5c5 0.19353 AUC5c5 0.8026 | <=1s predit 0.036 reel 0.030
+2025 0 s distinct, poids 0,3          tout 0.21516 (-0.00042) 5c5 0.19347 AUC5c5 0.8026 | <=1s predit 0.036 reel 0.030
+2025 saison en variable, poids 0,9    tout 0.21628 (+0.00071) 5c5 0.19457 AUC5c5 0.7981 | <=1s predit 0.041 reel 0.030
+2024 poids 0,5                        tout 0.21206 (+0.00000) 5c5 0.18926 AUC5c5 0.7937 | <=1s predit 0.067 reel 0.024
+2024 saison en var., poids 0,5        tout 0.21005 (-0.00201) 5c5 0.18734 AUC5c5 0.8008 | <=1s predit 0.045 reel 0.024
+2024 saison en var., 0,5, 0 s dist.   tout 0.21000 (-0.00205) 5c5 0.18730 AUC5c5 0.8012 | <=1s predit 0.043 reel 0.024
+2024 depuis 2022, poids 0,8           tout 0.21124 (-0.00082) 5c5 0.18841 AUC5c5 0.7970 | <=1s predit 0.060 reel 0.024
+2025 poids 0,5                        tout 0.21558 (+0.00000) 5c5 0.19383 AUC5c5 0.8009 | <=1s predit 0.048 reel 0.030
+2025 saison en var., poids 0,5        tout 0.21493 (-0.00065) 5c5 0.19318 AUC5c5 0.8032 | <=1s predit 0.035 reel 0.030
+2025 saison en var., 0,5, 0 s dist.   tout 0.21490 (-0.00067) 5c5 0.19325 AUC5c5 0.8030 | <=1s predit 0.034 reel 0.030
+2025 depuis 2022, poids 0,8           tout 0.21531 (-0.00027) 5c5 0.19349 AUC5c5 0.8017 | <=1s predit 0.048 reel 0.030

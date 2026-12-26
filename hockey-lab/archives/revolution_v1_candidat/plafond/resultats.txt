@@ -1,0 +1,10 @@
+chances                plafond attaquants 0.827 defenseurs 0.860
+passes                 plafond attaquants 0.810 defenseurs 0.788
+attaque (xG rel.)      plafond attaquants 0.862 defenseurs 0.657
+defense (xG rel.)      plafond attaquants 0.650 defenseurs 0.633
+defense (buts rel.)    plafond attaquants 0.399 defenseurs 0.178
+net buts rel.          plafond attaquants 0.544 defenseurs 0.258
+n 2700
+n_so contre attaque (xG rel.) 0.86
+n_sd contre defense (xG rel.) 0.822
+y_net contre net buts rel. 0.803

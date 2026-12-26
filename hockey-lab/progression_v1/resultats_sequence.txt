@@ -1,0 +1,4 @@
+﻿points/60            n=3549 poids 1re moitie 0.40 2e moitie 0.44 | 10 % plus fortes hausses : 1re 1.42 2e 2.50 saison suivante 1.92 -> hausse conservee 46%
+xG individuel/60     n=3549 poids 1re moitie 0.45 2e moitie 0.47 | 10 % plus fortes hausses : 1re 0.69 2e 1.01 saison suivante 0.82 -> hausse conservee 39%
+temps de glace       n=3549 poids 1re moitie 0.34 2e moitie 0.58 | 10 % plus fortes hausses : 1re 12.86 2e 15.11 saison suivante 14.19 -> hausse conservee 59%
+impact relatif       n=3549 poids 1re moitie 0.14 2e moitie 0.20 | 10 % plus fortes hausses : 1re -0.53 2e 0.54 saison suivante 0.00 -> hausse conservee 50%

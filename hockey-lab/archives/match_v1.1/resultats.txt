@@ -1,0 +1,24 @@
+matchs 7827 | erreur nous 0.2347 marche 0.2327 | ecart 0.00208
+bootstrap par date (1078 blocs): IC95 ecart [+0.00116, +0.00299]  P(nous meilleurs)=0.00
+bootstrap par season (7 blocs): IC95 ecart [+0.00141, +0.00270]  P(nous meilleurs)=0.00
+calibration nous: pente 0.970 (ideal 1), intercept -0.021 (ideal 0)
+calibration marche: pente 1.118 (ideal 1), intercept -0.011 (ideal 0)
+                 n  predit   reel
+bin                              
+(0.0, 0.35]    485   0.300  0.330
+(0.35, 0.45]  1300   0.407  0.404
+(0.45, 0.5]   1050   0.475  0.465
+(0.5, 0.55]   1236   0.526  0.520
+(0.55, 0.6]   1227   0.575  0.546
+(0.6, 0.65]    985   0.624  0.619
+(0.65, 0.7]    781   0.674  0.673
+(0.7, 1.0]     763   0.750  0.752
+             n    nous  marche
+season                        
+2020     868.0  0.2335  0.2306
+2021    1312.0  0.2256  0.2251
+2022    1312.0  0.2322  0.2301
+2023    1312.0  0.2349  0.2321
+2024    1312.0  0.2350  0.2333
+2025    1312.0  0.2465  0.2442
+2026     399.0  0.2356  0.2322

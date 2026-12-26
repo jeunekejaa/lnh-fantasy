@@ -1,0 +1,2 @@
+﻿BUTS relatifs                                  n=3530 moitie-moitie r=0.090 | plafond de correlation 0.407 [0.333;0.472] | MoneyPuck obtient 0.3
+xG relatif (notre xG, proche de la cible MP)   n=3530 moitie-moitie r=0.275 | plafond de correlation 0.657 [0.628;0.683] | MoneyPuck obtient 0.375

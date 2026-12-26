@@ -1,0 +1,12 @@
+﻿diff. de BUTS sur la glace 5c5/60    tous               n=5425  stats visibles 0.343 +MoneyPuck 0.402 +NOUS 0.401 | nous-MP -0.001 [-0.008;+0.005] saisons 4/9
+diff. de BUTS sur la glace 5c5/60    changent d equipe  n=1061  stats visibles 0.250 +MoneyPuck 0.227 +NOUS 0.211 | nous-MP -0.016 [-0.031;-0.002] saisons 2/9
+points/60                            tous               n=5425  stats visibles 0.872 +MoneyPuck 0.871 +NOUS 0.874 | nous-MP +0.003 [+0.001;+0.004] saisons 8/9
+points/60                            changent d equipe  n=1061  stats visibles 0.829 +MoneyPuck 0.828 +NOUS 0.827 | nous-MP -0.001 [-0.005;+0.003] saisons 5/9
+temps de glace/match                 tous               n=5425  stats visibles 0.900 +MoneyPuck 0.901 +NOUS 0.900 | nous-MP -0.001 [-0.001;+0.000] saisons 4/9
+temps de glace/match                 changent d equipe  n=1061  stats visibles 0.836 +MoneyPuck 0.840 +NOUS 0.840 | nous-MP -0.000 [-0.002;+0.002] saisons 5/9
+impact isole 5c5 (notre xG)          tous               n=5425  stats visibles 0.342 +MoneyPuck 0.464 +NOUS 0.478 | nous-MP +0.015 [+0.006;+0.023] saisons 9/9
+impact isole 5c5 (notre xG)          changent d equipe  n=1061  stats visibles 0.264 +MoneyPuck 0.351 +NOUS 0.367 | nous-MP +0.016 [-0.004;+0.038] saisons 5/9
+
+Changent d equipe, stat brute -> diff. de buts suivant : {'MP %xG': np.float64(0.157), 'MP %xG relatif': np.float64(0.244), 'impact isole': np.float64(0.211), 'points/match': np.float64(0.231)}
+
+Equipes saison suivante (n=285), correlation avec diff. de buts/match : {'stats visibles': np.float64(0.602), 'MP': np.float64(0.643), 'NOUS': np.float64(0.643), 'MP_net': np.float64(0.643), 'NOUS_net': np.float64(0.646)}

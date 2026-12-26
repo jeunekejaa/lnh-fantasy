@@ -1,0 +1,4 @@
+# Ligue sans noms v2 : regles ecrites avant lecture (2026-12-23)
+Memes donnees et memes saisons que ligue_v1 (2021-2025 deja lues une fois avec les notes seules). On ajoute : G = note de gardien (gardiens_v1/match.py sans entraineur, etat a la fin de s) x tirs vraiment recus en s+1 ; SYS = systeme : diff. de chances de l'equipe en s moins ce que ses notes expliquaient, en s ; PRE = diff. de buts de l'equipe en s.
+Variantes fixees : notes ; notes+G ; notes+G+SYS ; notes+G+SYS+PRE ; PRE seul. Poids par ridge fixe (penalite 5 sur variables standardisees), appris sur les saisons recreees precedentes. Cible : diff. de buts par match, filet desert exclu.
+Mesures : lien, erreur en points au classement (points = 92 + pente apprise x diff.), ecarts apparies par bootstrap de franchise. Critere principal : notes+G contre notes.

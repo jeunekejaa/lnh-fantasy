@@ -1,0 +1,21 @@
+﻿audit_c1 matchs compares 11428 dernier 2022-04-28 | ecart maximal toutes variables : 0.0 season
+audit_c2 matchs compares 14717 dernier 2025-01-07 | ecart maximal toutes variables : 0.0 season
+matchs 7955 accord resultat 1.0 marge des books 0.0402
+poids appris marche/V3 [[0.57 0.47]]
+
+== V3 contre marche, 2020-2026 : 7955 matchs (reference mkt)
+  mkt        Brier 0.23242 ll 0.65689 gagnants 0.611 | +0.00000 [+0.00000;+0.00000] P(meilleur)=0.00
+  soir       Brier 0.23234 ll 0.65662 gagnants 0.606 | -0.00009 [-0.00111;+0.00098] P(meilleur)=0.56
+  matin      Brier 0.23274 ll 0.65741 gagnants 0.605 | +0.00032 [-0.00071;+0.00133] P(meilleur)=0.28
+
+== Information ajoutee, 2021-2026 : 7087 matchs (reference mkt recal)
+  mkt        Brier 0.23265 ll 0.65733 gagnants 0.609 | -0.00003 [-0.00051;+0.00042] P(meilleur)=0.56
+  mkt recal  Brier 0.23268 ll 0.65743 gagnants 0.612 | +0.00000 [+0.00000;+0.00000] P(meilleur)=0.00
+  soir       Brier 0.23267 ll 0.65732 gagnants 0.605 | -0.00001 [-0.00107;+0.00107] P(meilleur)=0.51
+  mkt+soir   Brier 0.23229 ll 0.65667 gagnants 0.607 | -0.00040 [-0.00101;+0.00024] P(meilleur)=0.88
+  mkt+matin  Brier 0.23238 ll 0.65680 gagnants 0.605 | -0.00031 [-0.00080;+0.00020] P(meilleur)=0.88
+
+== controle : sans information joueurs : 7955 matchs (reference mkt)
+  mkt        Brier 0.23242 ll 0.65689 gagnants 0.611 | +0.00000 [+0.00000;+0.00000] P(meilleur)=0.00
+  equipe     Brier 0.23352 ll 0.65911 gagnants 0.601 | +0.00110 [+0.00020;+0.00203] P(meilleur)=0.01
+  soir       Brier 0.23234 ll 0.65662 gagnants 0.606 | -0.00009 [-0.00113;+0.00090] P(meilleur)=0.58

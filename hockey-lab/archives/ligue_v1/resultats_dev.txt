@@ -1,0 +1,37 @@
+MODE dev saisons recreees [2018, 2019, 2020]
+minutes sans note (recrues) 11.2%
+
+A. LA DEFENSE EST-ELLE SOUS-EVALUEE ? (pente 1 = bonne echelle)
+chances (critere)  n=93 attaque 1.57 [1.09;2.00] | defense 1.97 [1.40;2.45] | rapport 1.25 [0.81;1.90]
+vrais buts         n=93 attaque 1.69 [1.23;2.10] | defense 1.75 [0.65;2.94] | rapport 1.03 [0.37;1.91]
+defense separee   : 5 contre 5 2.28 [1.58;3.07] | desavantage num. 1.07 [-0.67;2.42] | punitions 1.99 [0.65;3.17]
+restes / arrives  : attaque restes 1.54 [1.08;1.97] | attaque arrives 1.87 [0.44;3.41] | defense restes 1.96 [1.39;2.47] | defense arrives 2.15 [-0.25;5.07]
+liens equipes : attaque-buts pour 0.66 | defense-chances contre 0.55 | defense-buts contre 0.34 | total-diff. de buts 0.70 | total-diff. de chances 0.58
+gardiens : part des ecarts de buts contre non expliquee par les chances contre 57%
+
+B. JOUEURS SANS NOMS (lien avec la vraie production par 60 min, saison suivante)
+buts    n=1138 notes seulement 0.634 | vraies stats + age 0.621 | positions ensemble : notes 0.837, stats 0.835
+passes  n=1138 notes seulement 0.748 | vraies stats + age 0.743 | positions ensemble : notes 0.782, stats 0.778
+points  n=1138 notes seulement 0.780 | vraies stats + age 0.775 | positions ensemble : notes 0.861, stats 0.859
+
+C. SAISONS SIMULEES
+saison         2019   2020  moyenne
+cor_notes      0.71   0.75     0.73
+cor_avant      0.60   0.66     0.63
+err_notes      7.83  11.51     9.67
+err_avant      8.07  13.00    10.53
+err_egales    10.18  16.59    13.39
+ecart_simule  11.27  12.96    12.11
+ecart_vrai    13.89  18.96    16.42
+dans_80        0.81   0.68     0.74
+saison               2019    2020  moyenne
+n                  517.00  437.00   477.00
+meilleur_pts_sim   134.06  130.00   132.03
+meilleur_pts_vrai  127.04  153.75   140.40
+pts90_sim           17.19   11.82    14.50
+pts90_vrai          16.00   14.00    15.00
+buts40_sim          13.78   10.16    11.97
+buts40_vrai         13.00   10.00    11.50
+ecart_sim           22.37   21.33    21.85
+ecart_vrai          22.01   22.60    22.31
+cor                  0.90    0.89     0.90

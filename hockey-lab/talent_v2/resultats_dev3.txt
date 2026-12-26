@@ -1,0 +1,7 @@
+﻿MoneyPuck                        xG MP tous 0.375 changent 0.362 | buts tous 0.300 changent 0.244 | moyenne 0.3200 | vs MP +0.0000 [+0.0000;+0.0000]
+v1                               xG MP tous 0.370 changent 0.364 | buts tous 0.291 changent 0.250 | moyenne 0.3189 | vs MP -0.0011 [-0.0125;+0.0101]
+v1 + equipe                      xG MP tous 0.366 changent 0.367 | buts tous 0.287 changent 0.247 | moyenne 0.3168 | vs MP -0.0032 [-0.0154;+0.0095]
+v1 + buts relatifs               xG MP tous 0.368 changent 0.362 | buts tous 0.290 changent 0.252 | moyenne 0.3179 | vs MP -0.0020 [-0.0139;+0.0100]
+v1 + equipe + buts relatifs      xG MP tous 0.364 changent 0.364 | buts tous 0.286 changent 0.247 | moyenne 0.3150 | vs MP -0.0050 [-0.0184;+0.0086]
+MP + buts relatifs (temoin)      xG MP tous 0.372 changent 0.360 | buts tous 0.297 changent 0.242 | moyenne 0.3180 | vs MP -0.0019 [-0.0048;+0.0010]
+v1 + equipe + MP (pas maison)    xG MP tous 0.365 changent 0.373 | buts tous 0.285 changent 0.255 | moyenne 0.3195 | vs MP -0.0002 [-0.0109;+0.0117]

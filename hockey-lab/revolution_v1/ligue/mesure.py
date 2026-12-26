@@ -1,0 +1,6 @@
+"""mesures() -> dict nom -> Series (pid, season). defense_z : moyenne de 5 mesures defensives (ecarts types, par saison et position). Additionnee par equipe avec la glace, elle aide a prevoir les buts contre. Rien n'est juge ici."""
+import pathlib,pandas as pd; R0=pathlib.Path(__file__).resolve().parent.parent.parent; NV=['t_def','iso_sortie','iso_terr','iso_retient','c_etouffe_xg']
+def mesures():
+    t=pd.read_parquet(R0/'lab/revolution_v1/synthese/table.parquet')[NV].dropna(how='all'); p=pd.concat([pd.read_parquet(R0/f'lab/xg_v2/jm_{y}.parquet',columns=['pid','season','pos']).drop_duplicates('pid') for y in range(2010,2027)]); d=(p.set_index(['pid','season']).pos=='D').reindex(t.index).fillna(False).astype(int); g=t.groupby([t.index.get_level_values(1),d.values])
+    return dict(defense_z=((t-g.transform('mean'))/g.transform('std')).clip(-4,4).fillna(0).mean(axis=1))
+if __name__=='__main__': s=mesures()['defense_z']; print(s.groupby(level=1).agg(['size','std']).round(2).T.to_string())

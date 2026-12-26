@@ -1,0 +1,5 @@
+# Essai video (2026-12-22) : outil pret, aucune donnee reelle encore
+- notation_video.html (fabrique par `video.py batir` depuis modele.html + alignements de combien.py) : numero du joueur, puis lettre du geste. 5c5 seulement. Sauvegarde dans le navigateur, export CSV.
+- `video.py lire <csv>` : taux par 60 min (periodes completes seulement) et accord entre deux ecoutes. Teste avec de fausses notes seulement.
+- combien.py : N matchs contre le reste de la saison 2025-26. Tentatives de tir (3,4/match) 0,71 avec 5 matchs, 0,80 avec 10 ; vols (0,27/match) 0,32 avec 20. Substitut : les gestes video n'ont pas encore ete mesures.
+- Limite : une equipe notee ne dit rien du reste de la ligue ; prouver un gain de prevision demande des centaines de matchs, donc une source comme AllThreeZones (payante, Patreon, a verifier).

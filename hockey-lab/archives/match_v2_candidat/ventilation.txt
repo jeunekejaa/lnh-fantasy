@@ -1,0 +1,64 @@
+== Global (bootstrap par soiree)
+n= 7698 | Brier V2 0.2347 marche 0.2346 | ecart +0.0001 [-0.0011;+0.0013] | logloss ecart +0.0002 | gagnants V2 0.597 marche 0.602
+== Global (bootstrap par saison)
+n= 7698 | Brier V2 0.2347 marche 0.2346 | ecart +0.0001 [-0.0017;+0.0017] | logloss ecart +0.0002 | gagnants V2 0.597 marche 0.602
+== Par saison
+2020 n=  846 | Brier V2 0.2332 marche 0.2320 | ecart +0.0011 [-0.0019;+0.0041] | logloss ecart +0.0023 | gagnants V2 0.611 marche 0.619
+2021 n= 1293 | Brier V2 0.2243 marche 0.2271 | ecart -0.0028 [-0.0058;+0.0000] | logloss ecart -0.0061 | gagnants V2 0.649 marche 0.640
+2022 n= 1298 | Brier V2 0.2314 marche 0.2307 | ecart +0.0007 [-0.0025;+0.0040] | logloss ecart +0.0017 | gagnants V2 0.598 marche 0.612
+2023 n= 1296 | Brier V2 0.2372 marche 0.2355 | ecart +0.0017 [-0.0014;+0.0046] | logloss ecart +0.0038 | gagnants V2 0.581 marche 0.600
+2024 n= 1281 | Brier V2 0.2389 marche 0.2359 | ecart +0.0030 [+0.0002;+0.0059] | logloss ecart +0.0065 | gagnants V2 0.582 marche 0.596
+2025 n= 1290 | Brier V2 0.2436 marche 0.2463 | ecart -0.0027 [-0.0055;+0.0001] | logloss ecart -0.0056 | gagnants V2 0.551 marche 0.549
+2026 n=  394 | Brier V2 0.2316 marche 0.2322 | ecart -0.0006 [-0.0058;+0.0046] | logloss ecart -0.0012 | gagnants V2 0.637 marche 0.614
+== Favori a domicile vs favori a l etranger
+favori visiteur n= 2871 | Brier V2 0.2297 marche 0.2311 | ecart -0.0013 [-0.0032;+0.0005] | logloss ecart -0.0026 | gagnants V2 0.634 marche 0.639
+favori domicile n= 4827 | Brier V2 0.2376 marche 0.2367 | ecart +0.0009 [-0.0007;+0.0024] | logloss ecart +0.0019 | gagnants V2 0.574 marche 0.580
+== Selon la force du favori (cotes)
+(0.499, 0.55] n= 2185 | Brier V2 0.2495 marche 0.2489 | ecart +0.0006 [-0.0018;+0.0029] | logloss ecart +0.0012 | gagnants V2 0.529 marche 0.531
+(0.55, 0.6] n= 2240 | Brier V2 0.2444 marche 0.2454 | ecart -0.0010 [-0.0034;+0.0013] | logloss ecart -0.0020 | gagnants V2 0.557 marche 0.570
+(0.6, 0.65] n= 1535 | Brier V2 0.2324 marche 0.2320 | ecart +0.0003 [-0.0022;+0.0030] | logloss ecart +0.0007 | gagnants V2 0.625 marche 0.631
+(0.65, 1.0] n= 1738 | Brier V2 0.2055 marche 0.2049 | ecart +0.0006 [-0.0016;+0.0029] | logloss ecart +0.0016 | gagnants V2 0.708 marche 0.708
+== Gardiens (regle: no1 = plus de departs pour l equipe cette saison avant le match)
+deux no1 n= 2749 | Brier V2 0.2326 marche 0.2337 | ecart -0.0011 [-0.0030;+0.0009] | logloss ecart -0.0022 | gagnants V2 0.606 marche 0.602
+deux substituts n= 1291 | Brier V2 0.2353 marche 0.2330 | ecart +0.0023 [-0.0009;+0.0054] | logloss ecart +0.0049 | gagnants V2 0.598 marche 0.610
+un substitut n= 3658 | Brier V2 0.2360 marche 0.2359 | ecart +0.0002 [-0.0016;+0.0020] | logloss ecart +0.0004 | gagnants V2 0.589 marche 0.600
+== Calibration par tranches (vue equipe a domicile)
+V2
+                        n  predit   reel           IC95
+P V2 honnete (tout)                                    
+(0.0, 0.35]           935   0.290  0.302  [0.272;0.331]
+(0.35, 0.45]         1744   0.403  0.400  [0.377;0.423]
+(0.45, 0.5]          1134   0.475  0.486  [0.457;0.515]
+(0.5, 0.55]          1163   0.525  0.498  [0.469;0.527]
+(0.55, 0.6]           961   0.575  0.575  [0.544;0.607]
+(0.6, 0.65]           762   0.624  0.614  [0.580;0.649]
+(0.65, 0.7]           510   0.673  0.667  [0.626;0.708]
+(0.7, 1.0]            489   0.746  0.757  [0.719;0.795]
+marche
+                 n  predit   reel           IC95
+p_mkt                                           
+(0.0, 0.35]    458   0.309  0.269  [0.228;0.309]
+(0.35, 0.45]  1462   0.409  0.358  [0.333;0.382]
+(0.45, 0.5]   1092   0.478  0.423  [0.394;0.452]
+(0.5, 0.55]   1093   0.527  0.485  [0.455;0.515]
+(0.55, 0.6]   1297   0.574  0.531  [0.504;0.558]
+(0.6, 0.65]   1016   0.624  0.608  [0.578;0.638]
+(0.65, 0.7]    650   0.673  0.648  [0.611;0.684]
+(0.7, 1.0]     630   0.741  0.754  [0.720;0.788]
+== Calibration du marche par saison (pente, constante)
+2020 pente 1.24 [0.93;1.60] constante -0.15
+2021 pente 1.31 [1.10;1.58] constante -0.25
+2022 pente 1.16 [0.92;1.39] constante -0.22
+2023 pente 1.09 [0.84;1.33] constante -0.15
+2024 pente 0.99 [0.77;1.24] constante -0.02
+2025 pente 0.89 [0.61;1.20] constante -0.21
+2026 pente 1.61 [1.10;2.18] constante -0.29
+== Ecarts V2 - marche >= 5 points (proba domicile)
+matchs avec ecart >=5 pts: 2825 sur 7698
+5-10 n= 2330 | Brier V2 0.2361 marche 0.2375 | ecart -0.0014 [-0.0042;+0.0014] | logloss ecart -0.0027 | gagnants V2 0.585 marche 0.596
+10-15 n=  441 | Brier V2 0.2439 marche 0.2355 | ecart +0.0084 [-0.0019;+0.0191] | logloss ecart +0.0184 | gagnants V2 0.576 marche 0.596
+15+ n=   54 | Brier V2 0.2628 marche 0.2307 | ecart +0.0321 [-0.0118;+0.0755] | logloss ecart +0.0632 | gagnants V2 0.463 marche 0.630
+V2 plus bas sur domicile n= 2654 | Brier V2 0.2371 marche 0.2368 | ecart +0.0003 [-0.0028;+0.0034] | logloss ecart +0.0009 | gagnants V2 0.587 marche 0.596
+V2 plus haut sur domicile n=  171 | Brier V2 0.2497 marche 0.2417 | ecart +0.0080 [-0.0017;+0.0177] | logloss ecart +0.0166 | gagnants V2 0.503 marche 0.602
+tous >=5 n= 2825 | Brier V2 0.2378 marche 0.2371 | ecart +0.0008 [-0.0022;+0.0036] | logloss ecart +0.0019 | gagnants V2 0.582 marche 0.596
+<5 n= 4873 | Brier V2 0.2328 marche 0.2332 | ecart -0.0003 [-0.0011;+0.0004] | logloss ecart -0.0007 | gagnants V2 0.605 marche 0.606

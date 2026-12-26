@@ -1,0 +1,10 @@
+"""LE CONDENSE : equations avec nouvelles familles + toutes les stats + arbres. condense.py dev|conf"""
+import sys,pathlib; Q0=sys.argv[1]; F0_=pathlib.Path(__file__).resolve(); src=(F0_.parent/'familles.py').read_text(encoding='utf-8').split("\nif QUAND=='dev'")[0]; exec(src); import lightgbm as lgb; CH=json.loads((F0_.parent/'choix_familles.json').read_text())
+XT=pd.concat([F,D[['isD','age','toi_ev_m','toi_pp_m','toi_sh_m','pts','lcar','i_qopp']]],axis=1) if 'i_qopp' in D else pd.concat([F,D[['isD','age','toi_ev_m','toi_pp_m','toi_sh_m','pts','lcar']]],axis=1); rk=lambda s:s.groupby(g).transform(lambda q:(q-q.mean())/q.std()); rng=np.random.default_rng(6); W_={k:list(v) for k,v in CASES.items()}
+for k in W_:
+    y,w,mn,_=T[k]; ok=y.notna()&(w>mn)&(D.gp>=20); yc=y-y[ok].groupby(g).transform('mean'); P={'actuelle':pos(k,YR)}; CASES[k]=W_[k]+[a for a,_ in CH[k]]; [SENS[k].__setitem__(a,s) for a,s in CH[k]]; P['familles']=pos(k,YR); CASES[k]=W_[k]; r=pd.Series(np.nan,D.index); a_=r.copy()
+    for s in YR:
+        for d in(0,1): tr=ok&(D.season<s)&(D.isD==d); te=(D.season==s)&(D.isD==d); r[te]=mk().fit(XT[tr],yc[tr],ridgecv__sample_weight=w[tr]/w[tr].mean()).predict(XT[te])
+        tr=ok&(D.season<s); te=D.season==s; a_[te]=lgb.LGBMRegressor(n_estimators=250,learning_rate=.03,num_leaves=8,min_child_samples=80,subsample=.7,subsample_freq=1,colsample_bytree=.4,reg_lambda=20,verbose=-1,n_jobs=2,random_state=1).fit(XT[tr],yc[tr]/yc[tr].std(),sample_weight=w[tr]/w[tr].mean()).predict(XT[te])
+    P['condense']=rk(P['familles'])+rk(r)+rk(a_); z=ok&D.season.isin(YR); q={n:cw(v[z].astype(float),y[z],w[z],D.isD[z]) for n,v in P.items()}; ids,inv=np.unique(D.pid[z],return_inverse=True); gr=[np.flatnonzero(inv==i) for i in range(len(ids))]; B_=[np.concatenate([gr[i] for i in rng.integers(0,len(ids),len(ids))]) for _ in range(150)]; ic=lambda a,b:(lambda e:f'[{np.percentile(e,2.5):+.3f};{np.percentile(e,97.5):+.3f}]')([co(q[a],i)-co(q[b],i) for i in B_])
+    print(f"{Q0} {k:11s} "+' '.join(f'{n} {co(v):.3f}' for n,v in q.items())+f" | condense-actuelle {ic('condense','actuelle')} condense-familles {ic('condense','familles')}",flush=True)

@@ -1,0 +1,3 @@
+"""Ajoute les mesures de chimie a la table (prefixe c_)."""
+import sys,pathlib; H=pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0,str(H/'chimie')); import mesures as m; import pandas as pd
+q=pd.DataFrame(m.mesures()); q.index.names=['pid','season']; f=H.parent/'lab/revolution_v1/synthese/table.parquet'; t=pd.read_parquet(f); t=t[[c for c in t if not c.startswith('c_')]].join(q.add_prefix('c_'),how='outer'); t.to_parquet(f); print(t.shape,list(q.columns)); print(t.groupby(level=1).size().to_dict())

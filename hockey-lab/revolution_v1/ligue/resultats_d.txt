@@ -1,0 +1,20 @@
+﻿SEGMENTS 5 contre 5 : 1296326 | presence : xG (ou buts) de l'attaque par heure = somme des 5 attaquants-notes + le meilleur + le pire, et pareil pour les 5 qui defendent
+xG att somme +1.56 [+1.23;+1.94] | att meilleur +0.58 [-0.43;+1.48] | att pire +0.36 [-0.84;+1.55] | def somme -1.52 [-2.07;-1.00] | def meilleur -0.41 [-1.78;+0.93] | def pire -0.60 [-2.04;+0.89] | ATT pire-meilleur -0.22 [-1.45;+0.94] | DEF pire-meilleur (+ = maillon faible) +0.19 [-1.34;+1.61]
+   loi lineaire : attaque 1.75 [1.60;1.91] defense -1.73 [-2.04;-1.46] (attendu +1 et -1 si la note est juste)
+buts att somme +2.33 [+1.56;+3.19] | att meilleur +0.64 [-1.65;+2.73] | att pire +0.99 [-1.41;+3.11] | def somme -1.69 [-2.93;-0.58] | def meilleur +0.26 [-2.78;+3.25] | def pire +0.25 [-2.39;+3.11] | ATT pire-meilleur +0.35 [-2.00;+2.90] | DEF pire-meilleur (+ = maillon faible) +0.01 [-2.91;+2.98]
+   loi lineaire : attaque 2.63 [2.25;3.04] defense -1.58 [-2.14;-1.11] (attendu +1 et -1 si la note est juste)
+
+MATCHS n = 5722 (prevision hors saison)
+dx lineaire : lien 0.2139
+   + vedettes          gain de lien -0.0011 [-0.0035;+0.0010] | poids pour 1 ecart type +0.002 [-0.136;+0.158] (lineaire +0.245) saisons 0/5
+   + maillons faibles  gain de lien -0.0010 [-0.0050;+0.0034] | poids pour 1 ecart type +0.021 [-0.061;+0.116] (lineaire +0.234) saisons 1/5
+   + desequilibre      gain de lien -0.0014 [-0.0037;+0.0009] | poids pour 1 ecart type -0.002 [-0.070;+0.077] (lineaire +0.248) saisons 2/5
+dg lineaire : lien 0.1911
+   + vedettes          gain de lien +0.0014 [-0.0060;+0.0089] | poids pour 1 ecart type +0.147 [-0.061;+0.360] (lineaire +0.296) saisons 4/5
+   + maillons faibles  gain de lien -0.0022 [-0.0066;+0.0021] | poids pour 1 ecart type -0.042 [-0.169;+0.080] (lineaire +0.452) saisons 1/5
+   + desequilibre      gain de lien +0.0018 [-0.0056;+0.0088] | poids pour 1 ecart type +0.084 [-0.034;+0.200] (lineaire +0.381) saisons 4/5
+
+EQUIPES n = 154
+   notes glace reelle erreur 8.85 + vedettes      -0.03 points [-0.35;+0.31] saisons 3/5
+   notes glace reelle erreur 8.85 + maillons      +0.03 points [-0.03;+0.09] saisons 1/5
+   notes glace reelle erreur 8.85 + desequilibre  -0.09 points [-0.38;+0.20] saisons 5/5

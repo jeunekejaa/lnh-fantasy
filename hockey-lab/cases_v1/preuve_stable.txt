@@ -1,0 +1,14 @@
+chances     notes 2026-27 avec poids 2012-18 ou 2019-25 : lien A 0.994 D 0.975 ; ecart de rang moyen 3.5
+     poids (A, 90 %) : passe_ev 18 [15-21], perte_O 16 [13-20], tentes 15 [6-21], xg60 10 [1-18], coeq_xg 9 [6-12], enclave 9 [5-12], recup_O 7 [5-9], passe2_ev 6 [4-8], volume 5 [0-16], qualite 4 [0-9]
+finition    notes 2026-27 avec poids 2012-18 ou 2019-25 : lien A 0.991 D 0.971 ; ecart de rang moyen 3.9
+     poids (A, 90 %) : carriere 37 [27-48], an_part 29 [22-35], fin_loin 17 [8-23], fin_pres 12 [0-21], fin_rec 0 [0-21], fin_an 0 [0-4], buts60 0 [0-5]
+passes      notes 2026-27 avec poids 2012-18 ou 2019-25 : lien A 1.000 D 0.990 ; ecart de rang moyen 1.5
+     poids (A, 90 %) : passe1 40 [34-45], an_part 28 [23-32], coeq_xg 12 [8-14], passe2_an 8 [4-11], passe2 7 [0-11], passe_an 5 [2-8], coeq_qual 0 [0-4], passe2_ev 0 [0-5]
+avantage    notes 2026-27 avec poids 2012-18 ou 2019-25 : lien A 0.945 D 0.925 ; ecart de rang moyen 9.2
+     poids (A, 90 %) : an_part 32 [25-40], passe_an 24 [17-29], an_tir 19 [14-28], an_buts 12 [4-16], passe2_an 7 [2-10], an_gros 2 [0-7], an_xg 1 [0-9], an_effet 0 [0-8]
+attaque     notes 2026-27 avec poids 2012-18 ou 2019-25 : lien A 0.993 D 0.984 ; ecart de rang moyen 3.2
+     poids (A, 90 %) : xg60 23 [19-26], rel_o 22 [16-26], iso_o 17 [10-22], passe_ev 13 [9-16], recup_O 9 [7-12], iso_ob 9 [6-12], coeq_tir 8 [4-10]
+defense     notes 2026-27 avec poids 2012-18 ou 2019-25 : lien A 0.958 D 0.965 ; ecart de rang moyen 6.6
+     poids (A, 90 %) : contre_tir 25 [21-31], iso_d 25 [16-36], bloque 19 [16-23], rel_d 11 [3-18], recup_D 5 [1-10], iso_db 3 [0-9], adv 2 [0-7], but_d 1 [0-9], contre_gros 0 [0-7], brut_d 0 [0-8], contre_qual 0 [0-6], perte_D 0 [0-4]
+discipline  notes 2026-27 avec poids 2012-18 ou 2019-25 : lien A 0.993 D 0.994 ; ecart de rang moyen 2.3
+     poids (A, 90 %) : min_prov 34 [27-41], prise 30 [20-38], min_prise 25 [18-35], provoque 10 [3-19]

@@ -1,0 +1,8 @@
+dev defense    actuelle 0.374 condense 0.393 ridge+ 0.405 revolution 0.409 | rev-condense [+0.009;+0.022] 4/4 rev-actuelle [+0.017;+0.050] | att 0.364->0.379 def 0.438->0.456
+dev attaque    actuelle 0.521 condense 0.538 ridge+ 0.538 revolution 0.543 | rev-condense [+0.002;+0.011] 4/4 rev-actuelle [+0.011;+0.034] | att 0.593->0.598 def 0.457->0.463
+dev chances    actuelle 0.558 condense 0.588 ridge+ 0.579 revolution 0.585 | rev-condense [-0.005;+0.000] 2/4 rev-actuelle [+0.017;+0.040] | att 0.618->0.616 def 0.542->0.539
+dev passes     actuelle 0.684 condense 0.706 ridge+ 0.699 revolution 0.705 | rev-condense [-0.003;+0.001] 1/4 rev-actuelle [+0.014;+0.029] | att 0.711->0.710 def 0.699->0.698
+dev discipline actuelle 0.563 condense 0.569 ridge+ 0.539 revolution 0.568 | rev-condense [-0.005;+0.001] 1/4 rev-actuelle [-0.006;+0.019] | att 0.571->0.570 def 0.567->0.564
+dev finition   actuelle 0.271 condense 0.308 ridge+ 0.296 revolution 0.311 | rev-condense [-0.004;+0.010] 2/4 rev-actuelle [+0.019;+0.063] | att 0.370->0.377 def 0.169->0.162
+dev avantage   actuelle 0.392 condense 0.426 ridge+ 0.399 revolution 0.417 | rev-condense [-0.016;-0.002] 1/4 rev-actuelle [-0.000;+0.047] | att 0.460->0.451 def 0.316->0.306
+dev net        condense 0.346 ridge+ 0.341 revolution 0.348 | rev-condense [-0.005;+0.010] 4/4 | att 0.385->0.391 def 0.285->0.281

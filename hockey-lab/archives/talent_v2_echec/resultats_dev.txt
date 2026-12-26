@@ -1,0 +1,27 @@
+﻿MoneyPuck                    xG de MP : tous 0.375 changent 0.362 | buts : tous 0.300 changent 0.244 | moyenne 0.3200
+NOUS v1                      xG de MP : tous 0.370 changent 0.364 | buts : tous 0.291 changent 0.250 | moyenne 0.3189
+individuel seul              xG de MP : tous 0.295 changent 0.283 | buts : tous 0.271 changent 0.216 | moyenne 0.2662
+rho0.55_pri0_eq50_lp120      xG de MP : tous 0.364 changent 0.342 | buts : tous 0.285 changent 0.218 | moyenne 0.3023
+rho0.75_pri0_eq50_lp120      xG de MP : tous 0.366 changent 0.344 | buts : tous 0.282 changent 0.215 | moyenne 0.3017
+rho0.75_pri0_eq50_lp60       xG de MP : tous 0.364 changent 0.342 | buts : tous 0.282 changent 0.214 | moyenne 0.3003
+rho0.55_pri0_eq50_lp60       xG de MP : tous 0.362 changent 0.340 | buts : tous 0.284 changent 0.215 | moyenne 0.3002
+rho0.75_pri1_eq50_lp120      xG de MP : tous 0.364 changent 0.345 | buts : tous 0.280 changent 0.211 | moyenne 0.3001
+rho0.55_pri1_eq50_lp120      xG de MP : tous 0.361 changent 0.343 | buts : tous 0.283 changent 0.212 | moyenne 0.2996
+rho0.75_pri1_eq50_lp60       xG de MP : tous 0.362 changent 0.343 | buts : tous 0.281 changent 0.212 | moyenne 0.2994
+rho0.55_pri1_eq50_lp60       xG de MP : tous 0.360 changent 0.340 | buts : tous 0.283 changent 0.211 | moyenne 0.2988
+rho0.55_pri0_eq250_lp60      xG de MP : tous 0.359 changent 0.334 | buts : tous 0.283 changent 0.212 | moyenne 0.2971
+rho0.75_pri0_eq250_lp60      xG de MP : tous 0.362 changent 0.335 | buts : tous 0.280 changent 0.210 | moyenne 0.2969
+rho0.55_pri0_eq250_lp120     xG de MP : tous 0.359 changent 0.332 | buts : tous 0.283 changent 0.213 | moyenne 0.2965
+rho0.75_pri1_eq250_lp60      xG de MP : tous 0.360 changent 0.336 | buts : tous 0.280 changent 0.209 | moyenne 0.2962
+rho0.55_pri1_eq250_lp60      xG de MP : tous 0.358 changent 0.335 | buts : tous 0.282 changent 0.209 | moyenne 0.2961
+rho0.55_pri0_eq0_lp60        xG de MP : tous 0.358 changent 0.332 | buts : tous 0.283 changent 0.212 | moyenne 0.2960
+rho0.75_pri0_eq250_lp120     xG de MP : tous 0.361 changent 0.333 | buts : tous 0.280 changent 0.209 | moyenne 0.2958
+rho0.75_pri0_eq0_lp60        xG de MP : tous 0.360 changent 0.332 | buts : tous 0.280 changent 0.210 | moyenne 0.2955
+rho0.55_pri1_eq0_lp60        xG de MP : tous 0.357 changent 0.332 | buts : tous 0.282 changent 0.209 | moyenne 0.2952
+rho0.75_pri1_eq0_lp60        xG de MP : tous 0.359 changent 0.333 | buts : tous 0.279 changent 0.209 | moyenne 0.2950
+rho0.75_pri1_eq250_lp120     xG de MP : tous 0.360 changent 0.335 | buts : tous 0.278 changent 0.207 | moyenne 0.2948
+rho0.55_pri1_eq250_lp120     xG de MP : tous 0.357 changent 0.333 | buts : tous 0.281 changent 0.208 | moyenne 0.2947
+rho0.55_pri0_eq0_lp120       xG de MP : tous 0.356 changent 0.327 | buts : tous 0.282 changent 0.211 | moyenne 0.2938
+rho0.75_pri0_eq0_lp120       xG de MP : tous 0.358 changent 0.328 | buts : tous 0.279 changent 0.208 | moyenne 0.2930
+rho0.55_pri1_eq0_lp120       xG de MP : tous 0.355 changent 0.328 | buts : tous 0.280 changent 0.207 | moyenne 0.2925
+rho0.75_pri1_eq0_lp120       xG de MP : tous 0.357 changent 0.330 | buts : tous 0.277 changent 0.206 | moyenne 0.2924

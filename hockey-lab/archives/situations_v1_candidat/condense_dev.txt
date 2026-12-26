@@ -1,0 +1,7 @@
+dev chances     actuelle 0.558 familles 0.570 condense 0.588 | condense-actuelle [+0.020;+0.042] condense-familles [+0.010;+0.026]
+dev finition    actuelle 0.271 familles 0.294 condense 0.308 | condense-actuelle [+0.018;+0.055] condense-familles [-0.004;+0.026]
+dev passes      actuelle 0.684 familles 0.691 condense 0.706 | condense-actuelle [+0.015;+0.029] condense-familles [+0.010;+0.022]
+dev avantage    actuelle 0.392 familles 0.395 condense 0.426 | condense-actuelle [+0.010;+0.057] condense-familles [+0.009;+0.053]
+dev attaque     actuelle 0.521 familles 0.537 condense 0.538 | condense-actuelle [+0.005;+0.031] condense-familles [-0.006;+0.009]
+dev defense     actuelle 0.374 familles 0.393 condense 0.393 | condense-actuelle [+0.005;+0.035] condense-familles [-0.009;+0.010]
+dev discipline  actuelle 0.563 familles 0.565 condense 0.569 | condense-actuelle [-0.003;+0.018] condense-familles [-0.003;+0.013]

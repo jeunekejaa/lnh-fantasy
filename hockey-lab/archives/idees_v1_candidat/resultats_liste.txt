@@ -1,0 +1,12 @@
+﻿jeunes 133
+                  joueur equipe pos_   age  car  pts  rg_points  rg_talent  rg_v1  cache  pts60  pts60_prevu  i_vol  i_echec  i_recu
+            Viggo Björck    WPG    A 18.78   38 0.32       26.0       86.0   82.0   1.03   1.28         1.54  -0.66    -0.44    0.78
+          Linus Karlsson    VAN    A 27.10  145 0.38       36.0       71.0   56.0   0.81   1.58         1.77   0.77    -0.24   -0.52
+            Oliver Moore    CHI    A 21.91   94 0.32       27.0       78.0   55.0   0.78   1.52         1.70  -0.35    -0.48    1.02
+            Aydar Suniev    CGY    A 22.10   36 0.34       31.0       69.0   48.0   0.66   1.63         1.71   0.08    -0.35    2.02
+            Zayne Parekh    CGY    D 20.85   74 0.36       62.0       88.0   69.0   0.65   1.15         1.40   0.10    -0.98    1.10
+   Aleksanteri Kaskimaki    STL    A 22.87   32 0.33       29.0       67.0   73.0   0.61   1.44         1.50  -1.59    -0.38    0.81
+            Scott Morrow    NYR    D 24.14   67 0.18       23.0       74.0   66.0   0.52   0.77         0.91   0.63    -0.55    0.08
+       Elias Salomonsson    WPG    D 22.31   53 0.24       37.0       79.0   71.0   0.49   0.77         0.84  -1.14     0.58    0.73
+Michael Brandsegg-Nygård    DET    A 21.21   50 0.42       42.0       72.0   75.0   0.48   1.67         1.68   1.75     2.28    0.95
+           Sam Dickinson    SJS    D 20.54  107 0.23       34.0       76.0   68.0   0.47   0.72         0.93   2.08     0.10    0.64

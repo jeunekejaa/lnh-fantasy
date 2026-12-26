@@ -1,0 +1,1 @@
+﻿2026-12-22. EDGE : echec au reglage (2022-2023), 2024-2025 non lu pour EDGE. Lecture unique v1 vs MoneyPuck, v1 telle quelle, cibles xG relatif MP et buts relatifs, saisons 2020-2025. Reserve ecrite AVANT lecture : 2022 et 2023 deja vues (favorables) dans le reglage EDGE ; resultat donne aussi sans elles.

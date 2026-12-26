@@ -1,0 +1,72 @@
+﻿live [2026] : 49157 tirs, apparies 99.1%
+5c5 (test equitable)               n= 37842 nous 0.19794 MP 0.20026 ecart -0.00232 [-0.00341;-0.00106] AUC 0.8013/0.7911 somme/buts 0.971/1.004
+tout sauf avantage num.            n= 41759 nous 0.20686 MP 0.21093 ecart -0.00408 [-0.00540;-0.00276] AUC 0.8093/0.7963 somme/buts 0.977/0.999
+  idem, avec talent                n= 41759 nous 0.20669 MP 0.21093 ecart -0.00424 [-0.00564;-0.00277] AUC 0.8097/0.7963 somme/buts 0.989/0.999
+avantage num. (MP contamine)       n=  6961 nous 0.31006 MP 0.30789 ecart +0.00217 [-0.00021;+0.00416] AUC 0.7100/0.7151 somme/buts 0.971/1.003
+TOUT (MP contamine)                n= 48720 nous 0.22160 MP 0.22479 ecart -0.00318 [-0.00440;-0.00219] AUC 0.7972/0.7868 somme/buts 0.976/1.000
+  5c5 2026                         n= 37842 nous 0.19794 MP 0.20026 ecart -0.00232 [-0.00352;-0.00118] AUC 0.8013/0.7911 somme/buts 0.971/1.004
+calibration 5c5
+xg_cal
+                  n  predit   reel
+xg_cal                            
+(0.0, 0.02]   13219   0.010  0.009
+(0.02, 0.05]   9613   0.033  0.033
+(0.05, 0.1]    7380   0.072  0.077
+(0.1, 0.2]     5600   0.140  0.136
+(0.2, 0.3]     1446   0.235  0.260
+(0.3, 1.0]      584   0.407  0.443
+mp
+                  n  predit   reel
+mp                                
+(0.0, 0.02]   12162   0.010  0.009
+(0.02, 0.05]   9268   0.033  0.035
+(0.05, 0.1]    8067   0.073  0.068
+(0.1, 0.2]     6705   0.139  0.134
+(0.2, 0.3]     1197   0.234  0.272
+(0.3, 1.0]      443   0.427  0.472
+conf [2021, 2022, 2023, 2024, 2025] : 566545 tirs, apparies 99.5%
+5c5 (test equitable)               n=441919 nous 0.19512 MP 0.20696 ecart -0.01184 [-0.01232;-0.01137] AUC 0.7898/0.7519 somme/buts 0.986/1.006
+tout sauf avantage num.            n=484304 nous 0.20272 MP 0.21653 ecart -0.01381 [-0.01429;-0.01328] AUC 0.8027/0.7644 somme/buts 0.987/1.010
+  idem, avec talent                n=484304 nous 0.20242 MP 0.21653 ecart -0.01411 [-0.01458;-0.01364] AUC 0.8037/0.7644 somme/buts 1.001/1.010
+avantage num. (MP contamine)       n= 79145 nous 0.30142 MP 0.21723 ecart +0.08419 [+0.08188;+0.08693] AUC 0.6896/0.8776 somme/buts 1.024/0.972
+TOUT (MP contamine)                n=563449 nous 0.21658 MP 0.21663 ecart -0.00005 [-0.00071;+0.00054] AUC 0.7890/0.7874 somme/buts 0.994/1.002
+  5c5 2021                         n= 88802 nous 0.20025 MP 0.20332 ecart -0.00308 [-0.00384;-0.00244] AUC 0.7767/0.7665 somme/buts 0.988/0.982
+  5c5 2022                         n= 88490 nous 0.20264 MP 0.20761 ecart -0.00497 [-0.00569;-0.00421] AUC 0.7696/0.7529 somme/buts 0.990/1.033
+  5c5 2023                         n= 88993 nous 0.19243 MP 0.20528 ecart -0.01285 [-0.01375;-0.01198] AUC 0.7941/0.7558 somme/buts 0.969/1.003
+  5c5 2024                         n= 88693 nous 0.18670 MP 0.20563 ecart -0.01893 [-0.02007;-0.01782] AUC 0.8037/0.7439 somme/buts 1.006/1.025
+  5c5 2025                         n= 86941 nous 0.19356 MP 0.21308 ecart -0.01953 [-0.02065;-0.01842] AUC 0.8041/0.7419 somme/buts 0.978/0.990
+calibration 5c5
+xg_cal
+                   n  predit   reel
+xg_cal                             
+(0.0, 0.02]   154169   0.011  0.010
+(0.02, 0.05]  114430   0.033  0.034
+(0.05, 0.1]    88438   0.072  0.074
+(0.1, 0.2]     63756   0.139  0.139
+(0.2, 0.3]     15560   0.238  0.236
+(0.3, 1.0]      5566   0.381  0.402
+mp
+                   n  predit   reel
+mp                                 
+(0.0, 0.02]   151443   0.012  0.013
+(0.02, 0.05]  120710   0.033  0.039
+(0.05, 0.1]    87296   0.071  0.088
+(0.1, 0.2]     57117   0.139  0.135
+(0.2, 0.3]     17895   0.242  0.165
+(0.3, 1.0]      7458   0.366  0.242
+accord par match avec MP : ixG r=0.886, xG sur la glace r=0.904
+-- conf G : reste de saison, 17012 projections
+   sans xG         MAE 2.2690 deviance 1.5494 vs MP +0.0697 [+0.0469;+0.0922] saisons gagnees 0/5
+   MoneyPuck       MAE 2.2369 deviance 1.4797 vs MP +0.0000 [+0.0000;+0.0000] saisons gagnees 0/5
+   maison          MAE 2.2287 deviance 1.4757 vs MP -0.0039 [-0.0167;+0.0074] saisons gagnees 4/5
+   maison enrichi  MAE 2.2273 deviance 1.4735 vs MP -0.0062 [-0.0199;+0.0069] saisons gagnees 4/5
+-- conf A : reste de saison, 17012 projections
+   sans xG         MAE 3.1168 deviance 1.6589 vs MP +0.0297 [+0.0154;+0.0459] saisons gagnees 0/5
+   MoneyPuck       MAE 3.1045 deviance 1.6292 vs MP +0.0000 [+0.0000;+0.0000] saisons gagnees 0/5
+   maison          MAE 3.0936 deviance 1.6229 vs MP -0.0063 [-0.0170;+0.0041] saisons gagnees 3/5
+   maison enrichi  MAE 3.0974 deviance 1.6250 vs MP -0.0042 [-0.0152;+0.0071] saisons gagnees 4/5
+-- conf P : reste de saison, 17012 projections
+   sans xG         MAE 4.2597 deviance 1.9567 vs MP +0.0607 [+0.0396;+0.0840] saisons gagnees 0/5
+   MoneyPuck       MAE 4.2271 deviance 1.8959 vs MP +0.0000 [+0.0000;+0.0000] saisons gagnees 0/5
+   maison          MAE 4.2026 deviance 1.8854 vs MP -0.0105 [-0.0256;+0.0030] saisons gagnees 3/5
+   maison enrichi  MAE 4.2019 deviance 1.8835 vs MP -0.0124 [-0.0273;+0.0025] saisons gagnees 5/5

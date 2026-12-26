@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notation vidéo</title>
+<style>
+:root{--fond:#f4f6f8;--carte:#fff;--texte:#16202a;--doux:#5a6875;--ligne:#d5dce3;--bleu:#0b5cad;--rouge:#b3261e;--surb:#e4eef9}
+@media (prefers-color-scheme:dark){:root{--fond:#11171d;--carte:#1a222b;--texte:#e8edf2;--doux:#9dabb8;--ligne:#33404c;--bleu:#6fb1f5;--rouge:#ff8a80;--surb:#1f3247}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:14px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px}
+section{background:var(--carte);border:1px solid var(--ligne);border-radius:8px;padding:14px}
+.rang{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:grid;gap:3px;font-size:13px;color:var(--doux)}
+select,input,button{font:inherit;color:var(--texte);background:var(--carte);border:1px solid var(--ligne);border-radius:6px;padding:7px 10px;min-height:38px}
+button{cursor:pointer}button:hover{background:var(--surb)}
+:focus-visible{outline:2px solid var(--bleu);outline-offset:2px}
+#saisie{display:flex;align-items:baseline;gap:14px;min-height:62px}
+#num{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;min-width:62px}
+#nom{font-size:20px}#msg{color:var(--doux)}#msg.err{color:var(--rouge);font-weight:600}
+#gestes{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px}
+#gestes button{text-align:left;display:flex;gap:10px;align-items:center}
+kbd{font:700 16px Consolas,monospace;border:1px solid var(--ligne);border-bottom-width:3px;border-radius:5px;padding:2px 8px;color:var(--bleu)}
+.deux{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}}
+.tab{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px 7px;border-bottom:1px solid var(--ligne);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--doux)}
+ol{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}ol li{padding:4px 0;border-bottom:1px solid var(--ligne)}
+.per label{display:flex;gap:6px;align-items:center;color:var(--texte)}.per input{min-height:0}
+p{margin:0 0 8px}dt{font-weight:600}dd{margin:0 0 6px;color:var(--doux)}
+</style>
+</head>
+<body>
+<main>
+<h1>Notation vidéo</h1>
+<section>
+  <div class="rang">
+    <label>Date du match<input type="date" id="date"></label>
+    <label>Équipe notée<select id="eq"></select></label>
+    <label>Adversaire<select id="adv"></select></label>
+    <label>Période<select id="per"><option>1</option><option>2</option><option>3</option><option value="4">Prolongation</option></select></label>
+    <label>Passage<select id="pas"><option value="1">1re écoute</option><option value="2">2e écoute (contrôle)</option></select></label>
+    <button id="exp">Exporter en CSV</button>
+  </div>
+</section>
+<section>
+  <div id="saisie"><span id="num">–</span><span id="nom"></span><span id="msg" role="status">Tape le numéro du joueur, puis la lettre du geste.</span></div>
+  <div id="gestes"></div>
+</section>
+<div class="deux">
+  <section><h2>Compte du match</h2><div class="tab"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></section>
+  <section><h2>Derniers gestes</h2><button id="ann">Annuler le dernier (Retour arrière)</button><ol id="log"></ol></section>
+</div>
+<section class="per"><h2>Périodes notées au complet</h2><p>Coche seulement si tu as noté toute la période. Sinon, elle ne comptera pas.</p><div class="rang" id="comp"></div></section>
+<section><h2>Quoi noter, à 5 contre 5 seulement</h2><dl id="def"></dl></section>
+</main>
+<script>
+const EQ=/*ALIGNEMENTS*/{};
+const G=[["E","entree_controle","Entrée avec contrôle","Il franchit la ligne bleue adverse avec la rondelle, ou sa passe la fait franchir à un coéquipier qui la garde."],
+["D","entree_fond","Rondelle au fond","Il envoie la rondelle au fond de la zone adverse."],
+["X","entree_ratee","Entrée ratée","Il perd la rondelle en essayant d'entrer, ou fait un hors-jeu."],
+["P","passe_tir","Passe menant à un tir","Sa passe est la dernière avant une tentative de tir, bloquée ou non."],
+["S","passe_danger","Passe dangereuse menant à un tir","Même chose, mais la passe vient de derrière le filet ou traverse l'enclave. Note S seulement, pas P en plus."],
+["O","sortie_controle","Sortie avec contrôle","Il sort la rondelle de sa zone en patinant ou par une passe réussie."],
+["R","sortie_ratee","Sortie ratée","Il tente de sortir la rondelle et l'adversaire la garde dans la zone."]];
+const $=i=>document.getElementById(i),CLE="notation_video_v1";
+let etat={date:"",eq:"MTL",adv:"TOR",per:"1",pas:"1",L:[],comp:{}},num="";
+try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&Array.isArray(s.L))etat={...etat,...s}}catch(e){}
+function sauve(){try{localStorage.setItem(CLE,JSON.stringify(etat))}catch(e){dit("Sauvegarde impossible ici : exporte en CSV avant de fermer.",1)}}
+function dit(t,err){$("msg").textContent=t;$("msg").className=err?"err":""}
+const joueur=n=>(EQ[etat.eq]||[]).find(j=>j[0]===+n&&j[3]!=="G");
+const idm=()=>[etat.date,etat.eq,etat.adv,etat.pas].join("|");
+function el(t,x){const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e}
+function montre(){const j=joueur(num);$("num").textContent=num||"–";$("nom").textContent=num?(j?j[2]:"numéro inconnu"):""}
+function chiffre(c){num=(num+c).slice(-2);montre();dit("Maintenant, la lettre du geste.")}
+function geste(k){
+  const g=G.find(x=>x[0]===k),j=joueur(num);
+  if(!etat.date)return dit("Choisis d'abord la date du match.",1);
+  if(etat.eq===etat.adv)return dit("L'équipe et l'adversaire sont les mêmes.",1);
+  if(!j)return dit(num?"Ce numéro n'est pas dans l'alignement de "+etat.eq+".":"Tape d'abord le numéro du joueur.",1);
+  etat.L.push({m:idm(),per:etat.per,pid:j[1],no:j[0],nom:j[2],g:g[1],h:new Date().toISOString()});
+  num="";sauve();dessine();montre();dit("Noté : "+j[2]+", "+g[2].toLowerCase()+".")}
+function annule(){for(let i=etat.L.length-1;i>=0;i--)if(etat.L[i].m===idm()){const x=etat.L.splice(i,1)[0];sauve();dessine();return dit("Annulé : "+x.nom+".")}dit("Rien à annuler.",1)}
+function dessine(){
+  const L=etat.L.filter(x=>x.m===idm()),tb=$("tb"),lg=$("log"),c={};tb.replaceChildren();lg.replaceChildren();
+  L.forEach(x=>{(c[x.pid]??={nom:x.no+" "+x.nom,n:0})[x.g]=(c[x.pid][x.g]||0)+1;c[x.pid].n++});
+  Object.values(c).sort((a,b)=>b.n-a.n).forEach(v=>{const r=el("tr");r.append(el("td",v.nom),...G.map(g=>el("td",v[g[1]]||"")));tb.append(r)});
+  if(!L.length){const r=el("tr"),d=el("td","Aucun geste noté pour ce match.");d.colSpan=G.length+1;r.append(d);tb.append(r)}
+  L.slice(-30).reverse().forEach(x=>lg.append(el("li","P"+x.per+" · "+x.no+" "+x.nom+" · "+G.find(g=>g[1]===x.g)[2])));
+  const cp=$("comp");cp.replaceChildren();["1","2","3"].forEach(p=>{const l=el("label"),i=el("input");i.type="checkbox";i.checked=!!etat.comp[idm()+"|"+p];i.onchange=()=>{etat.comp[idm()+"|"+p]=i.checked;sauve()};l.append(i,"Période "+p);cp.append(l)})}
+function exporte(){
+  if(!etat.L.length)return dit("Rien à exporter.",1);
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"',R=[["date","equipe","adversaire","passage","periode","periode_complete","pid","numero","joueur","geste","note_a"]];
+  etat.L.forEach(x=>R.push([...x.m.split("|"),x.per,etat.comp[x.m+"|"+x.per]?1:0,x.pid,x.no,x.nom,x.g,x.h]));
+  const a=el("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+R.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="notation_video.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);dit(etat.L.length+" gestes exportés.")}
+Object.keys(EQ).sort().forEach(t=>["eq","adv"].forEach(s=>$(s).append(new Option(t,t))));
+["date","eq","adv","per","pas"].forEach(k=>{$(k).value=etat[k];$(k).onchange=()=>{etat[k]=$(k).value;num="";sauve();dessine();montre();if(k!=="date")$(k).blur()}});
+G.forEach(g=>{const b=el("button"),k=el("kbd",g[0]);b.append(k,g[2]);b.onclick=()=>{geste(g[0]);b.blur()};$("gestes").append(b);$("def").append(el("dt",g[0]+" · "+g[2]),el("dd",g[3]))});
+const tr=el("tr");tr.append(el("th","Joueur"),...G.map(g=>{const t=el("th",g[0]);t.title=g[2];return t}));$("th").append(tr);
+$("ann").onclick=()=>{annule();$("ann").blur()};$("exp").onclick=()=>{exporte();$("exp").blur()};
+addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName))return;
+  const d=/^(?:Digit|Numpad)(\d)$/.exec(e.code),k=e.key.toUpperCase();
+  if(d){e.preventDefault();chiffre(d[1])}
+  else if(e.repeat)return;
+  else if(e.key==="Backspace"){e.preventDefault();if(num){num=num.slice(0,-1);montre()}else annule()}
+  else if(e.key==="Escape"){num="";montre()}
+  else if(G.some(g=>g[0]===k)){e.preventDefault();geste(k)}});
+dessine();montre();
+</script>
+</body>
+</html>

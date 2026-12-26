@@ -1,0 +1,6 @@
+conf defense    actuelle 0.421 condense 0.437 ridge+ 0.442 revolution 0.448 | rev-condense [+0.006;+0.017] 5/6 rev-actuelle [+0.016;+0.040] | att 0.449->0.457 def 0.417->0.434
+   changent d'equipe n=756 actuelle 0.317 condense 0.340 ridge+ 0.363 revolution 0.353 | revolution-actuelle [+0.011;+0.065] | par saison (revolution-actuelle) [np.float64(0.039), np.float64(0.025), np.float64(0.019), np.float64(0.031), np.float64(0.025), np.float64(0.013)]
+conf attaque    actuelle 0.618 condense 0.639 ridge+ 0.642 revolution 0.644 | rev-condense [+0.002;+0.008] 6/6 rev-actuelle [+0.019;+0.034] | att 0.675->0.681 def 0.585->0.591
+   changent d'equipe n=756 actuelle 0.572 condense 0.595 ridge+ 0.600 revolution 0.603 | revolution-actuelle [+0.013;+0.050] | par saison (revolution-actuelle) [np.float64(0.022), np.float64(0.031), np.float64(0.015), np.float64(0.028), np.float64(0.042), np.float64(0.005)]
+conf net        condense 0.431 ridge+ 0.436 revolution 0.437 | rev-condense [+0.002;+0.011] 6/6 | att 0.461->0.467 def 0.385->0.392
+   changent d'equipe n=756 condense 0.296 ridge+ 0.300 revolution 0.294 | revolution-condense [-0.012;+0.008] | par saison (revolution-condense) [np.float64(0.007), np.float64(0.003), np.float64(0.001), np.float64(0.012), np.float64(0.008), np.float64(0.005)]

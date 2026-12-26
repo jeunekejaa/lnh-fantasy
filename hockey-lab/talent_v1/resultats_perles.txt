@@ -1,0 +1,77 @@
+﻿Surprise la saison SUIVANTE (0 = exactement ce que les stats visibles annoncaient)
+10 % les plus sous-estimes (nous)            n= 509 | buts/60 +0.310 [+0.241;+0.384] | xG/60 +0.359 [+0.311;+0.404] | points/60 +0.096 [+0.054;+0.136] | min/match +0.172 [+0.030;+0.315]
+10 % les plus sous-estimes (MoneyPuck)       n= 509 | buts/60 +0.298 [+0.231;+0.370] | xG/60 +0.354 [+0.313;+0.402] | points/60 +0.072 [+0.035;+0.112] | min/match +0.131 [-0.008;+0.287]
+  idem nous, hors gros temps de glace        n= 255 | buts/60 +0.354 [+0.258;+0.447] | xG/60 +0.363 [+0.286;+0.433] | points/60 +0.077 [+0.031;+0.131] | min/match +0.259 [+0.055;+0.484]
+  idem MoneyPuck, hors gros temps de glace   n= 306 | buts/60 +0.326 [+0.225;+0.413] | xG/60 +0.338 [+0.281;+0.396] | points/60 +0.061 [+0.020;+0.108] | min/match +0.179 [+0.010;+0.358]
+vus par NOUS seulement                       n= 152 | buts/60 +0.233 [+0.109;+0.349] | xG/60 +0.264 [+0.195;+0.338] | points/60 +0.122 [+0.055;+0.194] | min/match +0.313 [+0.067;+0.606]
+vus par MONEYPUCK seulement                  n= 152 | buts/60 +0.175 [+0.059;+0.295] | xG/60 +0.227 [+0.167;+0.296] | points/60 +0.038 [-0.041;+0.121] | min/match +0.190 [-0.053;+0.434]
+10 % les plus surestimes (nous)              n= 500 | buts/60 -0.284 [-0.355;-0.215] | xG/60 -0.295 [-0.341;-0.254] | points/60 -0.044 [-0.078;-0.011] | min/match -0.463 [-0.609;-0.304]
+sous-estimes (nous) qui changent d equipe    n=  71 | buts/60 +0.148 [-0.042;+0.334] | xG/60 +0.219 [+0.117;+0.325] | points/60 -0.017 [-0.113;+0.075] | min/match +0.394 [-0.066;+0.864]
+part qui bat la prevision en buts/60 : perles 0.633 surestimes 0.346 | changent d equipe 0.549
+
+Exemples passes, attaquants et defenseurs peu utilises, plus grosses perles par saison
+2017 Brett Ritchie (0.20->0.11 pts/m), Brendan Gallagher (0.66->0.63 pts/m), Kevin Fiala (0.60->0.47 pts/m), Timo Meier (0.44->0.85 pts/m), Alex Tuch (0.47->0.70 pts/m), Dmitrij Jaskin (0.22->0.22 pts/m)
+2018 Andrei Svechnikov (0.45->0.90 pts/m), Patric Hornqvist (0.54->0.62 pts/m), Joel Eriksson Ek (0.24->0.47 pts/m), Colin Miller (0.45->0.22 pts/m), Niklas Hjalmarsson (0.12->0.19 pts/m), Jordan Martinook (0.30->0.29 pts/m)
+2019 Andrei Svechnikov (0.90->0.76 pts/m), Patric Hornqvist (0.62->0.73 pts/m), Mikko Koivu (0.38->0.29 pts/m), Austin Wagner (0.17->0.18 pts/m), Andrew Mangiapane (0.47->0.57 pts/m), Dougie Hamilton (0.85->0.76 pts/m)
+2020 Andrei Svechnikov (0.76->0.88 pts/m), Valeri Nichushkin (0.38->0.84 pts/m), Carter Verhaeghe (0.84->0.71 pts/m), Warren Foegele (0.38->0.32 pts/m), Joel Eriksson Ek (0.54->0.64 pts/m), Andrew Mangiapane (0.57->0.67 pts/m)
+2021 Patrice Bergeron (0.89->0.74 pts/m), Patric Hornqvist (0.43->0.14 pts/m), Mason Marchment (0.87->0.46 pts/m), Brendan Gallagher (0.43->0.38 pts/m), Matt Grzelcyk (0.33->0.35 pts/m), Blake Coleman (0.41->0.46 pts/m)
+2022 Patrice Bergeron (0.74->0.00 pts/m), Tomas Tatar (0.59->0.34 pts/m), Jesse Puljujarvi (0.21->0.18 pts/m), Michael Eyssimont (0.28->0.31 pts/m), Stefan Noesen (0.46->0.46 pts/m), Andrew Mangiapane (0.52->0.53 pts/m)
+2023 Stefan Noesen (0.46->0.53 pts/m), Evan Bouchard (1.01->0.82 pts/m), William Carrier (0.21->0.26 pts/m), Jalen Chatfield (0.31->0.23 pts/m), Garnet Hathaway (0.21->0.31 pts/m), Warren Foegele (0.50->0.56 pts/m)
+2024 Jackson Blake (0.42->0.65 pts/m), Warren Foegele (0.56->0.25 pts/m), Joel Eriksson Ek (0.63->0.73 pts/m), Zach Benson (0.37->0.66 pts/m), Stefan Noesen (0.53->0.18 pts/m), William Carrier (0.26->0.26 pts/m)
+
+PERLES 2026-27 ATTAQUANTS
+         joueur  eq jeu  age  gp  minutes  pts  tal  cache  rang_talent  rang_visible  rang_glace  ev_o0  ev_d0
+  Jackson Blake CAR   A 23.4  36    17.99 1.03 0.28   0.17        100.0          91.0        64.0   0.41  -0.08
+William Carrier CAR   A 32.0  36    12.78 0.47 0.13   0.14         90.0          50.0        23.0   0.13  -0.21
+ Barrett Hayton UTA   A 26.5  39    14.70 0.44 0.12   0.11         89.0          44.0        49.0   0.16  -0.09
+     Anders Lee UTA   A 36.5  39    14.09 0.51 0.11   0.11         87.0          56.0        63.0   0.32  -0.03
+Kailer Yamamoto UTA   A 28.2  28    15.39 0.50 0.11   0.10         88.0          54.0        31.0   0.14  -0.16
+   Viggo Björck WPG   A 18.8  38    14.81 0.32 0.09   0.10         82.0          26.0        61.0   0.13  -0.13
+    Seth Jarvis CAR   A 24.9  25    16.84 0.88 0.19   0.09         97.0          85.0        61.0   0.16  -0.12
+ Justin Sourdif WSH   A 24.7  32    13.75 0.34 0.12   0.09         88.0          30.0        52.0   0.15  -0.15
+
+PERLES 2026-27 DEFENSEURS
+             joueur  eq jeu  age  gp  minutes  pts  tal  cache  rang_talent  rang_visible  rang_glace  ev_o0  ev_d0
+      Jordan Spence OTT   D 25.8  38    19.97 0.24 0.18   0.16         97.0          36.0        45.0   0.34  -0.18
+       Nate Schmidt UTA   D 35.4  24    19.00 0.21 0.05   0.09         76.0          28.0        38.0   0.14  -0.14
+    Hampus Lindholm BOS   D 32.9  31    20.38 0.19 0.07   0.09         83.0          25.0        57.0   0.13  -0.19
+       Sam Malinski COL   D 28.4  35    18.97 0.51 0.14   0.09         94.0          79.0        45.0   0.12  -0.19
+Shayne Gostisbehere CAR   D 33.7  36    17.82 0.75 0.14   0.08         94.0          92.0        14.0   0.22  -0.07
+     Jared Spurgeon MIN   D 37.1  29    19.73 0.41 0.05   0.07         77.0          71.0        44.0   0.05  -0.18
+        Max Crozier TBL   D 26.7  25    19.31 0.24 0.08   0.07         85.0          37.0        42.0   0.05  -0.13
+        Sean Walker CAR   D 32.1  36    20.74 0.47 0.08   0.07         87.0          76.0        59.0   0.14  -0.02
+
+JEUNES (<24 ans)
+           joueur  eq jeu  age  gp  minutes  pts  tal  cache  rang_talent  rang_visible  rang_glace  ev_o0  ev_d0
+    Jackson Blake CAR   A 23.4  36    17.99 1.03 0.28   0.17        100.0          91.0        64.0   0.41  -0.08
+      Lane Hutson MTL   D 22.9  37    25.31 0.92 0.24   0.12         99.0          95.0        95.0   0.39  -0.12
+  Logan Stankoven CAR   A 23.8  35    16.53 0.86 0.21   0.10         98.0          84.0        76.0   0.34   0.06
+      Cole Hutson WSH   D 20.5  34    19.87 0.97 0.19   0.06         97.0          96.0        42.0   0.29   0.01
+Macklin Celebrini SJS   A 20.5  37    22.17 1.41 0.18   0.01         97.0          99.0        98.0   0.26   0.01
+      Zach Benson BUF   A 21.6  34    20.70 1.12 0.17   0.07         95.0          93.0        71.0   0.25  -0.07
+   Wyatt Johnston DAL   A 23.6  33    19.47 1.15 0.13  -0.01         91.0          96.0        88.0   0.27   0.12
+  Trevor Connelly VGK   A 20.8  37    14.97 0.70 0.13   0.04         90.0          74.0        41.0   0.08  -0.05
+
+LES PLUS SURESTIMES
+             joueur  eq jeu  age  gp  minutes  pts   tal  cache  rang_talent  rang_visible  rang_glace  ev_o0  ev_d0
+Chandler Stephenson SEA   A 32.7  35    18.22 0.51 -0.18  -0.19          1.0          57.0        79.0  -0.15   0.23
+       Brock Boeser VAN   A 29.8  39    19.58 0.82 -0.12  -0.16          3.0          82.0        81.0  -0.10   0.20
+ Frederick Gaudreau SEA   A 33.6  35    16.76 0.51 -0.14  -0.13          2.0          57.0        57.0  -0.23   0.05
+    Cutter Gauthier ANA   A 22.9  37    19.03 1.14  0.01  -0.13         50.0          94.0        65.0   0.15   0.25
+        Ben Chiarot DET   D 35.6  35    20.05 0.14 -0.18  -0.13          1.0          13.0        79.0  -0.13   0.21
+       Filip Hronek VAN   D 29.1  39    27.20 0.62 -0.06  -0.11         20.0          86.0        97.0  -0.02   0.13
+    Roman Kantserov CHI   A 22.3  36    18.20 0.69 -0.04  -0.10         23.0          72.0        85.0  -0.05   0.05
+         Zeev Buium VAN   D 21.0  29    22.14 0.34 -0.09  -0.10          8.0          60.0        75.0  -0.03   0.23
+
+MEILLEUR TALENT 5c5
+          joueur  eq jeu  age  gp  minutes  pts  tal  cache  rang_talent  rang_visible  rang_glace  ev_o0  ev_d0
+  Connor McDavid EDM   A 29.9  39    23.84 2.10 0.32   0.04        100.0         100.0       100.0   0.41  -0.03
+   Jackson Blake CAR   A 23.4  36    17.99 1.03 0.28   0.17        100.0          91.0        64.0   0.41  -0.08
+     Jack Hughes NJD   A 25.6  37    20.61 1.35 0.25   0.06         99.0          99.0        99.0   0.37   0.02
+    Quinn Hughes MIN   D 27.2  32    28.15 1.28 0.24   0.10        100.0          99.0       100.0   0.35  -0.09
+     Lane Hutson MTL   D 22.9  37    25.31 0.92 0.24   0.12         99.0          95.0        95.0   0.39  -0.12
+   Brandon Hagel TBL   A 28.3  22    20.45 1.14 0.24   0.10         99.0          95.0        94.0   0.45  -0.04
+   Evan Bouchard EDM   D 27.2  39    25.50 1.44 0.24   0.06         99.0         100.0        88.0   0.26  -0.07
+Nathan MacKinnon COL   A 31.3  21    20.25 1.52 0.23   0.04         99.0          99.0        99.0   0.46   0.11
+  Leon Draisaitl EDM   A 31.2  39    22.40 1.74 0.22   0.00         99.0         100.0        99.0   0.31  -0.04
+      Cale Makar COL   D 28.1  32    23.96 1.22 0.22   0.08         98.0          99.0        75.0   0.24  -0.07

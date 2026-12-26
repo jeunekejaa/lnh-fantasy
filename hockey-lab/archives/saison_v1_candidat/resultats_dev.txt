@@ -1,0 +1,18 @@
+﻿== dev tous : 10367 projections, erreur moyenne sur le total de saison
+  rythme actuel            buts 3.157 points 5.995 biais buts +0.36 points +0.91 | vs sans xG buts +0.8961 [+0.8129;+0.9865] points +1.2721 [+1.1220;+1.4259]
+  moyenne ponderee 3 ans   buts 2.366 points 4.913 biais buts +0.08 points +0.10 | vs sans xG buts +0.1051 [+0.0744;+0.1350] points +0.1902 [+0.1211;+0.2519]
+  modele sans xG           buts 2.261 points 4.723 biais buts -0.07 points -0.27 | vs sans xG buts +0.0000 [+0.0000;+0.0000] points +0.0000 [+0.0000;+0.0000]
+  MODELE COMPLET           buts 2.252 points 4.729 biais buts -0.04 points -0.23 | vs sans xG buts -0.0081 [-0.0199;+0.0038] points +0.0056 [-0.0106;+0.0222]
+== dev marqueurs de 20+ buts/saison : 1808 projections, erreur moyenne sur le total de saison
+  rythme actuel            buts 5.911 points 9.515 biais buts +2.41 points +3.57
+  moyenne ponderee 3 ans   buts 4.130 points 7.532 biais buts +0.08 points -1.29
+  modele sans xG           buts 3.980 points 7.366 biais buts -0.69 points -1.44
+  MODELE COMPLET           buts 3.981 points 7.415 biais buts -0.58 points -1.39
+erreur buts, marqueurs 20+, selon la date : {0: 5.44, 1: 4.47, 2: 4.05, 3: 3.09, 4: 2.34} (1 nov, 1 dec, 22 dec, 20 jan, 1 mars)
+si on connaissait les matchs joues : buts 3.397
+alpha 40 rho 0.15 : couverture BUTS 80%->0.733 50%->0.446 (20+ : 0.720) | POINTS 80%->0.676 50%->0.397 (20+ : 0.694)
+alpha 20 rho 0.15 : couverture BUTS 80%->0.750 50%->0.461 (20+ : 0.757) | POINTS 80%->0.700 50%->0.420 (20+ : 0.747)
+alpha 12 rho 0.15 : couverture BUTS 80%->0.769 50%->0.477 (20+ : 0.794) | POINTS 80%->0.726 50%->0.442 (20+ : 0.795)
+alpha 20 rho 0.25 : couverture BUTS 80%->0.769 50%->0.475 (20+ : 0.771) | POINTS 80%->0.737 50%->0.445 (20+ : 0.769)
+alpha 12 rho 0.25 : couverture BUTS 80%->0.786 50%->0.493 (20+ : 0.810) | POINTS 80%->0.758 50%->0.468 (20+ : 0.811)
+alpha 20 rho 0.35 : couverture BUTS 80%->0.784 50%->0.488 (20+ : 0.790) | POINTS 80%->0.764 50%->0.471 (20+ : 0.784)

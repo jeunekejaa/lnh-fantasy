@@ -1,0 +1,2 @@
+# arena_v1 : ECHEC (23 dec. 2026)
+Idee : chaque arena note mal la position des tirs a sa facon. 2014-2019 : tres prometteur (+1,16 [+0,46 ; +1,98]). 2020-2026 : +0,14 [-0,12 ; +0,44], et le controle local -> visiteurs echoue. Non retenu. Raison du changement inconnue.

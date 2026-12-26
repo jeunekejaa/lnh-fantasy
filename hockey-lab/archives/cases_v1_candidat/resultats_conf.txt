@@ -1,0 +1,8 @@
+﻿conf : correlation avec la meme habilete la saison suivante (dans la meme position et saison)
+chances     n=3592 seule 0.512 mesures 0.633 ecart +0.121 [+0.097;+0.147] 6/6 | somme simple a 2 termes 0.582
+finition    n=2991 seule 0.250 mesures 0.267 ecart +0.018 [-0.001;+0.037] 4/6
+passes      n=3531 seule 0.685 mesures 0.723 ecart +0.037 [+0.028;+0.050] 6/6
+avantage    n=1573 seule 0.227 mesures 0.447 ecart +0.220 [+0.161;+0.285] 6/6 | somme simple a 2 termes 0.406
+attaque     n=3590 seule 0.578 mesures 0.619 ecart +0.041 [+0.030;+0.054] 6/6
+defense     n=3590 seule 0.397 mesures 0.420 ecart +0.023 [+0.011;+0.035] 5/6
+discipline  n=3531 seule 0.534 mesures 0.541 ecart +0.007 [-0.000;+0.015] 5/6

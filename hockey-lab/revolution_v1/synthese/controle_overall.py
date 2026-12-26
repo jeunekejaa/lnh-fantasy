@@ -1,0 +1,7 @@
+"""Controle (aucun choix) : l'overall avec la defense v2 prevoit-il aussi bien ? Cible : difference de buts sur la glace la saison suivante, et chances (y_iso)."""
+import sys,pathlib,io,contextlib; R1=pathlib.Path(__file__).resolve().parent.parent.parent; sys.path.insert(0,str(R1/'valeur_v1'))
+with contextlib.redirect_stdout(io.StringIO()): from note import *
+q=D.join(V[['total','jd']]); w0=(D.toi_ev_m/60*84); q['jd_old']=D.jd_v1*w0; q['tot_old']=V.total-(D.jd_v2-D.jd_v1)*w0; rng=np.random.default_rng(4); m=q.season.between(2020,2025)&(q.gp>=20)&(q.n_d5>9000)&q.y_net.notna(); q=q[m]
+c=lambda v:v-v.groupby([q.season,q.isD]).transform('mean'); w=q.n_d5.values; r=lambda a,b,i:np.average(a[i]*b[i],weights=w[i])/np.sqrt(np.average(a[i]**2,weights=w[i])*np.average(b[i]**2,weights=w[i])); ids,inv=np.unique(q.pid,return_inverse=True); gr=[np.flatnonzero(inv==i) for i in range(len(ids))]; al=np.arange(len(q))
+for nm,a,b,y in(('overall -> buts nets','total','tot_old',q.y_net),('overall -> chances nettes','total','tot_old',q.y_iso),('defense 5c5 -> chances contre','jd','jd_old',-q.n_sd)):
+    A,B,Y=c(q[a]).values,c(q[b]).values,c(y).values; e=[r(A,Y,i)-r(B,Y,i) for i in (np.concatenate([gr[k] for k in rng.integers(0,len(ids),len(ids))]) for _ in range(300))]; print(f'{nm:32s} avant {r(B,Y,al):.3f} apres {r(A,Y,al):.3f} ecart [{np.percentile(e,2.5):+.3f};{np.percentile(e,97.5):+.3f}]')

@@ -1,0 +1,2 @@
+﻿ev lignes 125427 communes 125427 ecart max 5.360295540768334e-16
+pp lignes 84037 communes 84037 ecart max 9.159339953157541e-16

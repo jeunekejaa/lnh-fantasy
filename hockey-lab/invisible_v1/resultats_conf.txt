@@ -1,0 +1,4 @@
+tireur        contre sans          -26.88 [-32.89;-21.38] x10^-5, saisons 6/6
++gardien      contre tireur        -2.05 [-3.45;-0.68] x10^-5, saisons 6/6
++coequipiers  contre +gardien      +1.12 [-0.73;+2.83] x10^-5, saisons 3/6
++defenseurs   contre +coequipiers  -0.75 [-1.72;+0.33] x10^-5, saisons 4/6

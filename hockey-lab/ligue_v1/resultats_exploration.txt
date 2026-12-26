@@ -1,0 +1,28 @@
+MODE conf saisons recreees [2021, 2022, 2023, 2024, 2025]
+minutes sans note (recrues) 11.2%
+2018-2020 pente de la finition 2.05 [1.43;2.55]
+2021-2025 pente de la finition 0.75 [0.26;1.16]
+multiplicateurs appris sur 2018-2020 : attaque 1.57 defense 1.97 finition 2.05
+equipes 2021-2025, lien avec la diff. de buts : avant 0.681 apres 0.668 ecart [-0.024;-0.004]
+             joueur  rang    ov  r2   ov2   t2
+         Cale Makar     1 100.0   1 100.0 21.0
+      Evan Bouchard     3  91.4   2  92.4 17.8
+       Quinn Hughes     2  94.6   3  91.3 17.3
+           Adam Fox     4  81.9   4  83.4 14.0
+      Zach Werenski     6  77.9   5  77.6 11.6
+        Lane Hutson     5  78.8   6  77.4 11.5
+      Rasmus Dahlin     7  74.7   7  77.3 11.5
+     Miro Heiskanen     8  74.1   8  74.5 10.3
+        Cole Hutson    10  70.6   9  72.1  9.3
+        Devon Toews    12  68.9  10  71.3  8.9
+Shayne Gostisbehere    11  69.8  11  69.5  8.2
+   Matthew Schaefer     9  71.6  12  68.8  7.9
+     Jake Sanderson    13  67.1  13  67.3  7.2
+      Jaccob Slavin    16  65.9  14  66.9  7.1
+  Mikhail Sergachev    18  64.4  15  65.8  6.6
+       Sam Malinski    17  64.6  16  65.7  6.6
+        joueur  rang    ov  r2   ov2
+Connor McDavid     1 100.0   2  93.7
+Leon Draisaitl     2  97.2   1 100.0
+ Cole Caufield    30  65.6  32  64.8
+ Jaccob Slavin    16  65.9  14  66.9

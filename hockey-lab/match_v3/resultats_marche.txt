@@ -1,0 +1,29 @@
+﻿matchs 7955 accord resultat 1.0 marge des books 0.0402
+poids appris marche/V3 [[0.57 0.47]]
+
+== V3 contre marche, 2020-2026 : 7955 matchs (reference mkt)
+  mkt        Brier 0.23242 ll 0.65689 gagnants 0.611 | +0.00000 [+0.00000;+0.00000] P(meilleur)=0.00
+  soir       Brier 0.23234 ll 0.65662 gagnants 0.606 | -0.00009 [-0.00111;+0.00098] P(meilleur)=0.56
+  matin      Brier 0.23274 ll 0.65741 gagnants 0.605 | +0.00032 [-0.00071;+0.00133] P(meilleur)=0.28
+
+== Information ajoutee, 2021-2026 : 7087 matchs (reference mkt recal)
+  mkt        Brier 0.23265 ll 0.65733 gagnants 0.609 | -0.00003 [-0.00051;+0.00042] P(meilleur)=0.56
+  mkt recal  Brier 0.23268 ll 0.65743 gagnants 0.612 | +0.00000 [+0.00000;+0.00000] P(meilleur)=0.00
+  soir       Brier 0.23267 ll 0.65732 gagnants 0.605 | -0.00001 [-0.00107;+0.00107] P(meilleur)=0.51
+  mkt+soir   Brier 0.23229 ll 0.65667 gagnants 0.607 | -0.00040 [-0.00101;+0.00024] P(meilleur)=0.88
+  mkt+matin  Brier 0.23238 ll 0.65680 gagnants 0.605 | -0.00031 [-0.00081;+0.00020] P(meilleur)=0.88
+2020 868 marche 0.2306 V3 soir 0.2296 V3 matin 0.2305 melange 
+2021 1312 marche 0.2251 V3 soir 0.2241 V3 matin 0.2245 melange 0.2233
+2022 1312 marche 0.2301 V3 soir 0.2314 V3 matin 0.2308 melange 0.2311
+2023 1312 marche 0.2321 V3 soir 0.232 V3 matin 0.2322 melange 0.2317
+2024 1312 marche 0.2333 V3 soir 0.234 V3 matin 0.2351 melange 0.2334
+2025 1312 marche 0.2442 V3 soir 0.2441 V3 matin 0.2443 melange 0.2439
+2026 527 marche 0.2288 V3 soir 0.2272 V3 matin 0.2284 melange 0.227
+
+Mises simulees a la cote de fermeture (1 unite), probabilite = melange
+  mkt+soir  avantage>0%: 3786 mises rendement +0.011 ±0.027
+  mkt+soir  avantage>2%: 2294 mises rendement +0.022 ±0.034
+  mkt+soir  avantage>4%: 1307 mises rendement +0.005 ±0.045
+  soir      avantage>0%: 4887 mises rendement +0.004 ±0.027
+  soir      avantage>2%: 3734 mises rendement +0.016 ±0.031
+  soir      avantage>4%: 2710 mises rendement +0.012 ±0.037

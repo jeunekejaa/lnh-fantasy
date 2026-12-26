@@ -1,0 +1,45 @@
+﻿(a) PLAFOND, points par 82 matchs, n = 154
+2016-2020: ecart type vrai 15.4 | hasard (pairs/impairs) 8.89 [7.52 ; 10.1] | part previsible 0.67 [0.5 ; 0.787] | erreur moyenne toutes egales 12.63, devin parfait 7.09
+saisons de 82 matchs 2016-2018: ecart type vrai 14.6 | hasard (pairs/impairs) 8.16 [6.98 ; 9.19] | part previsible 0.69 [0.546 ; 0.783] | erreur moyenne toutes egales 12.12, devin parfait 6.51
+simulation 2016-2020: force vraie 0.50 but/match (ecart type), ecart simule 15.9 (vrai 15.4), devin parfait : erreur moyenne 6.95, ecart type du hasard 8.70, part previsible 0.70, exces de prolongations -0.009
+simulation 2016-2018: force vraie 0.45 but/match (ecart type), ecart simule 14.5 (vrai 14.6), devin parfait : erreur moyenne 6.62, ecart type du hasard 8.28, part previsible 0.67, exces de prolongations -0.005
+force qui change en cours de saison : cov pairs/impairs 160, cov 1re/2e moitie 159 (points^2), ecart [-30.4 ; 31.2]
+
+(b) NOTES ACTUELLES / NOUVELLES
+P     glace prevue (points) egales 12.63 | actuelles 9.73 (lien 0.603) | nouvelles: lien +0.009 [-0.00952 ; 0.0315] erreur -0.08 [-0.312 ; 0.168] saisons 3/5 | act.+defense z: lien +0.010 [-0.0144 ; 0.0371] erreur -0.16 [-0.486 ; 0.137] saisons 3/5
+P     glace reelle (points) egales 12.63 | actuelles 8.98 (lien 0.662) | nouvelles: lien +0.011 [-0.00547 ; 0.0299] erreur -0.13 [-0.355 ; 0.098] saisons 4/5 | act.+defense z: lien +0.019 [-0.0119 ; 0.0494] erreur -0.19 [-0.562 ; 0.214] saisons 4/5
+dg    glace prevue (buts/82) egales 31.88 | actuelles 24.98 (lien 0.598) | nouvelles: lien +0.011 [-0.00958 ; 0.0348] erreur -0.17 [-0.737 ; 0.429] saisons 3/5 | act.+defense z: lien +0.005 [-0.0167 ; 0.0319] erreur -0.57 [-1.34 ; 0.221] saisons 5/5
+dg    glace reelle (buts/82) egales 31.88 | actuelles 23.51 (lien 0.644) | nouvelles: lien +0.015 [-0.00537 ; 0.0374] erreur -0.52 [-1.13 ; 0.0474] saisons 4/5 | act.+defense z: lien +0.012 [-0.012 ; 0.0387] erreur -0.62 [-1.59 ; 0.296] saisons 5/5
+dx    glace prevue (buts/82) egales 20.62 | actuelles 17.65 (lien 0.492) | nouvelles: lien +0.003 [-0.0243 ; 0.0308] erreur -0.04 [-0.488 ; 0.394] saisons 3/5 | act.+defense z: lien +0.072 [-0.0274 ; 0.19] erreur -0.81 [-2.39 ; 0.721] saisons 4/5
+dx    glace reelle (buts/82) egales 20.62 | actuelles 16.79 (lien 0.557) | nouvelles: lien -0.000 [-0.0275 ; 0.0276] erreur +0.16 [-0.346 ; 0.581] saisons 2/5 | act.+defense z: lien +0.058 [-0.0187 ; 0.149] erreur -0.56 [-1.96 ; 0.724] saisons 5/5
+Yxgf  glace prevue (buts/82) egales 13.58 | actuelles 10.73 (lien 0.604) | nouvelles: lien +0.001 [-0.0263 ; 0.0313] erreur +0.03 [-0.273 ; 0.341] saisons 3/5 | act.+defense z: lien -0.010 [-0.0216 ; -0.00065] erreur +0.12 [0.00808 ; 0.234] saisons 0/5
+Yxgf  glace reelle (buts/82) egales 13.58 | actuelles 10.63 (lien 0.615) | nouvelles: lien -0.000 [-0.0266 ; 0.0301] erreur +0.04 [-0.311 ; 0.387] saisons 3/5 | act.+defense z: lien -0.005 [-0.0297 ; 0.0149] erreur +0.05 [-0.184 ; 0.28] saisons 2/5
+Yxga  glace prevue (buts/82) egales 13.01 | actuelles 11.30 (lien 0.503) | nouvelles: lien +0.025 [-0.0163 ; 0.0691] erreur -0.20 [-0.6 ; 0.217] saisons 3/5 | act.+defense z: lien +0.061 [0.00484 ; 0.134] erreur -0.45 [-0.982 ; 0.101] saisons 3/5
+Yxga  glace reelle (buts/82) egales 13.01 | actuelles 11.17 (lien 0.527) | nouvelles: lien +0.033 [-0.0087 ; 0.0874] erreur -0.22 [-0.667 ; 0.21] saisons 3/5 | act.+defense z: lien +0.051 [0.00269 ; 0.122] erreur -0.36 [-0.986 ; 0.286] saisons 4/5
+Ygf   glace prevue (buts/82) egales 20.68 | actuelles 16.05 (lien 0.604) | nouvelles: lien +0.005 [-0.0101 ; 0.0248] erreur -0.06 [-0.341 ; 0.249] saisons 3/5 | act.+defense z: lien -0.002 [-0.00822 ; 0.00424] erreur +0.09 [-0.0361 ; 0.238] saisons 1/5
+Ygf   glace reelle (buts/82) egales 20.68 | actuelles 16.41 (lien 0.601) | nouvelles: lien +0.013 [-0.00301 ; 0.0338] erreur -0.27 [-0.548 ; -0.00838] saisons 4/5 | act.+defense z: lien +0.004 [-0.0129 ; 0.0238] erreur -0.12 [-0.425 ; 0.182] saisons 4/5
+Yga   glace prevue (buts/82) egales 18.85 | actuelles 18.01 (lien 0.326) | nouvelles: lien +0.026 [-0.0284 ; 0.076] erreur -0.38 [-0.706 ; -0.00998] saisons 4/5 | act.+defense z: lien +0.125 [0.00903 ; 0.239] erreur -1.35 [-2.58 ; -0.198] saisons 4/5
+Yga   glace reelle (buts/82) egales 18.85 | actuelles 17.54 (lien 0.382) | nouvelles: lien +0.014 [-0.0325 ; 0.0643] erreur -0.33 [-0.709 ; 0.0784] saisons 3/5 | act.+defense z: lien +0.118 [0.0162 ; 0.226] erreur -1.50 [-2.73 ; -0.313] saisons 4/5
+points passes seuls: erreur 11.05 lien 0.432
+notes + points passes: erreur 9.71 lien 0.600
+nouvelles + points passes: erreur 9.65 lien 0.610
+part du previsible deja captee, notes glace prevue: 0.54 [0.325 ; 0.781]
+part du previsible deja captee, notes glace reelle: 0.66 [0.457 ; 0.903]
+part du previsible deja captee, nouvelles glace prevue: 0.56 [0.355 ; 0.788]
+part du previsible deja captee, points passes: 0.28 [0.0553 ; 0.448]
+controle Yxga glace p : base souple lien 0.544, + defense z +0.051 [0.0048 ; 0.114], erreur -0.32 [-0.862 ; 0.283] buts ; defense z seule 0.530
+controle Yxga glace r : base souple lien 0.575, + defense z +0.048 [0.00285 ; 0.109], erreur -0.43 [-1.04 ; 0.215] buts ; defense z seule 0.529
+controle Yga glace p : base souple lien 0.353, + defense z +0.107 [-0.00993 ; 0.213], erreur -1.21 [-2.39 ; -0.126] buts ; defense z seule 0.464
+controle Yga glace r : base souple lien 0.390, + defense z +0.104 [-0.00185 ; 0.208], erreur -1.39 [-2.52 ; -0.289] buts ; defense z seule 0.497
+
+(c) DECOMPOSITION de l'erreur des notes (glace prevue), en points ; parts qui somment a 1
+1 but d'ecart par match = 28.3 points par 82 matchs ; 5.8 buts pour 2 points
+jeu (chances creees et accordees)    part 0.33 [0.264 ; 0.403] | ecart type 7.5 pts, dont vrai (pairs/impairs) 6.5 | se repete l'an suivant r=+0.17
+finition                             part 0.19 [0.0917 ; 0.278] | ecart type 6.2 pts, dont vrai (pairs/impairs) 3.3 | se repete l'an suivant r=-0.01
+gardiens                             part 0.30 [0.235 ; 0.367] | ecart type 6.6 pts, dont vrai (pairs/impairs) 4.1 | se repete l'an suivant r=+0.31
+filets deserts                       part 0.11 [0.0862 ; 0.127] | ecart type 2.2 pts, dont vrai (pairs/impairs) 1.1 | se repete l'an suivant r=+0.18
+tirs de barrage                      part 0.01 [-0.0102 ; 0.0227] | ecart type 1.3 pts, dont vrai (pairs/impairs) 0.5 | se repete l'an suivant r=-0.03
+matchs serres (reste)                part 0.06 [0.0138 ; 0.115] | ecart type 3.8 pts, dont vrai (pairs/impairs) -2.2 | se repete l'an suivant r=+0.07
+hasard dans l'erreur : 0.52 de la variance de l'erreur ; reste a trouver 0.48
+variance des points expliquee : glace prevue 0.363, glace reelle (blessures, echanges, choix) 0.438, difference [0.0253 ; 0.128] ; 2016-2019 : glace reelle 0.396, + vraie valeur des recrues 0.434 (difference [0.00181 ; 0.0819]) ; lien part de recrues / erreur +0.02 [-0.134 ; 0.181]
+systeme : erreur de jeu de l'an passe -> erreur en points cette annee : pente 0.08 [-0.271 ; 0.406], lien +0.05 [-0.163 ; 0.248]

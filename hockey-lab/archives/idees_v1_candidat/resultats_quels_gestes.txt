@@ -1,0 +1,12 @@
+﻿mrel comptes (vols, pertes, mises, blocs)     +0.0100 [+0.0007;+0.0185]
+mrel suite 10 s apres le geste                -0.0000 [-0.0035;+0.0030]
+mrel mises au jeu                             +0.0017 [-0.0012;+0.0042]
+mrel vols+pertes seuls                        +0.0063 [-0.0017;+0.0139]
+mrel mises en echec+blocs seuls               +0.0036 [-0.0013;+0.0077]
+   sens (1 ecart-type) : {'i_vol': 0.046, 'i_perte': -0.003, 'i_echec': -0.022, 'i_bloc': 0.007, 'i_recu': 0.031, 'i_s_vol': -0.004, 'i_s_perte': -0.007, 'i_s_echec': -0.01, 'i_s_bloc': 0.005, 'i_mj': 0.02, 'i_mjv': -0.017}
+brel comptes (vols, pertes, mises, blocs)     +0.0025 [-0.0067;+0.0103]
+brel suite 10 s apres le geste                -0.0030 [-0.0088;+0.0015]
+brel mises au jeu                             -0.0015 [-0.0063;+0.0031]
+brel vols+pertes seuls                        +0.0025 [-0.0046;+0.0090]
+brel mises en echec+blocs seuls               +0.0003 [-0.0053;+0.0050]
+   sens (1 ecart-type) : {'i_vol': 0.043, 'i_perte': 0.021, 'i_echec': -0.053, 'i_bloc': 0.021, 'i_recu': 0.017, 'i_s_vol': -0.002, 'i_s_perte': -0.017, 'i_s_echec': -0.002, 'i_s_bloc': -0.003, 'i_mj': 0.009, 'i_mjv': -0.047}

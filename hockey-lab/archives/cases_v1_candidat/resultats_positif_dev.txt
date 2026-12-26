@@ -1,0 +1,8 @@
+dev : correlation avec la meme habilete la saison suivante
+chances     seule 0.440 avant 0.563 positive 0.558 | positive-avant -0.006 [-0.011;-0.001] | positive-seule +0.118 [+0.087;+0.146]
+finition    seule 0.264 avant 0.268 positive 0.271 | positive-avant +0.003 [-0.005;+0.012] | positive-seule +0.007 [-0.018;+0.028]
+passes      seule 0.646 avant 0.683 positive 0.684 | positive-avant +0.000 [-0.001;+0.002] | positive-seule +0.038 [+0.028;+0.052]
+avantage    seule 0.150 avant 0.379 positive 0.391 | positive-avant +0.012 [+0.003;+0.022] | positive-seule +0.242 [+0.185;+0.301]
+attaque     seule 0.470 avant 0.519 positive 0.521 | positive-avant +0.002 [-0.002;+0.006] | positive-seule +0.051 [+0.034;+0.073]
+defense     seule 0.361 avant 0.373 positive 0.374 | positive-avant +0.001 [-0.004;+0.005] | positive-seule +0.013 [-0.005;+0.030]
+discipline  seule 0.545 avant 0.561 positive 0.562 | positive-avant +0.001 [-0.001;+0.003] | positive-seule +0.017 [+0.008;+0.027]

@@ -1,0 +1,3 @@
+import sys,pathlib; H=pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0,str(H)); from banc import *
+t=pd.read_parquet(R0/'lab/revolution_v1/synthese/table.parquet'); A_=['t_def','t_off']; B_=A_+['iso_sortie','iso_terr','iso_retient']; C_=B_+['h_etat_laisse_centre','h_herit_net10']; G_=[c for c in t if c.startswith('f_fut_g')]; E_=C_+G_
+for n,L in(('A tirs isoles',A_),('B + rondelle',B_),('C + fins de presence',C_),('D + gestes',E_)): print('##',n,len(L)); juge({c:t[c] for c in L},cas=('defense','attaque','net') if n[0]!='D' else ('chances','passes','defense','attaque','discipline','net'),B_=200)

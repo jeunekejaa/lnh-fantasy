@@ -1,0 +1,8 @@
+conf 1 xG + arena contre xG                               +0.14 [-0.12;+0.44] saisons 4/7
+conf 2 biais des tirs locaux -> tirs des visiteurs        -0.27 [-0.77;+0.24] saisons 3/7
+conf 3 gardien ajoute apres arena                         +0.33 [+0.13;+0.56] saisons 6/7
+conf   ancienne note de gardien contre xG                 +0.35 [+0.12;+0.63] saisons 6/7
+pente arena 0.6 | pente gardien corrige 1.15
+A     2    12   68   25   52   8    15   13   26   3    1    6    22   24   17   29   4    18   54   10   20   14   55   23   30   5    28   9    16   21   19   7 
+eq   NYI  CAR  UTA  DAL  WPG  MTL  WSH  FLA  LAK  NYR  NJD  BOS  EDM  ANA  DET  CBJ  PHI  NSH  VGK  TOR  CGY  TBL  SEA  VAN  MIN  PIT  SJS  OTT  CHI  COL  STL  BUF
+pct -5.5 -4.8 -4.8 -4.3 -4.2 -4.1 -3.5 -3.2 -2.9 -2.6 -2.5 -2.4 -1.1 -0.4  0.3  0.5  0.5  0.7  0.7  1.6  2.2  2.5  2.6  3.3  3.5  4.0  4.0  4.1  4.1  4.2  4.6  5.5

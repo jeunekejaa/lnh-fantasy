@@ -1,0 +1,10 @@
+﻿accord totaux 1.0
+matchs 7955 | erreur moyenne : nous 1.8455 ligne 1.8497 | RMSE nous 2.2974024923248453 ligne 2.314075477898341 biais nous/ligne -0.009 -0.148
+par ligne : part de PLUS
+ligne       5.5       6.0     6.3       6.5     7.0
+size   2112.000  2417.000  79.000  2838.000  96.000
+mean      0.506     0.517   0.418     0.497   0.427
+V3 totaux                          >0%: 0.524 (n=7614) >3%: 0.538 (n=4369) >5%: 0.545 (n=2613) >8%: 0.569 (n=814)
+regle bete : niveau de la ligue    >0%: 0.506 (n=7614) >3%: 0.509 (n=5796) >5%: 0.513 (n=3866) >8%: 0.529 (n=1511)
+niveau + ecarts V3                 >0%: 0.518 (n=7614) >3%: 0.529 (n=4668) >5%: 0.540 (n=3021) >8%: 0.565 (n=1260)
+info ajoutee a la ligne debiaisee 2022-2026 : RMSE ligne 2.3304 ligne+V3 2.3124 gain EQM -0.0836 ± 0.0251 poids [0.07 0.81]
