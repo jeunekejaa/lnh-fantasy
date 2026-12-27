@@ -96,6 +96,7 @@ if __name__=='__main__':
     for y in map(int,sys.argv[2:]):
         if (OUT/f'tirs_{y}.parquet').exists() and (OUT/f'jm_{y}.parquet').exists() and not os.environ.get('FORCE'): print(y,'deja fait',flush=True); continue
         t0=time.time(); fs=sorted((LAB/'nhl_raw'/str(y)).glob('*.json.gz'))
+        if not fs: print(y,'aucun match brut, saute',flush=True); continue
         with ProcessPoolExecutor(int(sys.argv[1])) as ex: R=list(ex.map(safe,fs,chunksize=20))
         bad=[r for r in R if r[0]=='ERR']; R=[r for r in R if r[0]!='ERR']
         s=pd.DataFrame([x for r in R for x in r[0]]); g=pd.DataFrame([x for r in R for x in r[1]])

@@ -5,6 +5,7 @@ from paths import OUT
 KT=60.; KN=1500.
 lo=lambda p:np.log(p/(1-p)); ex=lambda z:1/(1+np.exp(-z))
 def post(ys,KT=KT,KN=KN):
+    ys=[y for y in ys if (OUT/f'xg_{y}.parquet').exists()]   # (chaine) saisons presentes seulement
     s=pd.concat([pd.read_parquet(OUT/f'xg_{y}.parquet') for y in ys],ignore_index=True)
     g=s.groupby(['season','game']).agg(b=('goal','sum'),x=('xg','sum')).reset_index(); c=g.groupby('season')[['b','x']].cumsum()-g[['b','x']]
     g['niv']=np.log((c.b+KN)/(c.x+KN)); s=s.merge(g[['game','niv']],on='game'); s['xg_cal']=ex(lo(s.xg.clip(1e-5,1-1e-5))+s.niv)

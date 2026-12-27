@@ -33,7 +33,8 @@ def pred_raw(D, r, cols):
     return pr
 # ---- (3) verification 2026-27
 def predict(C):
-    C = C.copy(); C['X0h'] = x0row(C, APP).values; C['X0sh'] = x0row(C, chs[2026]).values
+    C = C.copy()
+    if 'S10_toi' in C: C['X0h'] = x0row(C, APP).values; C['X0sh'] = x0row(C, chs[2026]).values   # sinon : X0 deja calcules par x0_v7ps.py (OF9_*_2026)
     for nm in ('strange', 'xavier'):
         pipe, cols, x0c = FIN[nm]; C[nm] = C[x0c] + pipe.predict(mk(C, cols))
     return C

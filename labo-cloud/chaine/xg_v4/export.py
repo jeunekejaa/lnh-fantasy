@@ -1,7 +1,8 @@
 """Tables pretes pour les cartes : joueurs, gardiens, equipes, par saison. Sortie : donnees_xg/*.csv"""
 import gzip, json, numpy as np, pandas as pd
 from paths import LAB, OUT, ROOT; from post import post
-Y=range(2012,2027); D=OUT/'donnees_xg'; D.mkdir(exist_ok=True)
+Y=[y for y in range(2012,2027) if (OUT/f'xg_{y}.parquet').exists()];   # (chaine) saisons presentes
+D=OUT/'donnees_xg'; D.mkdir(exist_ok=True)
 s=post(Y); s.to_parquet(OUT/'xg_final.parquet'); J=pd.concat([pd.read_parquet(OUT/f'jm_{y}.parquet') for y in Y])
 nom={}; ab={}
 for y in Y:

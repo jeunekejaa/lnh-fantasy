@@ -8,7 +8,9 @@ def hands():
         for f in (ROOT/'donnees/bios3').glob('*.json'): h[f.stem]=json.loads(f.read_text()).get('hand')
     return h
 def load(years):
-    s=pd.concat([pd.read_parquet(OUT/f'tirs_{y}.parquet') for y in years],ignore_index=True); return feats(s)
+    ok=[y for y in years if (OUT/f'tirs_{y}.parquet').exists()]; miss=sorted(set(years)-set(ok))
+    if miss: print('ATTENTION feat.load : saisons de tirs absentes',miss,flush=True)   # (chaine) au lieu d'une erreur
+    s=pd.concat([pd.read_parquet(OUT/f'tirs_{y}.parquet') for y in ok],ignore_index=True); return feats(s)
 def feats(s):
     s=s.sort_values(['game','t'],kind='stable').reset_index(drop=True); n={}
     h=pd.Series({int(k):v for k,v in hands().items()}); hd=s.shooter.map(h).map({'R':1.,'L':-1.})
