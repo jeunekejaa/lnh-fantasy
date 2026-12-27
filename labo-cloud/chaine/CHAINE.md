@@ -41,6 +41,13 @@ Test sans vraies données : `bash fake/test_fake.sh` (données factices dans /tm
 - **g6.py** : formule decomp6 telle que donnée. **Reconstruit** : b_s, b_sv = 3 saisons passées (1 ; 0,5 ; 0,25) + saison en cours ; kk, c_tsa, c_tw = équipe ; k, c_SO, c_OTL = gardien ; grilles de Kb, Ks, Kw, a, b réglées sur < s ; K20 = (S_fp + 20·prior)/(k + 20), prior = FP/départ passés ramenés vers la ligue (25 départs). Si 17,672 / 19,012 ne reviennent pas, c'est d'abord là qu'il faut chercher.
 - **dur09.py** : idée 09 **entièrement reconstruite** d'après les colonnes lues par j3_D_a_dur et j3_G_calc.
 
+## Corrections d'audit appliquées (27 déc. 2026)
+Trois écarts de reconstruction trouvés par les audits (`labo-cloud/audit/`) sont maintenant dans la chaîne (copie identique dans `/home/claude/scripts/chaine/`). Chaque ligne modifiée porte le commentaire « CORRECTION AUDIT 27 dec. ».
+1. **Strange — univers des situations** (`strange_core.py`, audit `audit/strange/`). Comme à l'origine (`profx_regime.py` / `profx_signals.py` + `v6_stats.pkl` d'`engine6_stats.py`), on garde seulement les joueurs-saisons avec **≥ 20 matchs dans la saison** (`N_tot ≥ 20`) et les coupes avec **≥ 10 matchs restants** (`m ≥ 10`), saisons ≤ 2025. 2026 inchangé (production). Réglable : `MIN_N`, `MIN_M`. Cause du niveau 0,909 (13,42 au lieu de 14,76).
+2. **v7.1 — scikit-learn épinglé à 1.8.0** (`run_all.sh`, audit `audit/v71/`). L'ancienne chaîne tournait en ≤ 1.8 (1.7.2 = 1.8.0 exactement) ; 1.9 déplace v7c de 0,022 en moyenne (max 0,245). `run_all.sh` lance tout avec `$SK_VENV/bin/python` (défaut `/tmp/venv_sk1.8.0`, paquets du système + `scikit-learn==1.8.0`), le crée à l'étape 0 s'il manque, et s'arrête si la version n'est pas 1.8.0. `OMP_NUM_THREADS=1` par défaut.
+3. **xG V4 — situation des 127 matchs corrigés, fenêtre passée** (`xg_v4/sitlib.py` = `audit/gardiens_xg_ajouts/sitlib_causal.py`). Le code de remplacement est la médiane des présences sur ]t−6, t] (`code_past`) au lieu de ]t−2, t+3] : l'ancienne fenêtre voyait l'après-but (10,8 % des buts changeaient de code, contre 1,4 % des non-buts). Concordance avec la force officielle des buts : 88,6 % → 98,3 %. Le choix des 127 matchs (`situation_corrigee.json`, `execution/scripts/arbitre_sit.py`) ne change pas.
+   Relance ciblée (27 déc.) : `build.py` 2010, 2018, 2019, 2020, 2022 (seules saisons avec des matchs corrigés ; tirs des autres matchs identiques, vérifié) puis réentraînement des seules saisons dont des tirs de test ont changé : 2018, 2019, 2020 (`train.py 2012…2020`, chargement 2010-2020 comme la chaîne) et 2022 (`train_v21.py 2021…2026`). Les autres saisons et `modele_0/1.txt` (2026, portage) gardent leurs prédictions : effet mesuré par l'audit sur les autres matchs ±0,03 × 10⁻³ (nul), et le poids 0,5^(écart) de v2.1 rend ces matchs négligeables après 2021. `export.py`, `pg.py`, `eval_tirs.py live` refaits.
+
 ## Résultats de référence à retrouver (validation)
 | Quoi | Attendu | Où le lire |
 |---|---|---|
@@ -58,4 +65,4 @@ Les données retéléchargées ne sont pas exactement celles d'origine (saison 2
 lab_base quelques min ; xG : build ≈ 5 min, entraînement ≈ 1 à 2 h (15 saisons × 4 modèles), export ≈ 10 min ; v71ps ≈ 10-20 min ; Strange (12-15) ≈ 15 min ; G6, durabilité, volet : quelques min.
 
 ## Environnement
-pandas 3.0, scikit-learn 1.9, lightgbm 4.7, pyarrow (installés le 26 déc.). `lab_base.py` du tronc testé sous pandas 3 sur données factices.
+pandas 3.0, lightgbm 4.7, pyarrow (installés le 26 déc.). **scikit-learn 1.8.0 épinglé** (venv `/tmp/venv_sk1.8.0`, voir correction 2) ; le 1.9.1 du système n'est plus utilisé par la chaîne. `lab_base.py` du tronc testé sous pandas 3 sur données factices.

@@ -1,0 +1,9 @@
+2010 matchs 1230 erreurs 0 [] tirs 103672 buts 6721 | presences exactes: but 0.992 non-but 0.997 | sans presences 0.0005 14s
+2018 matchs 1271 erreurs 0 [] tirs 110227 buts 7574 | presences exactes: but 0.995 non-but 0.999 | sans presences 0.0 15s
+2019 matchs 1082 erreurs 0 [] tirs 93140 buts 6448 | presences exactes: but 0.992 non-but 0.993 | sans presences 0.0 13s
+2020 matchs 868 erreurs 0 [] tirs 71311 buts 5031 | presences exactes: but 0.992 non-but 0.991 | sans presences 0.0 10s
+2022 matchs 1312 erreurs 0 [] tirs 114088 buts 8248 | presences exactes: but 0.996 non-but 0.998 | sans presences 0.0 15s
+
+real	1m8.150s
+user	1m43.601s
+sys	0m5.678s

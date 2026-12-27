@@ -1,0 +1,20 @@
+== etape 7 : xg_export (12:14:18)
+       COL  36        55.4
+       UTA  39        55.0
+       MIN  39        54.5
+       NJD  38        54.3
+== etape 8 : xg_pg (12:14:56)
+    2023      1312  8011.0  8085
+    2024      1312  7965.0  7898
+    2025      1312  8126.0  8086
+    2026       600  3692.0  3761
+== etape 9 : xg_eval_live (12:14:59)
+    (0.05, 0.1]    8128   0.073  0.069
+    (0.1, 0.2]     6740   0.139  0.136
+    (0.2, 0.3]     1211   0.234  0.276
+    (0.3, 1.0]      446   0.428  0.475
+== chaine terminee (12:15:03) ; resultats : /home/claude/lab/chaine_resultats/ , journaux : /home/claude/lab/chaine_logs/
+
+real	0m46.313s
+user	0m18.624s
+sys	0m2.711s

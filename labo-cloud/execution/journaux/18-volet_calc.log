@@ -1,30 +1,30 @@
-controle Strange = formule + corrections : ecart max 0.0197 | moyen 0.00034
-controle chance (propre) vs c_chance_kodo : 0.006 | confiance 0.0167
-facteur d elargissement (2018-2025) : 1.04
+controle Strange = formule + corrections : ecart max 0.0176 | moyen 0.00034
+controle chance (propre) vs c_chance_kodo : 0.006 | confiance 0.0137
+facteur d elargissement (2018-2025) : 1.05
 ATTENTION : equation d avant-saison absente (eq_short) -> pred_fp manquant
-controle X0sh recalcule vs CSV : ecart max 0.279 | median 0.00026
-joueurs 747 | actifs 626 | pastilles {'solide': 253, 'moyen': 207, 'fragile': 166, 'blesse_ou_absent': 121} | theoriques 51 recrues 81
+controle X0sh recalcule vs CSV : ecart max 0.2841 | median 0.00025
+joueurs 747 | actifs 626 | pastilles {'solide': 247, 'moyen': 213, 'fragile': 166, 'blesse_ou_absent': 121} | theoriques 53 recrues 81
                              135             188             234         362            445
 nom                Jaccob Slavin  Leon Draisaitl  Connor McDavid  Cale Makar  Cole Caufield
 n_now                         36              39              39          32             38
 E                             36              39              39          36             38
 R                             48              45              45          48             46
-strange_fp_match           1.663           5.039           5.382       3.804          2.969
-xavier_fp_match            1.555           5.116           5.374       3.864          3.002
-sh_D                       0.897           0.902           0.914       0.893          0.949
-pd_D                       0.655           0.753           0.753       0.682           0.81
-pastille                  solide          solide          solide      solide         solide
-matchs_attendus            43.04          40.571          41.144      42.861         43.657
-total_centre              71.575         204.435         221.435     163.044        129.617
-p10                       48.898         151.152         166.165     106.768         88.526
-p50                       72.073         208.141         226.321     167.786         129.77
-p90                       92.188         264.333          282.36     215.463        168.683
-part_base                  0.522           0.528            0.52       0.564          0.612
+strange_fp_match           1.662           5.005           5.385       3.819          2.965
+xavier_fp_match            1.556           5.079           5.362       3.878          2.998
+sh_D                       0.898           0.903           0.915       0.893          0.946
+pd_D                        0.63           0.747           0.762       0.689          0.812
+pastille                   moyen          solide          solide      solide         solide
+matchs_attendus           43.124           40.65          41.196      42.842         43.524
+total_centre              71.672         203.455         221.842     163.614        129.049
+p10                       48.398         146.168          158.68     109.652         87.248
+p50                       70.598         207.368         226.275     170.643        131.809
+p90                       92.334         259.033         275.927     213.068        170.056
+part_base                  0.517           0.529           0.524       0.565          0.616
 recrue                     False           False           False       False          False
 pred_fp                      NaN             NaN             NaN         NaN            NaN
-base_v71_fp_match          1.406           4.856           5.197       3.814          3.437
-s_contexte                 0.018          -0.025           0.024      -0.137         -0.094
-s_xG                       0.014          -0.214          -0.259       -0.03          0.016
-s_chance                   0.033          -0.053           -0.09      -0.101         -0.006
-s_merite                  -0.018          -0.008          -0.001         0.0         -0.028
-s_confiance                0.118           0.104           0.124       0.114          0.067
+base_v71_fp_match          1.399           4.784           5.184       3.852          3.436
+s_contexte                 0.028          -0.015           0.019      -0.142         -0.095
+s_xG                       0.014          -0.219          -0.263       -0.03          0.016
+s_chance                   0.034          -0.046          -0.081      -0.096           -0.0
+s_merite                  -0.023           -0.01          -0.003      -0.002         -0.033
+s_confiance                0.113             0.1            0.12        0.11          0.062

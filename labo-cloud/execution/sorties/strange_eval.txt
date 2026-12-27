@@ -1,19 +1,19 @@
 
 === Resultats de reference (erreur = moyenne |prediction - FP/match du reste| x matchs restants, 2018-2025) ===
-v4  : formule app 13.423 (ref 14.764) | formule Strange seule 13.216 | Xavier + xG 13.278 | Strange 13.131 (ref 14.442) | lignes 27212
-      Strange - Xavier : -0.148 [-0.204 ; -0.097] saisons gagnees 6/8  (audit : -0,169 [-0,229 ; -0,107], 7/8 avec MP)
-mp  : formule app 13.423 (ref 14.764) | formule Strange seule 13.216 | Xavier + xG 13.297 (ref 14.621) | Strange 13.144 (ref 14.452) | lignes 27212
-      Strange - Xavier : -0.153 [-0.209 ; -0.103] saisons gagnees 6/8  (audit : -0,169 [-0,229 ; -0,107], 7/8 avec MP)
-Xavier + xG  V4 - MP : -0.0190 [-0.0382 ; -0.0010] (n=27212) ; attendu Strange : egalite (14,442 vs 14,452)
-Strange      V4 - MP : -0.0132 [-0.0320 ; +0.0053] (n=27212) ; attendu Strange : egalite (14,442 vs 14,452)
+v4  : formule app 14.785 (ref 14.764) | formule Strange seule 14.548 | Xavier + xG 14.617 | Strange 14.455 (ref 14.442) | lignes 24157
+      Strange - Xavier : -0.163 [-0.224 ; -0.100] saisons gagnees 7/8  (audit : -0,169 [-0,229 ; -0,107], 7/8 avec MP)
+mp  : formule app 14.785 (ref 14.764) | formule Strange seule 14.548 | Xavier + xG 14.639 (ref 14.621) | Strange 14.468 (ref 14.452) | lignes 24157
+      Strange - Xavier : -0.172 [-0.231 ; -0.107] saisons gagnees 7/8  (audit : -0,169 [-0,229 ; -0,107], 7/8 avec MP)
+Xavier + xG  V4 - MP : -0.0219 [-0.0432 ; -0.0028] (n=24157) ; attendu Strange : egalite (14,442 vs 14,452)
+Strange      V4 - MP : -0.0130 [-0.0335 ; +0.0056] (n=24157) ; attendu Strange : egalite (14,442 vs 14,452)
 Strange erreur par saison :
             mp      v4
 season                
-2018    13.735  13.744
-2019    11.803  11.811
-2020     9.113   9.104
-2021    14.745  14.691
-2022    13.763  13.726
-2023    13.770  13.797
-2024    13.764  13.699
-2025    13.741  13.760
+2018    14.973  14.988
+2019    12.986  12.997
+2020    10.789  10.782
+2021    16.296  16.240
+2022    14.930  14.889
+2023    14.842  14.877
+2024    14.996  14.921
+2025    14.817  14.833

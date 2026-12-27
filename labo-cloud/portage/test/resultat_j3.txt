@@ -1,7 +1,7 @@
 1) projet complet chargé : 6 fichiers de l'app + 10 du portage, un seul espace global ; noms en double : aucun
 2) J3 : état du labo chargé (827 patineurs, 540 matchs jusqu'au 2026020540)
-3) 60 matchs rejoués (2026020541 à 2026020600) : 63 ms/match dans Node ; magasin 1115 Ko (29 cellules)
+3) 60 matchs rejoués (2026020541 à 2026020600) : 60 ms/match dans Node ; magasin 1115 Ko (29 cellules)
    lignes patineurs boxscore vs API stats (Python) : 2160/2160 identiques ; écarts par stat {} ; JS seulement 0 ; Python seulement 0
-4) Strange après 60 matchs rejoués en JS vs Python : 833 patineurs (manquants 0) ; |ds − Python| max 6.9e-12, P99 4.3e-12, médiane 5.4e-13 ; |ds0 − Python| max 0.0e+0, P99 0.0e+0, médiane 0.0e+0
+4) Strange après 60 matchs rejoués en JS vs Python : 833 patineurs (manquants 0) ; |ds − Python| max 8.4e-12, P99 4.4e-12, médiane 5.3e-13 ; |ds0 − Python| max 0.0e+0, P99 0.0e+0, médiane 0.0e+0
    G6 : 83 gardiens ; |g6 − Python| max 0.0e+0, P99 0.0e+0, médiane 0.0e+0
-5) J3_ON absent : snapshot identique (rien ajouté) ; J3_ON = 1 : champs existants modifiés 0 (model, perGame…) ; champs ajoutés {"ds":833,"ds0":833,"g6":40} ; snap.j3 présent ; w0 inchangé ; 108 ms
+5) J3_ON absent : snapshot identique (rien ajouté) ; J3_ON = 1 : champs existants modifiés 0 (model, perGame…) ; champs ajoutés {"ds":833,"ds0":833,"g6":40} ; snap.j3 présent ; w0 inchangé ; 136 ms

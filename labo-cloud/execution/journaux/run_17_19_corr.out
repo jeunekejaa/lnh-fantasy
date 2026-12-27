@@ -1,0 +1,20 @@
+== etape 17 : dur09 (12:30:12)
+    U 28709 | part jouee moyenne 0.783 | >= 90 % 0.488
+    c = Strange v4 pour 0.729 des situations
+    R_eval 2017-2025 : MAE total restant  part=1 28.572 | base 24.231 | durabilite 23.158
+    T_ranges 2018-2025 : couverture brute P10-P90 0.78 (cible 80 % apres elargissement)
+== etape 18 : volet_calc (12:30:53)
+    s_xG                       0.014          -0.219          -0.263       -0.03          0.016
+    s_chance                   0.034          -0.046          -0.081      -0.096           -0.0
+    s_merite                  -0.023           -0.01          -0.003      -0.002         -0.033
+    s_confiance                0.113             0.1            0.12        0.11          0.062
+== etape 19 : j3_D_a_dur (12:31:00)
+      P: 0.1797
+      D - B : -0.0125 [-0.0174 ; -0.0076]
+    
+    ## Controle 2018-2025 : MAE total restant base 23.751 | D (avec B3) 22.626 | D' (sans B3) 22.626
+== chaine terminee (12:31:10) ; resultats : /home/claude/lab/chaine_resultats/ , journaux : /home/claude/lab/chaine_logs/
+
+real	0m59.797s
+user	0m56.394s
+sys	0m1.968s

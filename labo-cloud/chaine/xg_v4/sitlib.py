@@ -30,6 +30,15 @@ def code_at(H,A,cnt,T,t,w=2):
     if ag==1 and ak==6: ak=5   # 6 patineurs + gardien = chevauchement de changement
     if hg==1 and hk==6: hk=5
     return f'{ag}{ak}{hk}{hg}'
+def code_past(H,A,cnt,T,t):
+    """code a l'instant t, fenetre ]t-6, t] : ne regarde jamais apres le tir (outcome-blind)."""
+    lo=max(1,t-5); hi=min(T,t)
+    if hi<lo: return None
+    f=lambda k: int(np.median(cnt[k][lo:hi+1]))
+    ag=min(f((A,1)),1); hg=min(f((H,1)),1); ak=min(max(f((A,0)),3),6); hk=min(max(f((H,0)),3),6)
+    if ag==1 and ak==6: ak=5
+    if hg==1 and hk==6: hk=5
+    return f'{ag}{ak}{hk}{hg}'
 def special(c):
     if not c or len(c)!=4 or not c.isdigit(): return None
     ag,ak,hk,hg=map(int,c); return ag==1 and hg==1 and ak!=hk
@@ -47,7 +56,7 @@ def fix_codes(d,whole=False):
         if e.get('periodDescriptor',{}).get('periodType')=='SO' or 'timeInPeriod' not in e: continue
         pc=e.get('situationCode')
         if not pc or str(pc).zfill(4)=='0000': continue
-        t=(e['periodDescriptor']['number']-1)*1200+sec(e['timeInPeriod']); c=code_at(H,A,cnt,T,t,3)
+        t=(e['periodDescriptor']['number']-1)*1200+sec(e['timeInPeriod']); c=code_past(H,A,cnt,T,t)   # CORRECTION AUDIT 27 dec. (audit/gardiens_xg_ajouts) : fenetre passee ]t-6, t] seulement (la fenetre ]t-2,t+3] voit l'apres-but)
         if c is None: continue
         if whole: out[e['eventId']]=c; nrep+=c!=pc; continue
         sp,ss=special(pc),special(c)

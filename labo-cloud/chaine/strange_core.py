@@ -19,6 +19,8 @@ for y in Y:
     T = P[P.season == y][SKC].copy()
     if not len(T): print(y, 'aucun match'); continue
     C, Tf = feats_core(T, y, toily(P[P.season == y - 1]))
+    # CORRECTION AUDIT 27 dec. (audit/strange) : univers d'origine (profx_regime/profx_signals + v6_stats) : joueur-saison avec >= 20 matchs (v6_stats : gp >= 20) et >= 10 matchs restants (N - n >= 10) ; 2026 inchange
+    if y <= 2025: C = C[(C.N_tot >= int(os.environ.get('MIN_N', 20))) & (C.m >= int(os.environ.get('MIN_M', 10)))].copy()
     O.append(C.drop(columns=['ppg_car'], errors='ignore'))
     for k, pg in PG.items():
         X = add_xg(C[['pid', 'season', 'n', 'k']].copy(), Tf, pg, WC[k], y); XG[k].append(X[['pid', 'season', 'n'] + XG_COLS])

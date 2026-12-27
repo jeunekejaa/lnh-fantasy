@@ -1,0 +1,31 @@
+== etape 11 : v71ps (12:20:51)
+    saison 2024 faite
+    saison 2025 faite
+    saison 2026 faite
+    ok
+  [ok] 11 saisons de base v7.1 par stat
+== etape 12 : strange_core (12:24:43)
+    XG v4 32678 couverture fin 1.0 ipp_car 0.8598
+    XG mp 32678 couverture fin 0.9916 ipp_car 0.8532
+    corr MP vs V4 : {'fin': np.float64(0.9612), 'onl': np.float64(0.9474), 'ipp': np.float64(0.9958), 'ipp_car': np.float64(0.9975), 'd_ipp': np.float64(0.9927), 'kluck': np.float64(0.9944), 'd_car': np.float64(0.9972)}
+    O_core 32678 lignes ; fini 21s
+== etape 13 : x0_v7ps (12:25:04)
+    OF9 v4 30210 lignes 2016-2025 ; 2468 lignes 2026
+    OF9 mp 30210 lignes 2016-2025 ; 2468 lignes 2026
+    OF9_honnete.pkl = OF9_mp
+    fini 15s
+== etape 14 : strange_eval (12:25:20)
+    2022    14.930  14.889
+    2023    14.842  14.877
+    2024    14.996  14.921
+    2025    14.817  14.833
+== etape 15 : strange_prod (12:25:39)
+      Auston Matthews    TOR     F            39             3.871            3.879    confiance de l entraineur +0.12 ; puis contexte (niveau, n, poste) -0.05
+      Jason Robertson    DAL     F            36             3.869            3.946                 formule (K, demi-vies, role) -0.09 ; puis chance Kodo -0.08
+        Sebastian Aho    CAR     F            36             3.824            3.934                 chance Kodo -0.16 ; puis formule (K, demi-vies, role) -0.15
+           Cale Makar    COL     D            32             3.819            3.878                    confiance de l entraineur +0.11 ; puis chance Kodo -0.10
+== chaine terminee (12:25:43) ; resultats : /home/claude/lab/chaine_resultats/ , journaux : /home/claude/lab/chaine_logs/
+
+real	4m53.234s
+user	4m48.855s
+sys	0m3.030s

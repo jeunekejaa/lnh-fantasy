@@ -7,7 +7,10 @@
 set -u -o pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; export LAB="${LAB:-/home/claude/lab}"; TRONC="${TRONC:-/home/claude/lnh-fantasy/hockey-lab/scripts}"
 export XG_THREADS="${XG_THREADS:-2}"; NP="${NP:-2}"; DEB="${1:-0}"; FIN="${2:-99}"; LOG="$LAB/chaine_logs"; mkdir -p "$LOG"
-PY="nice -n 15 python3 -u"; XG="$HERE/xg_v4"
+# CORRECTION AUDIT 27 dec. (audit/v71) : scikit-learn EPINGLE a 1.8.0 (l'ancienne chaine tournait en <= 1.8 ; 1.9 change v7.1 : |dv7c| moyen 0,022, max 0,245).
+# Python de la chaine = venv $SK_VENV (paquets du systeme + scikit-learn==1.8.0), cree a l'etape 0 s'il manque. OMP_NUM_THREADS=1 : un seul fil (2 coeurs partages).
+SK_VER=1.8.0; SK_VENV="${SK_VENV:-/tmp/venv_sk$SK_VER}"; export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
+PY="nice -n 15 $SK_VENV/bin/python -u"; XG="$HERE/xg_v4"
 # les scripts du tronc (lab_base, mp_build) et j3_D_a_dur ecrivent en dur dans /home/claude/lab : interdits si LAB est factice
 REAL=0; [ "$(readlink -f "$LAB")" = "/home/claude/lab" ] && REAL=1
 ok()   { echo "  [ok] $*"; }
@@ -20,7 +23,11 @@ SEAS_RAW=$(seq 2010 2026); SEAS_XG=$(seq 2010 2026)
 
 # 0. installation : famtest.py / strange_lib.py dans /home/claude/scripts (les scripts recuperes font « from famtest import ... »)
 if step 0; then echo "== etape 0 : installation"; mkdir -p /home/claude/scripts; cp "$HERE/famtest.py" "$HERE/strange_lib.py" /home/claude/scripts/
-  python3 -c "import pandas, sklearn, lightgbm, pyarrow" 2>/dev/null || pip install --quiet lightgbm pyarrow || fail "paquets python"; ok "famtest, strange_lib installes ; paquets presents"; fi
+  python3 -c "import pandas, lightgbm, pyarrow" 2>/dev/null || pip install --quiet lightgbm pyarrow || fail "paquets python"
+  [ -x "$SK_VENV/bin/python" ] || { python3 -m venv --system-site-packages "$SK_VENV" && "$SK_VENV/bin/pip" install --quiet "scikit-learn==$SK_VER"; } || fail "venv scikit-learn $SK_VER"
+  ok "famtest, strange_lib installes ; paquets presents"; fi
+# controle de la version epinglee (toutes les etapes)
+V=$("$SK_VENV/bin/python" -c "import sklearn; print(sklearn.__version__)" 2>/dev/null); [ "$V" = "$SK_VER" ] || fail "scikit-learn $V au lieu de $SK_VER dans $SK_VENV (lancer l'etape 0)"
 # 1. controle des entrees (telechargees par les autres agents)
 if step 1; then echo "== etape 1 : entrees"
   for y in $SEAS_RAW; do s="$y$((y+1))"; for k in skater_summary skater_realtime skater_powerplay goalie_summary team_summary team_powerplay; do [ -f "$LAB/raw/${k}_$s.json" ] || echo "  manque raw/${k}_$s.json"; done; done
