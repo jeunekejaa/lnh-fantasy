@@ -1,0 +1,11 @@
+2019 matchs corrigés  n=  9373 buts= 710 | LL avec 0.23485 sans 0.23608 causale 0.23131 | avec-sans -1.23 [-5.02;+2.21]e-3 | avec-causale +3.54 [+2.09;+5.10]e-3 | causale-sans -4.77 [-8.41;-0.83]e-3 | somme xG/buts avec 0.923 sans 0.906 causale 0.944
+2019 autres matchs    n= 83767 buts=5738 | LL avec 0.20923 sans 0.20970 causale 0.20973 | avec-sans -0.46 [-0.69;-0.26]e-3 | avec-causale -0.50 [-0.70;-0.30]e-3 | causale-sans +0.04 [-0.04;+0.12]e-3 | somme xG/buts avec 0.984 sans 0.984 causale 0.984
+   2019 avec     matchs corrigés : xG moyen buts 0.1505 · non-buts 0.0633
+   2019 sans     matchs corrigés : xG moyen buts 0.1537 · non-buts 0.0617
+   2019 causale  matchs corrigés : xG moyen buts 0.1674 · non-buts 0.0636
+2020 matchs corrigés  n=   880 buts=  68 | LL avec 0.23557 sans 0.23543 causale 0.23484 | avec-sans +0.14 [-2.96;+4.03]e-3 | avec-causale +0.73 [-1.41;+2.80]e-3 | causale-sans -0.59 [-3.36;+2.02]e-3 | somme xG/buts avec 0.847 sans 0.888 causale 0.851
+2020 autres matchs    n= 70431 buts=4963 | LL avec 0.21260 sans 0.21306 causale 0.21302 | avec-sans -0.46 [-0.65;-0.25]e-3 | avec-causale -0.41 [-0.62;-0.21]e-3 | causale-sans -0.05 [-0.14;+0.05]e-3 | somme xG/buts avec 0.961 sans 0.961 causale 0.960
+   2020 avec     matchs corrigés : xG moyen buts 0.1302 · non-buts 0.0601
+   2020 sans     matchs corrigés : xG moyen buts 0.1364 · non-buts 0.0629
+   2020 causale  matchs corrigés : xG moyen buts 0.1342 · non-buts 0.0600
+2021 autres matchs    n=113290 buts=8150 | LL avec 0.22005 sans 0.22034 causale 0.22037 | avec-sans -0.29 [-0.50;-0.09]e-3 | avec-causale -0.31 [-0.50;-0.10]e-3 | causale-sans +0.02 [-0.10;+0.14]e-3 | somme xG/buts avec 1.009 sans 1.009 causale 1.010

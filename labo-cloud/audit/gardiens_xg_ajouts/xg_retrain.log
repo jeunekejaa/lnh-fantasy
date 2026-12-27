@@ -1,0 +1,13 @@
+== /home/claude/lab_audit_gx train.py 2019 10:31:35
+2019 93140 905s
+== /home/claude/lab_audit_gx train.py 2020 10:50:05
+2020 71311 130s
+== /home/claude/lab_audit_gx train_v21.py 2021 10:52:19
+2021 113290 111s
+== /home/claude/lab_audit_gx_causal train.py 2019 10:54:12
+2019 93140 1810s
+== /home/claude/lab_audit_gx_causal train.py 2020 11:24:25
+2020 71311 553s
+== /home/claude/lab_audit_gx_causal train_v21.py 2021 11:33:46
+2021 113290 120s
+FIN 11:35:49

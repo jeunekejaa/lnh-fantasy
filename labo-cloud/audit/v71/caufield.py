@@ -1,5 +1,5 @@
 import os, sys, pickle; exec(open('/home/claude/labo-cloud-wt/labo-cloud/audit/v71/prep.py').read())
-import shap
+import shap, sklearn; print('sklearn', sklearn.__version__)
 PID = 8481540; s = 2026
 fac = factors(s); LF = lgfeat(D, fac)[['lg1', 'ppg1']]
 X = pd.concat([D, nhle(D, fac), LF], axis=1); XF = ['xgp1', 'xp1', 'xgp2', 'xp2']
@@ -26,5 +26,5 @@ for k in ['g', 'res']:
     E = shap.TreeExplainer(M[k]); sv = E.shap_values(X.iloc[ic][ff].astype(float)); ev = E.expected_value
     o = pd.Series(sv[0], index=ff).sort_values(key=abs, ascending=False)
     print(k, 'départ', np.round(ev, 4), 'somme', round(float(np.ravel(ev)[0] + sv[0].sum()), 4)); print(o.head(12).round(4).to_string())
-pickle.dump(dict(M=M, feats=feats, fR=fR), open('/home/claude/lab/audit_v71_models2026.pkl', 'wb'))
+pickle.dump(dict(M=M, feats=feats, fR=fR), open(os.environ.get('MODELS', '/home/claude/lab/audit_v71_models2026.pkl'), 'wb'))
 X.to_pickle('/home/claude/lab/audit_v71_X2026.pkl'); pd.Series(tr).to_pickle('/home/claude/lab/audit_v71_tr.pkl')

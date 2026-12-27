@@ -1,0 +1,8 @@
+30 saisons-équipes (2016-2025, 3 rangs de repêchage), β = 1.5
+  aucun ajout              FP    4041 · vs aucun    +0 · ajouts/saison   0.0 · rentables   0.0
+  W0P                      FP    4124 · vs aucun   +83 · ajouts/saison   8.2 · rentables   6.3
+  « Que faire ? » court    FP    4242 · vs aucun  +201 · ajouts/saison 158.0 · rentables  83.1
+  court + constante 1,5    FP    4233 · vs aucun  +192 · ajouts/saison 132.3 · rentables  81.1
+  court + constante 1,5 − W0P : +108 FP/saison [IC +83 ; +137] · saisons gagnées 10/10
+  court + constante 1,5 − « Que faire ? » court : -10 FP/saison [IC -27 ; +9] · saisons gagnées 4/10
+  « Que faire ? » court − W0P : +118 FP/saison [IC +91 ; +150] · saisons gagnées 10/10
