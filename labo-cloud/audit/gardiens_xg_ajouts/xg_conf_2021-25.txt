@@ -1,0 +1,12 @@
+conf [2021, 2022, 2023, 2024, 2025] : 563274 tirs, apparies 99.5%
+5c5 (test equitable)               n=439393 nous 0.19578 MP 0.20774 ecart -0.01196 [-0.01247;-0.01146] AUC 0.7903/0.7521 somme/buts 0.986/1.000
+tout sauf avantage num.            n=481618 nous 0.20337 MP 0.21732 ecart -0.01395 [-0.01443;-0.01342] AUC 0.8031/0.7645 somme/buts 0.986/1.004
+  idem, avec talent                n=481618 nous 0.20307 MP 0.21732 ecart -0.01425 [-0.01474;-0.01379] AUC 0.8041/0.7645 somme/buts 1.001/1.004
+avantage num. (MP contamine)       n= 78606 nous 0.30273 MP 0.21819 ecart +0.08454 [+0.08193;+0.08718] AUC 0.6900/0.8777 somme/buts 1.023/0.967
+TOUT (MP contamine)                n=560224 nous 0.21731 MP 0.21744 ecart -0.00013 [-0.00075;+0.00042] AUC 0.7895/0.7875 somme/buts 0.994/0.997
+  5c5 2021                         n= 88802 nous 0.20014 MP 0.20332 ecart -0.00318 [-0.00391;-0.00254] AUC 0.7771/0.7665 somme/buts 0.986/0.982
+  5c5 2022                         n= 88485 nous 0.20252 MP 0.20760 ecart -0.00509 [-0.00578;-0.00428] AUC 0.7700/0.7528 somme/buts 0.992/1.033
+  5c5 2023                         n= 88342 nous 0.19325 MP 0.20636 ecart -0.01311 [-0.01413;-0.01229] AUC 0.7948/0.7558 somme/buts 0.969/0.996
+  5c5 2024                         n= 87739 nous 0.18807 MP 0.20711 ecart -0.01904 [-0.02022;-0.01797] AUC 0.8040/0.7443 somme/buts 1.005/1.013
+  5c5 2025                         n= 86025 nous 0.19481 MP 0.21452 ecart -0.01970 [-0.02089;-0.01849] AUC 0.8048/0.7426 somme/buts 0.978/0.978
+calibration 5c5

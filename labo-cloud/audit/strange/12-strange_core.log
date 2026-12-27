@@ -1,0 +1,15 @@
+2016 situations 2969 {5: 664, 10: 664, 20: 616, 30: 574, 50: 451} | sans base v7.1 0 4s
+2017 situations 3084 {5: 691, 10: 691, 20: 639, 30: 592, 50: 471} | sans base v7.1 0 6s
+2018 situations 3089 {5: 699, 10: 699, 20: 643, 30: 588, 50: 460} | sans base v7.1 0 8s
+2019 situations 2854 {5: 670, 10: 670, 20: 606, 30: 557, 50: 351} | sans base v7.1 0 9s
+2020 situations 2340 {5: 643, 10: 643, 20: 573, 30: 481} | sans base v7.1 0 11s
+2021 situations 3198 {5: 723, 10: 723, 20: 668, 30: 611, 50: 473} | sans base v7.1 0 12s
+2022 situations 3145 {5: 696, 10: 696, 20: 658, 30: 616, 50: 479} | sans base v7.1 0 14s
+2023 situations 3195 {5: 721, 10: 721, 20: 670, 30: 611, 50: 472} | sans base v7.1 0 15s
+2024 situations 3146 {5: 698, 10: 698, 20: 655, 30: 600, 50: 495} | sans base v7.1 0 17s
+2025 situations 3190 {5: 715, 10: 715, 20: 660, 30: 612, 50: 488} | sans base v7.1 0 19s
+2026 situations 2468 {5: 747, 10: 694, 20: 588, 30: 439} | sans base v7.1 0 20s
+XG v4 32678 couverture fin 1.0 ipp_car 0.8598
+XG mp 32678 couverture fin 0.9916 ipp_car 0.8532
+corr MP vs V4 : {'fin': np.float64(0.9614), 'onl': np.float64(0.9477), 'ipp': np.float64(0.9958), 'ipp_car': np.float64(0.9975), 'd_ipp': np.float64(0.9927), 'kluck': np.float64(0.9944), 'd_car': np.float64(0.9972)}
+O_core 32678 lignes ; fini 20s

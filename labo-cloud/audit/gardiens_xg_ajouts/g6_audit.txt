@@ -1,0 +1,39 @@
+--- A chaîne (2018-2025, coupes 5/10/20/30) : 1887 situations, saisons 2018-2025
+  G6 15.262 vs K20 15.698 (-2.8 %), saisons gagnées 6/8
+  G6 15.262 vs K20lg 15.791 (-3.3 %), saisons gagnées 7/8
+  G6 15.262 vs Ktun 15.390 (-0.8 %), saisons gagnées 6/8
+  K re-réglé choisi : {2018: 120, 2019: 120, 2020: 120, 2021: 120, 2022: 80, 2023: 80, 2024: 80, 2025: 80}
+--- B 10 saisons 2016-2025 : 2321 situations, saisons 2016-2025
+  G6 15.658 vs K20 16.158 (-3.1 %), saisons gagnées 8/10
+  G6 15.658 vs K20lg 16.175 (-3.2 %), saisons gagnées 8/10
+  G6 15.658 vs Ktun 15.712 (-0.3 %), saisons gagnées 6/10
+  K re-réglé choisi : {2016: 120, 2017: 120, 2018: 120, 2019: 120, 2020: 120, 2021: 120, 2022: 80, 2023: 80, 2024: 80, 2025: 80}
+--- C 2026-27 (m >= 3) : 131 situations, saisons 2026-2026
+  G6 10.433 vs K20 10.625 (-1.8 %), saisons gagnées 1/1
+  G6 10.433 vs K20lg 10.781 (-3.2 %), saisons gagnées 1/1
+  G6 10.433 vs Ktun 10.510 (-0.7 %), saisons gagnées 1/1
+  K re-réglé choisi : {2026: 80}
+--- D 2016-2025, erreur par départ non pondérée : G6 0.9263 vs K20 0.9330 (-0.7 %)
+--- E 2016-2025, bsv sans la saison en cours : 2321 situations, saisons 2016-2025
+  G6 15.683 vs K20 16.158 (-2.9 %), saisons gagnées 7/10
+  G6 15.683 vs K20lg 16.175 (-3.0 %), saisons gagnées 8/10
+  G6 15.683 vs Ktun 15.712 (-0.2 %), saisons gagnées 6/10
+  K re-réglé choisi : {2016: 120, 2017: 120, 2018: 120, 2019: 120, 2020: 120, 2021: 120, 2022: 80, 2023: 80, 2024: 80, 2025: 80}
+F 2018-2025: G6 15.262 vs K20 15.698 (-2.8 %), 6/8
+F 2018-2025: G6 15.262 vs Kapp 15.423 (-1.0 %), 5/8
+F 2018-2025: G6 15.262 vs Kapp_tun 15.088 (+1.2 %), 4/8  K choisis [80]
+F 2016-2025: G6 15.658 vs K20 16.158 (-3.1 %), 8/10
+F 2016-2025: G6 15.658 vs Kapp 16.009 (-2.2 %), 7/10
+F 2016-2025: G6 15.658 vs Kapp_tun 15.555 (+0.7 %), 6/10  K choisis [80, 120]
+F 2026 m>=3: G6 10.433 vs K20 10.625 (-1.8 %), 1/1
+F 2026 m>=3: G6 10.433 vs Kapp 10.283 (+1.5 %), 0/1
+F 2026 m>=3: G6 10.433 vs Kapp_tun 10.222 (+2.1 %), 0/1  K choisis [60]
+G 2018-2025: G6 grille large 15.298 vs K20 15.698 (-2.5 %), 6/8
+G 2018-2025: G6 grille large 15.298 vs Kapp_tun 15.088 (+1.4 %), 4/8
+   réglage dernier : {"Kb": 32000, "Ks": 80, "Kw": 40, "a": 1, "b": 0.5}
+G 2016-2025: G6 grille large 15.687 vs K20 16.158 (-2.9 %), 8/10
+G 2016-2025: G6 grille large 15.687 vs Kapp_tun 15.555 (+0.8 %), 6/10
+   réglage dernier : {"Kb": 32000, "Ks": 80, "Kw": 40, "a": 1, "b": 0.5}
+G 2026 m>=3: G6 grille large 10.433 vs K20 10.625 (-1.8 %), 1/1
+G 2026 m>=3: G6 grille large 10.433 vs Kapp_tun 10.222 (+2.1 %), 0/1
+   réglage dernier : {"Kb": 16000, "Ks": 80, "Kw": 40, "a": 0.75, "b": 0.25}

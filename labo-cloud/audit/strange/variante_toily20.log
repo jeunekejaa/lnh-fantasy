@@ -1,0 +1,11 @@
+reglage 2026-27 (2016-2025) vs reglage final attendu : DIFFERENT
+  K g:2 a:1 ppp:1.5(attendu 1) shp:0.25(attendu 0.5) sog:2(attendu 1.5) hit:1.5 blk:0.5
+  KD g:3 a:1 ppp:0.25(attendu 0.5) shp:5 sog:1.5 hit:1 blk:1
+  H g:30 a:60 ppp:0 shp:0 sog:40(attendu 30) hit:20 blk:60(attendu 40)
+  r 0.5 (attendu 0.5) | rh 10 (attendu 10)
+=== Resultats de reference (erreur = moyenne |prediction - FP/match du reste| x matchs restants, 2018-2025) ===
+v4  : formule app 14.766 (ref 14.764) | formule Strange seule 14.533 | Xavier + xG 14.604 | Strange 14.438 (ref 14.442) | lignes 24157
+      Strange - Xavier : -0.166 [-0.228 ; -0.103] saisons gagnees 7/8  (audit : -0,169 [-0,229 ; -0,107], 7/8 avec MP)
+mp  : formule app 14.766 (ref 14.764) | formule Strange seule 14.533 | Xavier + xG 14.626 (ref 14.621) | Strange 14.453 (ref 14.452) | lignes 24157
+      Strange - Xavier : -0.173 [-0.232 ; -0.109] saisons gagnees 7/8  (audit : -0,169 [-0,229 ; -0,107], 7/8 avec MP)
+Xavier + xG  V4 - MP : -0.0225 [-0.0443 ; -0.0027] (n=24157) ; attendu Strange : egalite (14,442 vs 14,452)
