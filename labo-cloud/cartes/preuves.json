@@ -1,0 +1,17 @@
+{
+ "part_hist": {
+  "fragile": 0.628,
+  "moyen": 0.841,
+  "solide": 0.907
+ },
+ "part_2026": {
+  "fragile": 0.685,
+  "moyen": 0.89,
+  "solide": 0.932
+ },
+ "mae_dur": 22.83,
+ "mae_plein": 28.62,
+ "couverture": 0.804,
+ "fC": 1.04,
+ "saisons": "2018-2025"
+}
