@@ -1,11 +1,16 @@
-2019 matchs corrigés  n=  9373 buts= 710 | LL avec 0.23485 sans 0.23608 causale 0.23131 | avec-sans -1.23 [-5.02;+2.21]e-3 | avec-causale +3.54 [+2.09;+5.10]e-3 | causale-sans -4.77 [-8.41;-0.83]e-3 | somme xG/buts avec 0.923 sans 0.906 causale 0.944
-2019 autres matchs    n= 83767 buts=5738 | LL avec 0.20923 sans 0.20970 causale 0.20973 | avec-sans -0.46 [-0.69;-0.26]e-3 | avec-causale -0.50 [-0.70;-0.30]e-3 | causale-sans +0.04 [-0.04;+0.12]e-3 | somme xG/buts avec 0.984 sans 0.984 causale 0.984
-   2019 avec     matchs corrigés : xG moyen buts 0.1505 · non-buts 0.0633
+2019 matchs corrigés  n=  9373 buts= 710 | LL chaine 0.23485 avec 0.23475 sans 0.23608 causale 0.23131 | chaine-avec +0.10 [-0.78;+0.98]e-3 | avec-sans -1.33 [-4.81;+2.40]e-3 | avec-causale +3.44 [+2.45;+4.47]e-3 | causale-sans -4.77 [-9.13;-1.03]e-3 | somme xG/buts chaine 0.923 avec 0.928 sans 0.906 causale 0.944
+2019 autres matchs    n= 83767 buts=5738 | LL chaine 0.20923 avec 0.20969 sans 0.20970 causale 0.20973 | chaine-avec -0.46 [-0.65;-0.24]e-3 | avec-sans -0.01 [-0.10;+0.08]e-3 | avec-causale -0.04 [-0.13;+0.04]e-3 | causale-sans +0.04 [-0.04;+0.12]e-3 | somme xG/buts chaine 0.984 avec 0.984 sans 0.984 causale 0.984
+   2019 chaine   matchs corrigés : xG moyen buts 0.1505 · non-buts 0.0633
+   2019 avec     matchs corrigés : xG moyen buts 0.1518 · non-buts 0.0636
    2019 sans     matchs corrigés : xG moyen buts 0.1537 · non-buts 0.0617
    2019 causale  matchs corrigés : xG moyen buts 0.1674 · non-buts 0.0636
-2020 matchs corrigés  n=   880 buts=  68 | LL avec 0.23557 sans 0.23543 causale 0.23484 | avec-sans +0.14 [-2.96;+4.03]e-3 | avec-causale +0.73 [-1.41;+2.80]e-3 | causale-sans -0.59 [-3.36;+2.02]e-3 | somme xG/buts avec 0.847 sans 0.888 causale 0.851
-2020 autres matchs    n= 70431 buts=4963 | LL avec 0.21260 sans 0.21306 causale 0.21302 | avec-sans -0.46 [-0.65;-0.25]e-3 | avec-causale -0.41 [-0.62;-0.21]e-3 | causale-sans -0.05 [-0.14;+0.05]e-3 | somme xG/buts avec 0.961 sans 0.961 causale 0.960
-   2020 avec     matchs corrigés : xG moyen buts 0.1302 · non-buts 0.0601
+2020 matchs corrigés  n=   880 buts=  68 | LL chaine 0.23557 avec 0.23465 sans 0.23543 causale 0.23484 | chaine-avec +0.92 [-1.30;+3.57]e-3 | avec-sans -0.78 [-3.19;+1.38]e-3 | avec-causale -0.19 [-1.42;+0.78]e-3 | causale-sans -0.59 [-3.37;+2.10]e-3 | somme xG/buts chaine 0.847 avec 0.844 sans 0.888 causale 0.851
+2020 autres matchs    n= 70431 buts=4963 | LL chaine 0.21260 avec 0.21305 sans 0.21306 causale 0.21302 | chaine-avec -0.45 [-0.67;-0.23]e-3 | avec-sans -0.01 [-0.11;+0.08]e-3 | avec-causale +0.03 [-0.06;+0.14]e-3 | causale-sans -0.05 [-0.15;+0.05]e-3 | somme xG/buts chaine 0.961 avec 0.961 sans 0.961 causale 0.960
+   2020 chaine   matchs corrigés : xG moyen buts 0.1302 · non-buts 0.0601
+   2020 avec     matchs corrigés : xG moyen buts 0.1312 · non-buts 0.0597
    2020 sans     matchs corrigés : xG moyen buts 0.1364 · non-buts 0.0629
    2020 causale  matchs corrigés : xG moyen buts 0.1342 · non-buts 0.0600
-2021 autres matchs    n=113290 buts=8150 | LL avec 0.22005 sans 0.22034 causale 0.22037 | avec-sans -0.29 [-0.50;-0.09]e-3 | avec-causale -0.31 [-0.50;-0.10]e-3 | causale-sans +0.02 [-0.10;+0.14]e-3 | somme xG/buts avec 1.009 sans 1.009 causale 1.010
+2021 autres matchs    n=113290 buts=8150 | LL chaine 0.22005 avec 0.22038 sans 0.22034 causale 0.22037 | chaine-avec -0.33 [-0.52;-0.13]e-3 | avec-sans +0.03 [-0.08;+0.14]e-3 | avec-causale +0.01 [-0.12;+0.13]e-3 | causale-sans +0.02 [-0.11;+0.13]e-3 | somme xG/buts chaine 1.009 avec 1.008 sans 1.009 causale 1.010
+--- controle : la chaine a appele train.py 2012..2020 en une fois (load 2010-2020) ; mes reentrainements, une saison par appel
+2019 autres matchs, LL - chaine (x1e-3): {'chaine': np.float64(0.0), 'avec (appel par saison)': np.float64(0.458), 'avec2 (appel 2019 2020 comme la chaine)': np.float64(0.52)} | max |xg - chaine| avec2 : 0.15297232830959773
+2020 autres matchs, LL - chaine (x1e-3): {'chaine': np.float64(0.0), 'avec (appel par saison)': np.float64(0.446), 'avec2 (appel 2019 2020 comme la chaine)': np.float64(0.446)} | max |xg - chaine| avec2 : 0.12120605994807188

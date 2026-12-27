@@ -1,0 +1,18 @@
+Audit gardiens_xg_ajouts (27 déc. 2026)
+
+1) G6 — g6_audit.py → g6_audit.txt
+- Aucune définition d'origine de K20 ni de decomp6 dans goalie_v6.py, goalie_v6b.py, goalie_testA.py (totaux de saison G0-G4), gk11*.py, gk_feat.py, gk_test.py (probabilité de victoire), REFERENCES (G5). La formule vient seulement de RECETTES ; K20, b_s, kk et les grilles sont reconstruits.
+- Chaîne 2018-2025 : G6 15,262 vs K20 15,698 (−2,8 %, 6/8). Avec 10 saisons 2016-2025 (le « 9/10 » de RECETTES) : −3,1 %, 8/10. Holdout 2026 : −1,8 % (avant : −4 %).
+- Contre une version simple re-réglée (K choisi sur < s : 80-120) : −0,3 à −0,8 %. Version « app » (FP par match joué, K re-réglé = 80, comme APP.GK_K) : G6 PERD de 0,7 à 1,4 %, et de 2,1 % en 2026.
+- Grille élargie (Kb, Ks au bord) et bsv sans la saison en cours : aucun changement.
+- Verdict : écart inexpliqué. Le −7 % et « bat la version simple re-réglée 9/10 » ne se reproduisent pas. Aucune erreur certaine à corriger.
+
+2) xG V4 — diff hockey-lab/xg_v2 → chaine/xg_v4 : modèles, variables et réglages identiques. Changements : correction des 127 matchs (build.py + sitlib.py), 2 fils au lieu de 4, reprise par saison, chemins, BOM, mains.py.
+- conf 2021-25 à 5 c 5 : −11,96 ×10⁻³ (xg_conf_2021-25.txt) ; v2.1 d'origine −11,84. Par saison, à ±0,1 près.
+- Fuite de la correction : la fenêtre ]t−2, t+3] voit l'après-but. 10,8 % des buts reçoivent un autre code qu'avec une fenêtre passée, contre 1,4 % des non-buts (ex. 0651→0551). Concordance avec la force officielle de 824 buts : play-by-play 70,2 %, correction actuelle 88,6 %, fenêtre passée (sitlib_causal.py) 98,3 %.
+- Effet (réentraînements 2019, 2020, 2021, mêmes conditions ; xg_fix_compare.txt) : autres matchs ±0,03 ×10⁻³ (nul), donc aucun effet sur 2021-25 ni 2026. Matchs corrigés 2019 : avec − sans −1,3 [−4,8 ; +2,4] ; causale − sans −4,8 [−9,1 ; −1,0] ; avec − causale +3,4 [+2,5 ; +4,5] ×10⁻³.
+- Mes réentraînements n'ont pas mains.json dans leur dossier, donc main et ycote sont vides. C'est pourquoi la chaîne fait mieux qu'eux de 0,45 ×10⁻³ : c'est connu, et la comparaison entre eux reste valide.
+
+3) Règle d'ajout — waiver_sim_audit.py (hockey-lab waiver_sim.py + constante), wsim/
+- Manquent : la version du labo cloud (constante, N = 200, soirs creux), modelB.pkl (B vide) et goalie_testA.pkl (remplacé par les FP de l'an passé). β = 1,5 (C0, recalibré : +0,59).
+- Résultats sur 30 saisons-équipes : W0P +83 vs aucun ajout. Court − W0P +118. Constante 1,5 − W0P +108 [+83 ; +137], 10/10 (avant +180). Constante 1,5 − court −10 [−27 ; +9], 4/10 (avant +71). Placebos C : 0,5 → +16, 1,0 → +13, 2,0 → −34, 2,5 → −165.
