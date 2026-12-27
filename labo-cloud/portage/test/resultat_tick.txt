@@ -1,0 +1,4 @@
+a) J3_ON absent : J3 éteint (propriété J3_ON absente)
+b) 4 passages de j3Tick (25 matchs max par passage) en 3.5 s, 187 requêtes simulées : matchs par source {"labo":540,"api":59,"HTML":1} ; erreurs 0 ; rapports HTML lus 2
+c) passage de plus : rien recompté
+d) après j3Tick : |ds − Python| max 6.9e-12 (833 patineurs) ; |g6 − Python| max 0.0e+0 (83 gardiens)

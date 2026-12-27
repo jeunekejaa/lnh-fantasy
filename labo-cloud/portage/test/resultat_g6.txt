@@ -1,0 +1,2 @@
+G6 (2026020600) : 83 gardiens comparés (JS 83) ; écart max 0.00e+0
+G6 (2026020540) : 80 gardiens comparés (JS 80) ; écart max 0.00e+0

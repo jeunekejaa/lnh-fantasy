@@ -1,0 +1,2 @@
+HTML 2026020600 : JS 700 présences, Python 700, communes 700 ; vs API shiftcharts (700) : communes 700
+   xG du match : présences API 4.0895 ; présences HTML 4.0895

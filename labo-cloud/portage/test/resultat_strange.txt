@@ -1,0 +1,3 @@
+Strange : 833 patineurs comparés ; JS seulement 0 ; Python seulement 0 ; calcul 150 ms
+écart max ds (Strange) 8.88e-16 ; ds0 (formule) 0.00e+0
+variables avec écart > 1e-9 : aucune
