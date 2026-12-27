@@ -1,0 +1,32 @@
+2018 regle sur 2016 - 2017 2s
+2019 regle sur 2016 - 2018 3s
+2020 regle sur 2016 - 2019 5s
+2021 regle sur 2016 - 2020 6s
+2022 regle sur 2016 - 2021 8s
+2023 regle sur 2016 - 2022 9s
+2024 regle sur 2016 - 2023 11s
+2025 regle sur 2016 - 2024 13s
+2026 regle sur 2016 - 2025 14s
+
+reglage 2026-27 (2016-2025) vs reglage final attendu : DIFFERENT
+  K g:2 a:1 ppp:1.5(attendu 1) shp:0.25(attendu 0.5) sog:1.5 hit:1.5 blk:0.5
+  KD g:3 a:1 ppp:0.25(attendu 0.5) shp:5 sog:1.5 hit:1 blk:1
+  H g:30 a:60 ppp:0 shp:0 sog:30 hit:20 blk:60(attendu 40)
+  r 0.5 (attendu 0.5) | rh 10 (attendu 10)
+
+erreur par saison : formule app | reglage 2025 | reglage 2026 (final ; in-sample avant 2026) | final attendu
+  2016 13.333 13.15 13.148 13.149
+  2017 14.776 14.501 14.5 14.502
+  2018 13.652 13.533 13.524 13.525
+  2019 12.131 11.908 11.911 11.911
+  2020 9.268 9.132 9.133 9.129
+  2021 15.192 14.955 14.956 14.961
+  2022 14.187 13.909 13.913 13.916
+  2023 14.178 13.96 13.964 13.97
+  2024 14.033 13.583 13.585 13.585
+  2025 13.998 13.761 13.755 13.767
+  toutes 13.549 13.312 13.312 13.314
+OF9 v4 34343 lignes 2016-2025 ; 2468 lignes 2026
+OF9 mp 34343 lignes 2016-2025 ; 2468 lignes 2026
+OF9_honnete.pkl = OF9_mp
+fini 15s

@@ -1,0 +1,30 @@
+controle Strange = formule + corrections : ecart max 0.0197 | moyen 0.00034
+controle chance (propre) vs c_chance_kodo : 0.006 | confiance 0.0167
+facteur d elargissement (2018-2025) : 1.04
+ATTENTION : equation d avant-saison absente (eq_short) -> pred_fp manquant
+controle X0sh recalcule vs CSV : ecart max 0.279 | median 0.00026
+joueurs 747 | actifs 626 | pastilles {'solide': 253, 'moyen': 207, 'fragile': 166, 'blesse_ou_absent': 121} | theoriques 51 recrues 81
+                             135             188             234         362            445
+nom                Jaccob Slavin  Leon Draisaitl  Connor McDavid  Cale Makar  Cole Caufield
+n_now                         36              39              39          32             38
+E                             36              39              39          36             38
+R                             48              45              45          48             46
+strange_fp_match           1.663           5.039           5.382       3.804          2.969
+xavier_fp_match            1.555           5.116           5.374       3.864          3.002
+sh_D                       0.897           0.902           0.914       0.893          0.949
+pd_D                       0.655           0.753           0.753       0.682           0.81
+pastille                  solide          solide          solide      solide         solide
+matchs_attendus            43.04          40.571          41.144      42.861         43.657
+total_centre              71.575         204.435         221.435     163.044        129.617
+p10                       48.898         151.152         166.165     106.768         88.526
+p50                       72.073         208.141         226.321     167.786         129.77
+p90                       92.188         264.333          282.36     215.463        168.683
+part_base                  0.522           0.528            0.52       0.564          0.612
+recrue                     False           False           False       False          False
+pred_fp                      NaN             NaN             NaN         NaN            NaN
+base_v71_fp_match          1.406           4.856           5.197       3.814          3.437
+s_contexte                 0.018          -0.025           0.024      -0.137         -0.094
+s_xG                       0.014          -0.214          -0.259       -0.03          0.016
+s_chance                   0.033          -0.053           -0.09      -0.101         -0.006
+s_merite                  -0.018          -0.008          -0.001         0.0         -0.028
+s_confiance                0.118           0.104           0.124       0.114          0.067

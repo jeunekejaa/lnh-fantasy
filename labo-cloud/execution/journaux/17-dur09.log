@@ -1,0 +1,14 @@
+2016 situations 2756
+2017 situations 2862
+2018 situations 2892
+2019 situations 2771
+2020 situations 2670
+2021 situations 3045
+2022 situations 2931
+2023 situations 2948
+2024 situations 2894
+2025 situations 2940
+U 28709 | part jouee moyenne 0.783 | >= 90 % 0.488
+c = Strange v4 pour 0.799 des situations
+R_eval 2017-2025 : MAE total restant  part=1 28.929 | base 24.466 | durabilite 23.345
+T_ranges 2018-2025 : couverture brute P10-P90 0.783 (cible 80 % apres elargissement)

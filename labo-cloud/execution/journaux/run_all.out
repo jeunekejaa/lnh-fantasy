@@ -1,0 +1,81 @@
+  [ok] etape 2 deja faite (sk, tg, gl)
+  [ok] etape 3 deja faite
+== etape 4 : xg_mains (22:49:59)
+    2023 mains connues 2594
+    2024 mains connues 2701
+    2025 mains connues 2814
+    2026 mains connues 2869
+== etape 5 : xg_build (22:51:11)
+    2023 matchs 1312 erreurs 0 [] tirs 113979 buts 8086 | presences exactes: but 0.993 non-but 0.997 | sans presences 0.0 19s
+    2024 matchs 1312 erreurs 0 [] tirs 111027 buts 7901 | presences exactes: but 0.997 non-but 0.998 | sans presences 0.0 32s
+    2025 matchs 1312 erreurs 0 [] tirs 110890 buts 8086 | presences exactes: but 0.997 non-but 0.998 | sans presences 0.0 30s
+    2026 matchs 600 erreurs 0 [] tirs 49487 buts 3763 | presences exactes: but 0.998 non-but 0.998 | sans presences 0.0 16s
+== etape 6 : xg_train (22:56:09)
+    2023 113979 146s
+    2024 111027 157s
+    2025 110890 176s
+    2026 49487 197s
+  [ok] predictions par tir 2012-2026
+== etape 7 : xg_export (00:03:44)
+       COL  36        55.4
+       UTA  39        55.0
+       MIN  39        54.5
+       NJD  38        54.3
+== etape 8 : xg_pg (00:03:56)
+    2023      1312  8011.0  8085
+    2024      1312  7965.0  7898
+    2025      1312  8126.0  8086
+    2026       600  3692.0  3761
+== etape 9 : xg_eval_live (00:03:58)
+    (0.05, 0.1]    8128   0.073  0.069
+    (0.1, 0.2]     6740   0.139  0.136
+    (0.2, 0.3]     1211   0.234  0.276
+    (0.3, 1.0]      446   0.428  0.475
+  [ok] etape 10 deja faite
+== etape 11 : v71ps (00:04:01)
+    saison 2024 faite
+    saison 2025 faite
+    saison 2026 faite
+    ok
+  [ok] 11 saisons de base v7.1 par stat
+== etape 12 : strange_core (00:12:01)
+    XG v4 36811 couverture fin 1.0 ipp_car 0.8237
+    XG mp 36811 couverture fin 0.9913 ipp_car 0.8176
+    corr MP vs V4 : {'fin': np.float64(0.9617), 'onl': np.float64(0.9482), 'ipp': np.float64(0.9955), 'ipp_car': np.float64(0.9975), 'd_ipp': np.float64(0.9931), 'kluck': np.float64(0.9945), 'd_car': np.float64(0.9972)}
+    O_core 36811 lignes ; fini 22s
+== etape 13 : x0_v7ps (00:12:23)
+    OF9 v4 34343 lignes 2016-2025 ; 2468 lignes 2026
+    OF9 mp 34343 lignes 2016-2025 ; 2468 lignes 2026
+    OF9_honnete.pkl = OF9_mp
+    fini 15s
+== etape 14 : strange_eval (00:12:38)
+    2022    13.763  13.726
+    2023    13.770  13.797
+    2024    13.764  13.699
+    2025    13.741  13.760
+== etape 15 : strange_prod (00:13:33)
+      Jason Robertson    DAL     F            36             3.903            3.989                 chance Kodo -0.09 ; puis formule (K, demi-vies, role) -0.08
+       David Pastrnak    BOS     F            31             3.873            3.969                    confiance de l entraineur +0.11 ; puis chance Kodo -0.06
+        Brady Tkachuk    FLA     F            37             3.814            3.843   formule (K, demi-vies, role) -0.12 ; puis confiance de l entraineur +0.08
+           Cale Makar    COL     D            32             3.804            3.864                    confiance de l entraineur +0.11 ; puis chance Kodo -0.11
+== etape 16 : g6 (00:13:38)
+      2024 G6 16.497 K20 16.382 n=248
+      2025 G6 16.687 K20 17.194 n=247
+    2026-27 (verification, departs suivants deja joues, m >= 3) : G6 10.433 | K20 10.625 n=131
+    reglages : {"2018": {"Kb": 16000, "Ks": 40, "Kw": 40, "a": 0.5, "b": 0.5}, "2019": {"Kb": 16000, "Ks": 80, "Kw": 40, "a": 0.5, "b": 0.5}, "2020": {"Kb": 16000, "Ks": 80, "Kw": 40, "a": 0.5, "b": 0.5}, "2021": {"Kb": 16000, "Ks": 80, "Kw": 40, "a": 0.5, "b": 0.5}, "2022": {"Kb": 16000, "Ks": 80, "Kw": 40, "a": 0.75, "b": 0.5}, "2023": {"Kb": 8000, "Ks": 80, "Kw": 40, "a": 0.75, "b": 0.5}, "2024": {"Kb": 32000, "Ks": 80, "Kw": 40, "a": 1, "b": 0.5}, "2025": {"Kb": 32000, "Ks": 80, "Kw": 40, "a": 1, "b": 0.5}, "2026": {"Kb": 16000, "Ks": 80, "Kw": 40, "a": 0.75, "b": 0.25}}
+== etape 17 : dur09 (00:13:41)
+    U 28709 | part jouee moyenne 0.783 | >= 90 % 0.488
+    c = Strange v4 pour 0.799 des situations
+    R_eval 2017-2025 : MAE total restant  part=1 28.929 | base 24.466 | durabilite 23.345
+    T_ranges 2018-2025 : couverture brute P10-P90 0.783 (cible 80 % apres elargissement)
+== etape 18 : volet_calc (00:14:18)
+    s_xG                       0.014          -0.214          -0.259       -0.03          0.016
+    s_chance                   0.033          -0.053           -0.09      -0.101         -0.006
+    s_merite                  -0.018          -0.008          -0.001         0.0         -0.028
+    s_confiance                0.118           0.104           0.124       0.114          0.067
+== etape 19 : j3_D_a_dur (00:14:24)
+      P: 0.1797
+      D - B : -0.0124 [-0.0173 ; -0.0073]
+    
+    ## Controle 2018-2025 : MAE total restant base 24.015 | D (avec B3) 22.834 | D' (sans B3) 22.834
+== chaine terminee (00:14:34) ; resultats : /home/claude/lab/chaine_resultats/ , journaux : /home/claude/lab/chaine_logs/

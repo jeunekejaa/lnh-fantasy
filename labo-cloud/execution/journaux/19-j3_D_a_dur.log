@@ -1,0 +1,39 @@
+situations 2026-27 2062 {5: 729, 10: 660, 20: 516, 30: 157} | horizon moyen 23.1 matchs | part jouee 0.847 | >=90 % 0.634
+
+## A. Durabilite sur l horizon observe (P(jouer >= 90 % des matchs) ; la cible du modele est le reste de saison, d ou un decalage de niveau)
+  C: Brier 0.2529  AUC 0.600  P moy 0.468
+  B: Brier 0.2215  AUC 0.671  P moy 0.513
+  D: Brier 0.2068  AUC 0.730  P moy 0.514
+  P: Brier 0.2230  AUC 0.665  P moy 0.515
+  Brier D - B : -0.0147 [-0.0234 ; -0.0055]
+  Brier placebo - B : +0.0014 [+0.0003 ; +0.0025]
+  fragile  n= 566 P moy 0.22 | reel >=90 % 0.34 | part jouee 0.69 | rate >= 25 % 0.49
+  moyen    n= 859 P moy 0.54 | reel >=90 % 0.71 | part jouee 0.89 | rate >= 25 % 0.15
+  solide   n= 637 P moy 0.74 | reel >=90 % 0.79 | part jouee 0.93 | rate >= 25 % 0.10
+
+## B. Total de FP sur l horizon = part prevue x matchs d equipe x FP/match (|erreur| en FP)
+  1      MAE 12.873
+  pace   MAE 12.467
+  C      MAE 13.047
+  B      MAE 12.011
+  D      MAE 11.701
+  P      MAE 12.024
+  oracle MAE 8.533
+  D vs B : -0.3096 [-0.5271 ; -0.0870]
+  D vs 1 : -1.1713 [-1.6319 ; -0.7442]
+  P vs B : +0.0130 [-0.0121 ; +0.0373]
+  D vs C : -1.3461 [-1.7059 ; -0.9445]
+  n=5: D-B -0.348 | D-1 -1.874 (n=729, horizon 30)
+  n=10: D-B -0.479 | D-1 -1.062 (n=660, horizon 25)
+  n=20: D-B -0.115 | D-1 -0.512 (n=516, horizon 16)
+  n=30: D-B -0.061 | D-1 -0.539 (n=157, horizon 9)
+
+## C. Part des matchs jouee (MAE)
+  1: 0.1532
+  C: 0.2137
+  B: 0.1791
+  D: 0.1668
+  P: 0.1797
+  D - B : -0.0124 [-0.0173 ; -0.0073]
+
+## Controle 2018-2025 : MAE total restant base 24.015 | D (avec B3) 22.834 | D' (sans B3) 22.834

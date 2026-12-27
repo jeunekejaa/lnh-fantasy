@@ -1,0 +1,33 @@
+strange ridge final : lignes 27212 saisons 2018 - 2025
+xavier ridge final : lignes 27212 saisons 2018 - 2025
+strange_1625 ridge final : lignes 33886 saisons 2016 - 2025
+xavier_1625 ridge final : lignes 33886 saisons 2016 - 2025
+strange controle espace brut : ecart max 8.049116928532385e-16
+xavier controle espace brut : ecart max 6.522560269672795e-16
+
+verification 2026-27 : 1168 projections ({10: 654, 20: 514}), 654 joueurs ; erreur |FP/match| ponderee par matchs suivants ; ecart vs Xavier, IC 95 %
+  strange     0.3939  +0.0002 [-0.0043 ; +0.0043]
+  xavier      0.3937  +0.0000 [+0.0000 ; +0.0000]
+  X0h         0.4046  +0.0108 [+0.0051 ; +0.0161]
+  X0sh        0.3953  +0.0016 [-0.0019 ; +0.0052]
+  strange_pl  0.4013  +0.0076 [+0.0020 ; +0.0133]
+
+projections courantes : 833 patineurs ; 0 sans base v7.1
+ATTENTION : pas de statuts ESPN (raw/espn_injuries.json) ; blessure deduite des matchs d equipe manques seulement
+747 patineurs (>= 5 matchs) ; 626 actifs | ecart Strange - Xavier moyen -0.015 | corr 0.9952
+              nom equipe poste  matchs_joues  strange_fp_match  xavier_fp_match                                                                 explication
+   Connor McDavid    EDM     F            39             5.382            5.374                    confiance de l entraineur +0.12 ; puis chance Kodo -0.10
+   Leon Draisaitl    EDM     F            39             5.039            5.116   formule (K, demi-vies, role) -0.17 ; puis confiance de l entraineur +0.10
+Macklin Celebrini    SJS     F            38             4.593            4.625                    confiance de l entraineur +0.11 ; puis chance Kodo -0.08
+ Nathan MacKinnon    COL     F            21             4.456            4.618                 formule (K, demi-vies, role) -0.10 ; puis chance Kodo -0.06
+  Nikita Kucherov    TBL     F            30             4.409            4.429 contexte (niveau, n, poste) -0.19 ; puis formule (K, demi-vies, role) +0.11
+  Kirill Kaprizov    MIN     F            36             4.037            4.110                 formule (K, demi-vies, role) -0.20 ; puis chance Kodo -0.13
+  Cutter Gauthier    ANA     F            38             4.032            3.966 formule (K, demi-vies, role) -0.30 ; puis contexte (niveau, n, poste) +0.15
+      Jack Hughes    NJD     F            38             4.024            4.090                    chance Kodo -0.13 ; puis confiance de l entraineur +0.10
+      Kyle Connor    WPG     F            39             4.008            4.054   formule (K, demi-vies, role) -0.23 ; puis confiance de l entraineur +0.11
+       Matt Boldy    MIN     F            39             3.933            3.912                  confiance de l entraineur +0.12 ; puis xG (fin, onl) -0.04
+  Auston Matthews    TOR     F            39             3.904            3.926    confiance de l entraineur +0.13 ; puis contexte (niveau, n, poste) -0.07
+  Jason Robertson    DAL     F            36             3.903            3.989                 chance Kodo -0.09 ; puis formule (K, demi-vies, role) -0.08
+   David Pastrnak    BOS     F            31             3.873            3.969                    confiance de l entraineur +0.11 ; puis chance Kodo -0.06
+    Brady Tkachuk    FLA     F            37             3.814            3.843   formule (K, demi-vies, role) -0.12 ; puis confiance de l entraineur +0.08
+       Cale Makar    COL     D            32             3.804            3.864                    confiance de l entraineur +0.11 ; puis chance Kodo -0.11

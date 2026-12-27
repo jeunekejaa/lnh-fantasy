@@ -5,6 +5,9 @@ from bisect import bisect_left
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, pandas as pd
 from paths import LAB, OUT
+from sitlib import fix_codes
+# matchs dont le situationCode du play-by-play est grossierement faux (surtout 2019-20) : situation reconstruite a partir des presences (execution/arbitre_sit.py)
+WHOLE=set(json.load(open(OUT/'situation_corrigee.json'))) if (OUT/'situation_corrigee.json').exists() else set()
 SHOT={'shot-on-goal','missed-shot','goal'}
 SKIP={'stoppage','period-start','period-end','game-end','delayed-penalty','shootout-complete','game-official','early-intermission-start','early-intermission-end'}
 sec=lambda s:int(s[:-3])*60+int(s[-2:])
@@ -33,9 +36,10 @@ def parse(f):
         a,b,i=AR[t_]
         if not len(a): return []
         return [(t-a[j],i[j]) for j in np.flatnonzero((a<t)&(b>=t))]
+    FX=fix_codes(d,True)[0] if gid in WHOLE else {}
     rows=[]; hist=[]; hs=as_=0; lastfo=0; fozone=0; code0=None; tcode=0; lastN={H:0,A:0}; sa_t={H:[],A:[]}; att={H:[],A:[]}; segs=[]; tprev=0
     for e in plays:
-        pdn=e['periodDescriptor']['number']; t=(pdn-1)*1200+sec(e['timeInPeriod']); k=e['typeDescKey']; q=e.get('details') or {}; k='tir-court' if k=='missed-shot' and q.get('reason')=='short' else k; o=q.get('eventOwnerTeamId'); x,y=q.get('xCoord'),q.get('yCoord'); c=str(e.get('situationCode') or '').zfill(4)
+        pdn=e['periodDescriptor']['number']; t=(pdn-1)*1200+sec(e['timeInPeriod']); k=e['typeDescKey']; q=e.get('details') or {}; k='tir-court' if k=='missed-shot' and q.get('reason')=='short' else k; o=q.get('eventOwnerTeamId'); x,y=q.get('xCoord'),q.get('yCoord'); c=str(FX.get(e.get('eventId')) or e.get('situationCode') or '').zfill(4)
         if c!='0000' and len(c)==4:
             if t>tprev: segs.append((tprev,t,c)); tprev=t
             if c!=code0: code0=c; tcode=hist[-1]['t'] if hist else t

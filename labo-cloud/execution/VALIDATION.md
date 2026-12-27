@@ -1,0 +1,91 @@
+# Validation de la chaîne reconstruite (exécution du 26-27 déc. 2026)
+
+Chaîne complète `run_all.sh 2 99` lancée le 26 déc. à 22 h 49, terminée le 27 déc. à 0 h 14, sans erreur. Elle a tourné sur les vraies données (matchs jusqu'au 22 déc. 2026).
+- Journaux : `journaux/` (copie de `lab/chaine_logs/`).
+- Résultats bruts : `sorties/strange_eval.txt`, `sorties/g6.txt`.
+
+## Tableau : référence vs reconstruit
+
+| # | Quoi | Référence | Reconstruit | Verdict |
+|---|---|---|---|---|
+| 9 | xG V4 vs MoneyPuck 2026-27, log loss, tous les tirs | −3,3 × 10⁻³ | **−3,31 × 10⁻³** [−4,41 ; −2,13] | ✅ identique |
+| 9 | idem, 5 contre 5 | −2,3 à −2,5 × 10⁻³ | **−2,60 × 10⁻³** [−3,86 ; −1,43] (AUC 0,802 contre 0,791) | ✅ (écart de 0,1 × 10⁻³) |
+| 14 | Formule app seule, 2018-2025 | 14,764 | 13,423 | ⚠️ niveau plus bas de 9,1 % (voir A) |
+| 14 | Xavier + xG (MP) | 14,621 | 13,297 | ⚠️ même facteur 0,909 |
+| 14 | Strange MP / V4 | 14,452 / 14,442 | 13,144 / 13,131 | ⚠️ même facteur ; ✅ égalité V4 = MP (V4 − MP −0,013 [−0,032 ; +0,005]) |
+| 14 | Strange / app (rapport) | 0,9789 | 0,9792 | ✅ |
+| 14 | Xavier / app (rapport) | 0,9903 | 0,9906 | ✅ |
+| 14 | Strange − Xavier | −0,169 [−0,229 ; −0,107], 7/8 | −0,153 [−0,209 ; −0,103], 6/8 (MP) ; −0,148 [−0,204 ; −0,097], 6/8 (V4) | ✅ en relatif (−1,15 % contre −1,16 %) ; une saison de moins gagnée |
+| 13 | Réglage final Strange 2026-27 | K att. ppp 1, shp 0,5 ; KD ppp 0,5 ; H blk 40 | K att. ppp 1,5, shp 0,25 ; KD ppp 0,25 ; H blk 60. Le reste est identique (r 0,5, rh 10) | ✅ effet nul : 13,312 contre 13,314 avec le réglage attendu |
+| 15 | Vérification 2026-27 (1 168 projections) | Strange 0,3956 · Xavier 0,3950 · app 0,4042 | 1 168 projections · Strange 0,3939 · Xavier 0,3937 · app 0,4046 | ✅ |
+| 16 | G6 vs K20 (gardiens) | 17,672 vs 19,012 (−7 %) | 15,262 vs 15,698 (−2,8 %), −0,436 [−0,936 ; +0,033], 6/8 | ❌ l'ordre tient, mais l'écart est 2,5 fois plus petit (voir B) |
+| 17 | Durabilité : total de FP restant, durabilité − base | −1,0 [−1,2 ; −0,8], 8/8 | **−1,18** [−1,39 ; −0,98], 8/8 (MAE 24,02 → 22,83) | ✅ un peu plus fort |
+| 19 | Durabilité 2026-27 | −0,27 FP ; Brier −0,015 | −0,31 FP [−0,53 ; −0,09] ; Brier −0,0147 | ✅ |
+| 17-18 | Fourchettes P10-P90 | 82 % de couverture, 70 FP de large | Chronologique 2019-2025 : **81,9 %**, 77 FP de large. Brut 78,3 % ; facteur final 1,04 | ✅ |
+
+## A. Patineurs : niveau plus bas de 9 %, structure identique
+
+Formule app, Xavier et Strange sont tous plus bas du même facteur, 0,909. Les rapports entre méthodes sont retrouvés à 3 × 10⁻⁴ près. Le classement Strange < Xavier < app est donc intact.
+
+La vérification 2026-27 retombe exactement sur la référence : mêmes 1 168 projections, mêmes erreurs à 0,002 près.
+
+La différence vient donc de l'univers des situations historiques (27 212 lignes, 2018-2025), pas des méthodes.
+- Exemple : en gardant seulement les situations avec 10 matchs suivants ou plus (m ≥ 10), on obtient 14,659 / 14,510 / 14,344, avec les mêmes rapports.
+- Le filtre d'origine est perdu : il était dans `kodo12/P.pkl` et dans `x0_v7ps.py`, absents des scripts récupérés.
+
+Je n'ai pas ajusté la chaîne pour coller au chiffre : ce serait choisir un filtre au hasard. Tous les verdicts relatifs restent valides.
+
+## B. G6 : non retrouvé (pièce reconstituée de mémoire)
+
+Variantes essayées, toutes dans `scripts/g6_var.py` :
+- coupes 5/10/20/30(/50) ;
+- prior de K20 : la ligue seule ou l'historique ramené vers la ligue ;
+- situations au n-ième match **d'équipe** au lieu du n-ième départ ;
+- cumuls du gardien au lieu de ceux de l'équipe (kk, c_tsa, c_tw) ;
+- FP par match joué au lieu de par départ.
+
+Aucune ne redonne 17,7 / 19,0 ni −7 %. Le niveau reste entre 14,6 et 16,0, et G6 bat K20 de 2,5 à 4 % dans 6 ou 7 saisons sur 8.
+
+La définition la plus probable de l'écart perdu est celle de K20 : la « version simple re-réglée » de l'app. Elle n'a pas pu être reconstituée.
+
+Conclusion : G6 reste meilleur que K20, mais l'ampleur (−7 %) n'est **pas confirmée**. Il faut retrouver le script d'origine du 22-25 déc. sur l'ordi d'Ulysse, ou rejuger G6 avec la définition actuelle.
+
+## C. Situation de jeu faussée dans le play-by-play (correction appliquée dans `xg_v4/build.py`)
+
+Le critère « situationCode figé » de l'inventaire ne trouve **aucun** match dans les données actuelles. Les codes faux ne sont pas figés : ils sont incohérents. Exemple : 2019020144, 1451 à la mise au jeu de 0:00, un but officiellement à 5 contre 5 codé 1451.
+
+Méthode :
+1. `scan_sit.py` reconstruit la situation de chaque tir à partir des présences : médiane des comptes sur ±3 s, et 6 patineurs avec un gardien ramenés à 5.
+2. Il la compare au play-by-play : accord habituel 99 %.
+3. `arbitre_sit.py` tranche avec les pénalités en cours. Un match est déclaré grossièrement faux quand les présences expliquent les avantages numériques bien mieux que le play-by-play : au moins 5 désaccords en faveur des présences, et au moins 3 fois plus que l'inverse.
+4. Ces **127 matchs** reprennent la situation des présences pour tous leurs événements : 108 en 2019-20, 11 en 2020-21, 6 en 2010-11, 1 en 2018-19, 1 en 2022-23. Liste : `sorties/situation_corrigee.json`.
+
+Contrôle indépendant : la force officielle des buts (`nhl_landing`).
+
+| Saison | Matchs corrigés | Buts concordants avant | Après |
+|---|---|---|---|
+| 2019-20 | 108 | 95,32 % | **98,48 %** |
+| 2020-21 | 11 | 98,97 % | 99,11 % |
+| 2010-11 | 6 | 98,75 % | 98,77 % |
+| Autres saisons | 0-1 | 98,7-99,4 % | inchangé |
+
+Une correction événement par événement (même règle des pénalités, appliquée à tous les matchs) a été essayée puis **rejetée** : la concordance tombait de 99,1 à 98,6 %. Je n'ai pas corrigé les buts seuls avec la force officielle : seuls les buts auraient eu une étiquette juste, ce qui crée une fuite dans l'entraînement du xG.
+
+En 2010-11 et 2011-12, les désaccords annoncés (17 et 24 matchs) sont des buts isolés mal codés : 1 but par match, par exemple un code d'avantage numérique resté actif après une majeure. Je les ai laissés tels quels : un ou deux tirs par match, et ces saisons ne servent pas à l'entraînement du V4 (2014+).
+
+## D. Autres constats
+- `fetch_careers.py` relancé : 0 joueur de sk.pkl absent de careers.json (2 870 / 3 244 déjà présents).
+- `games.pkl` (idea4.py) : aucune étape de la chaîne ne le lit, donc il n'a pas été refait.
+- **Performance** : xG et v71ps lancés en même temps ont pris environ 50 fois plus de temps. Les fils OpenMP de LightGBM et de scikit-learn se gênent sur 2 cœurs. Seuls, l'entraînement xG a pris 1 h 07 et v71ps 10 min. Ne jamais lancer deux calculs à arbres en parallèle sur cette machine.
+- Étape 18 : « équation d'avant-saison absente (eq_short) → pred_fp manquant ». C'est une entrée facultative que la chaîne ne produit pas ; la colonne est vide dans le volet.
+- Étape 15 : pas de statuts ESPN (`raw/espn_injuries.json`). La blessure est déduite des matchs d'équipe manqués.
+
+## Fichiers (`execution/`)
+- `sorties/projections_2026-27.csv` : 833 patineurs, Strange V4 et Xavier.
+- `sorties/strange_prod_constantes.json`, `ridge_prod.pkl`, `x0_prod.pkl` : constantes du ridge et réglage de production.
+- `sorties/volet_2026-27.csv` : volet fantasy des cartes, avec fourchettes.
+- `sorties/g6_reglages.json`.
+- `sorties/joueurs.csv`, `gardiens.csv`, `equipes.csv` : tables xG V4.
+- `sorties/situation_corrigee.json`, `arbitrage_situation.csv`.
+- `scripts/` : scripts de détection, de correction, de validation et variantes de G6.
+- La chaîne modifiée est dans `chaine/xg_v4/build.py` et `sitlib.py`, recopiés depuis `/home/claude/scripts/chaine/`.

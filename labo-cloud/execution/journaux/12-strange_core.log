@@ -1,0 +1,16 @@
+sources xG presentes : ['v4', 'mp'] | P 710932 lignes, saisons 2010 - 2026
+2016 situations 3322 {5: 785, 10: 736, 20: 664, 30: 616, 50: 521} | sans base v7.1 0 3s
+2017 situations 3435 {5: 811, 10: 759, 20: 691, 30: 639, 50: 535} | sans base v7.1 0 5s
+2018 situations 3472 {5: 823, 10: 767, 20: 699, 30: 643, 50: 540} | sans base v7.1 0 7s
+2019 situations 3287 {5: 798, 10: 736, 20: 670, 30: 606, 50: 477} | sans base v7.1 0 9s
+2020 situations 3062 {5: 813, 10: 728, 20: 643, 30: 573, 50: 305} | sans base v7.1 0 11s
+2021 situations 3644 {5: 890, 10: 808, 20: 723, 30: 668, 50: 555} | sans base v7.1 0 13s
+2022 situations 3534 {5: 844, 10: 774, 20: 696, 30: 658, 50: 562} | sans base v7.1 0 15s
+2023 situations 3537 {5: 822, 10: 772, 20: 721, 30: 670, 50: 552} | sans base v7.1 0 17s
+2024 situations 3502 {5: 831, 10: 761, 20: 698, 30: 655, 50: 557} | sans base v7.1 0 19s
+2025 situations 3548 {5: 828, 10: 778, 20: 715, 30: 660, 50: 567} | sans base v7.1 0 20s
+2026 situations 2468 {5: 747, 10: 694, 20: 588, 30: 439} | sans base v7.1 0 22s
+XG v4 36811 couverture fin 1.0 ipp_car 0.8237
+XG mp 36811 couverture fin 0.9913 ipp_car 0.8176
+corr MP vs V4 : {'fin': np.float64(0.9617), 'onl': np.float64(0.9482), 'ipp': np.float64(0.9955), 'ipp_car': np.float64(0.9975), 'd_ipp': np.float64(0.9931), 'kluck': np.float64(0.9945), 'd_car': np.float64(0.9972)}
+O_core 36811 lignes ; fini 22s
