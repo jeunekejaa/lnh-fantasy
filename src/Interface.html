@@ -3305,7 +3305,10 @@ function dlvCache(d) {
   return DLV.days[d] || (DLV.days[d] = { s: new Map(), g: new Map(), n: new Map() });
 }
 // meilleur alignement d'un soir : F, D, UTIL, G (gardien = FP/départ × part des départs)
-function dayLineup(players, d) {
+// tri décroissant par valeur, STABLE (égalités : ordre de départ) — même résultat que .sort((a, b) => b.x - a.x) de V8 (stable aussi)
+// pour ces petites listes (valeurs > 0, jamais NaN), sans appel de fonction par comparaison
+function dlSort(a) { for (let i = 1; i < a.length; i++) { const c = a[i]; let j = i - 1; while (j >= 0 && a[j].x < c.x) { a[j + 1] = a[j]; j--; } a[j + 1] = c; } return a; }
+function dayCore(players, d) {
   // valeur d'un joueur ce soir : même formule qu'avant, mais gardée en mémoire (par joueur et par soir) au lieu d'être recalculée
   // à chaque comparaison des tris — le plan de la semaine appelle dayLineup des dizaines de milliers de fois. Voir dlvCache().
   // Les tris comparent exactement les mêmes nombres dans le même ordre de départ : même alignement, même total (mêmes additions, même ordre).
@@ -3313,22 +3316,24 @@ function dayLineup(players, d) {
   const v = p => { let x = S.get(p); if (x === undefined) { x = (p.model || 0) * avail(p, d) * oppMult(p, d) * gameFrac(p, d); S.set(p, x); } return x; };
   const pn = p => { let x = N.get(p); if (x === undefined) { x = playsNow(p, d); N.set(p, x); } return x; };
   const gv = p => { const k = p._ov && p._ov.start || ''; let c = VC.g.get(p); if (!c || c.k !== k) { c = { k: k, x: goalieEV(p, d) * avail(p, d) * gameFrac(p, d) }; VC.g.set(p, c); } return c.x; };
-  const F = [], Dd = [], Gs = [], by = (a, b) => b.x - a.x;
+  const F = [], Dd = [], Gs = [];
   for (let i = 0; i < players.length; i++) {
     const p = players[i];
     if (p.grp !== 'G') { if (v(p) > 0 && pn(p)) { if (p.grp === 'F') F.push({ p: p, x: v(p) }); else if (p.grp === 'D') Dd.push({ p: p, x: v(p) }); } }
     else if (gv(p) > 0 && pn(p)) Gs.push({ p: p, x: gv(p) });
   }
-  F.sort(by); Dd.sort(by);
-  const util = F.slice(L.F).concat(Dd.slice(L.D)).sort(by).slice(0, L.UTIL);
-  const st = F.slice(0, L.F).concat(Dd.slice(0, L.D), util), G = Gs.sort(by).slice(0, L.G);
-  let fs = 0; for (let i = 0; i < st.length; i++) fs += st[i].x;
-  let fg = 0; for (let i = 0; i < G.length; i++) fg += G[i].x;
-  return { fp: fs + fg, starters: st.map(o => o.p), goalies: G.map(o => o.p),
-           free: { F: Math.max(0, L.F - Math.min(L.F, F.length)), D: Math.max(0, L.D - Math.min(L.D, Dd.length)),
-                   U: Math.max(0, L.UTIL - util.length), G: Math.max(0, L.G - G.length) } };
+  dlSort(F); dlSort(Dd);
+  const util = dlSort(F.slice(L.F).concat(Dd.slice(L.D))).slice(0, L.UTIL);
+  return { L: L, F: F, Dd: Dd, util: util, st: F.slice(0, L.F).concat(Dd.slice(0, L.D), util), G: dlSort(Gs).slice(0, L.G) };
 }
-const planFp = (players, days) => days.reduce((t, d) => t + dayLineup(players, d).fp, 0);
+const dayFpOf = c => { let fs = 0; for (let i = 0; i < c.st.length; i++) fs += c.st[i].x; let fg = 0; for (let i = 0; i < c.G.length; i++) fg += c.G[i].x; return fs + fg; };
+function dayLineup(players, d) {
+  const c = dayCore(players, d), L = c.L;
+  return { fp: dayFpOf(c), starters: c.st.map(o => o.p), goalies: c.G.map(o => o.p),
+           free: { F: Math.max(0, L.F - Math.min(L.F, c.F.length)), D: Math.max(0, L.D - Math.min(L.D, c.Dd.length)),
+                   U: Math.max(0, L.UTIL - c.util.length), G: Math.max(0, L.G - c.G.length) } };
+}
+const planFp = (players, days) => days.reduce((t, d) => t + dayFpOf(dayCore(players, d)), 0);
 // comparaison à long terme affichée sous un ajout : valeur pour TON alignement (gardiens et patineurs sur la même échelle :
 // FP par match de son équipe, places d'alignement comprises)
 let LTC = null, LTCK = null;
