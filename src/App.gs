@@ -134,6 +134,8 @@ function getAppData() {
 // Données compressées (gzip, base64) : ~5 fois moins lourdes à transférer, et gardées en mémoire (cache) 6 h
 // pour éviter de relire la feuille à chaque ouverture de l'app
 let LAST_JSON = null;
+let WARM_ = false;        // VITESSE : vrai pendant le préchauffage (Vitesse.gs) — les fonctions ignorent leur cache et le réécrivent
+let FROM_APP_ = false;    // VITESSE : vrai pendant un clic sur « Mettre à jour » (refreshLocked_)
 const SNAP_PART = 90000;
 function snapPut_(json, z) {
   try {
@@ -194,8 +196,8 @@ function refreshFromApp() { refreshLocked_(true); return getAppData(); }
 function refreshLocked_(wait) {
   const L = LockService.getScriptLock();
   if (!L.tryLock(wait ? 300000 : 2000)) return JSON.stringify({ ok: false, err: 'Une mise à jour est déjà en cours.' });
-  RUN_HELD = true;
-  try { updateData(); } finally { RUN_HELD = false; L.releaseLock(); }
+  RUN_HELD = true; FROM_APP_ = true;
+  try { updateData(); } finally { RUN_HELD = false; FROM_APP_ = false; L.releaseLock(); }
   return codeStatus_();
 }
 
@@ -212,7 +214,7 @@ function moneyPuck_(ss) {
   const today = ymd_(new Date());
   const NC = 14;
   const age = Date.now() - (+sh.getRange('B1').getValue() || 0);                     // relu au plus toutes les 3 h
-  if (String(sh.getRange('A1').getDisplayValue()) === today && age < 3 * 3600000 && sh.getLastRow() > 2 && sh.getLastColumn() >= NC) {   // texte : évite que Sheets en fasse une date
+  if (!WARM_ && String(sh.getRange('A1').getDisplayValue()) === today && age < 3 * 3600000 && sh.getLastRow() > 2 && sh.getLastColumn() >= NC) {   // texte : évite que Sheets en fasse une date
     const map = {};
     sh.getRange(3, 1, sh.getLastRow() - 2, NC).getValues().forEach(r => {
       map[r[0]] = { gp: r[1], toi: r[2], ixg: r[3], onxg: r[4], ong: r[5], pptoi: r[6], gxg: r[7], gga: r[8],
@@ -1103,7 +1105,7 @@ function weekStats_(weekEnd) {
 }
 // Force des équipes LNH (classement) : buts pour / contre par match → chances de victoire d'un match (gardiens)
 function teamStrength_() {
-  const cache = CacheService.getScriptCache(), hit = cache.get('TSTR');
+  const cache = CacheService.getScriptCache(), hit = WARM_ ? null : cache.get('TSTR');
   if (hit) return JSON.parse(hit);
   const r = UrlFetchApp.fetch(`${WEB}/standings/now`, { muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) return null;
@@ -1163,7 +1165,7 @@ let INJ = null;
 const addDays_ = (d, n) => ymd_(new Date(new Date(d + 'T12:00:00Z').getTime() + n * 86400000));
 const dayDiff_ = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);
 function injuries_() {
-  const cache = CacheService.getScriptCache(), hit = cache.get('INJ2');
+  const cache = CacheService.getScriptCache(), hit = WARM_ ? null : cache.get('INJ2');
   if (hit) return JSON.parse(hit);
   // site.web.api : site.api refuse les serveurs de Google (403)
   let r = UrlFetchApp.fetch('https://site.web.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries', { muteHttpExceptions: true });
@@ -1288,7 +1290,7 @@ function mpGames_(games) {
 // même s'il n'a pas encore joué pour sa nouvelle équipe. Gardé 1 h. { id: { idLNH: 'ABC' }, nom: { nomnormalisé: 'ABC' } }
 const NHL_TEAMS = ['ANA','BOS','BUF','CGY','CAR','CHI','COL','CBJ','DAL','DET','EDM','FLA','LAK','MIN','MTL','NSH','NJD','NYI','NYR','OTT','PHI','PIT','SJS','SEA','STL','TBL','TOR','UTA','VAN','VGK','WSH','WPG'];
 function currentTeams_() {
-  const cache = CacheService.getScriptCache(), hit = cache.get('CUR_TEAMS');
+  const cache = CacheService.getScriptCache(), hit = WARM_ ? null : cache.get('CUR_TEAMS');
   if (hit) return JSON.parse(hit);
   const res = UrlFetchApp.fetchAll(NHL_TEAMS.map(t => ({ url: `${WEB}/roster/${t}/current`, muteHttpExceptions: true })));
   const out = { id: {}, nom: {} };
@@ -1373,7 +1375,7 @@ function oppAdjust_() {
   const raw = PropertiesService.getDocumentProperties().getProperty('BT_MATCHUP');
   const B = raw ? JSON.parse(raw) : null;
   if (!B || !B.coef || !Object.keys(B.coef).length) return null;
-  const cache = CacheService.getScriptCache(), hit = cache.get('OPP_ADJ2');
+  const cache = CacheService.getScriptCache(), hit = WARM_ ? null : cache.get('OPP_ADJ2');
   if (hit) return JSON.parse(hit);
   const res = UrlFetchApp.fetchAll([
     { url: nhlStatsUrl_('team/summary', { season: CONFIG.SEASON }), muteHttpExceptions: true },
@@ -1475,7 +1477,8 @@ function iceRoles_() {
   const want = {};
   Object.keys(byTeam).forEach(t => byTeam[t].sort((a, b) => b - a).forEach(id => { want[id] = true; }));   // toute la saison (compagnons de trio)
   const sh = hiddenSheet_(ss, ICE.SHEET), store = {};
-  if (sh.getLastRow()) sh.getRange(1, 1, sh.getLastRow(), 2).getValues().forEach(r => { if (r[0]) { try { store[+r[0]] = JSON.parse(r[1]); } catch (e) {} } });
+  const raw = sh.getLastRow() ? sh.getRange(1, 1, sh.getLastRow(), 2).getValues() : [];   // VITESSE : gardé pour éviter une réécriture identique
+  raw.forEach(r => { if (r[0]) { try { store[+r[0]] = JSON.parse(r[1]); } catch (e) {} } });
   // un match dont les présences sont incomplètes (feuille de la LNH pas encore finie au moment de la lecture) est relu,
   // au plus ICE.TRIES fois ; en attendant, il n'entre dans aucun calcul
   const todo = Object.keys(want).map(Number).filter(id => !store[id] || (!iceOk_(store[id]) && (store[id].tries || 0) < ICE.TRIES)).sort((a, b) => b - a).slice(0, ICE.MAX_NEW);
@@ -1493,8 +1496,10 @@ function iceRoles_() {
   }
   // on ne garde que les matchs voulus
   const keep = Object.keys(want).filter(id => store[id]);
-  sh.clearContents();
-  if (keep.length) sh.getRange(1, 1, keep.length, 2).setValues(keep.map(id => [+id, JSON.stringify(store[id])]));
+  const rows = keep.map(id => [+id, JSON.stringify(store[id])]);
+  // VITESSE : la feuille contient déjà exactement ces lignes (rien de lu, rien d'écarté) → on ne la réécrit pas
+  const same = rows.length === raw.length && rows.every((r, i) => r[0] === raw[i][0] && r[1] === raw[i][1]);
+  if (!same) { sh.clearContents(); if (keep.length) sh.getRange(1, 1, keep.length, 2).setValues(rows); }
   ICE_STORE = {}; keep.forEach(id => { if (iceOk_(store[id])) ICE_STORE[id] = store[id]; });
   // par équipe : 3 derniers matchs vs 3 d'avant
   const out = {}, names = {}, goalie = {};
@@ -1776,8 +1781,8 @@ function myMoves_(teamsOut, waivers) {
 // % d'arrêts attendu de la ligue pour le reste de la saison (gardé 12 h)
 let LSV = null;
 function leagueSv_() {
-  if (LSV) return LSV;
-  const cache = CacheService.getScriptCache(), hit = cache.get('LSV');
+  if (LSV && !WARM_) return LSV;
+  const cache = CacheService.getScriptCache(), hit = WARM_ ? null : cache.get('LSV');
   if (hit) { try { LSV = JSON.parse(hit); return LSV; } catch (e) { /* on refait */ } }
   try {
     const cur = String(CONFIG.SEASON), prev = String(+cur.slice(0, 4) - 1) + String(+cur.slice(4) - 1);
@@ -1796,7 +1801,7 @@ function leagueSv_() {
 //   sv : nom normalisé → % d'arrêts ramené (3 saisons passées, poids 1 ; 0,6 ; 0,35, + cette saison ; K = 3000 tirs vers la ligue − 0,006)
 //   t  : abréviation → [buts pour/match saison passée, buts contre/match saison passée, tirs pour, tirs contre, matchs cette saison]
 function gameModel_() {
-  const cache = CacheService.getScriptCache(), hit = cache.get('GMODEL2');
+  const cache = CacheService.getScriptCache(), hit = WARM_ ? null : cache.get('GMODEL2');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* on refait */ } }
   const cur = +String(CONFIG.SEASON).slice(0, 4), sid = y => `${y}${y + 1}`;
   const B = 'https://api.nhle.com/stats/rest/en';
@@ -1830,7 +1835,7 @@ function gameModel_() {
   return out;
 }
 function espnOwnership_() {
-  const cache = CacheService.getScriptCache(), hit = cache.get('OWN3');
+  const cache = CacheService.getScriptCache(), hit = WARM_ ? null : cache.get('OWN3');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* on refait */ } }
   const filt = JSON.stringify({ players: { filterStatus: { value: ['FREEAGENT', 'WAIVERS'] }, limit: 400, sortPercOwned: { sortPriority: 1, sortAsc: false } } });
   const r = UrlFetchApp.fetch(`https://${ESPN_HOSTS[0]}/apis/v3/games/fhl/seasons/${CONFIG.ESPN_SEASON}/segments/0/leagues/${CONFIG.ESPN_LEAGUE_ID}?view=kona_player_info`,
@@ -1850,7 +1855,7 @@ function espnOwnership_() {
 // les tirs bloqués), et il améliore la prédiction de chaque match 13 saisons sur 13. Modèle : stat d'une équipe dans un match
 // = moyenne × force de l'équipe × facteur de l'aréna (10 itérations), sur la saison passée + la saison en cours (comptée double).
 function arenaFactors_() {
-  const cache = CacheService.getScriptCache(), hit = cache.get('ARENA2');
+  const cache = CacheService.getScriptCache(), hit = WARM_ ? null : cache.get('ARENA2');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* on refait */ } }
   const seasons = [String(CONFIG.SEASON), pjPrev_(String(CONFIG.SEASON), 1)];
   const res = seasons.map(s => ({ data: nhlStatsAll_('team/realtime', { season: s, game: true, gameType: 2, sort: ['gameId', 'teamId'] }) })), rows = [];
@@ -1884,7 +1889,7 @@ function arenaFactors_() {
 // d'avantages numériques (14 saisons sur 14) ; prédire les buts en AN avec ce facteur^0,5 fait mieux 10 saisons sur 14.
 // Facteur = pénalités prises par match (saison en cours, ramenée vers la moyenne avec 20 matchs) ÷ moyenne de la ligue.
 function penFactors_() {
-  const cache = CacheService.getScriptCache(), hit = cache.get('PEN1');
+  const cache = CacheService.getScriptCache(), hit = WARM_ ? null : cache.get('PEN1');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* on refait */ } }
   const L = nhlStatsAll_('team/penalties', { season: CONFIG.SEASON, gameType: 2 });
   const names = {}; Object.keys(DFO_SLUG).forEach(ab => { names[DFO_SLUG[ab]] = ab; });
@@ -2018,7 +2023,7 @@ function dfoLines_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = hiddenSheet_(ss, 'DFO Trios');
   let st = { at: 0, cur: {}, log: [] };
   try { const v = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), 1).getValues().map(r => r[0]).join(''); if (v) st = JSON.parse(v); } catch (e) { /* vide */ }
-  if (Date.now() - (st.at || 0) < 3 * 3600 * 1000) return st;
+  if (!WARM_ && Date.now() - (st.at || 0) < 3 * 3600 * 1000) return st;
   const UA = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept': 'text/html' };
   const T = Object.keys(DFO_SLUG), today = Utilities.formatDate(new Date(), CONFIG.TZ || 'America/Toronto', 'yyyy-MM-dd');
   const rank = g => g ? (g[0] === 'f' ? +g[1] : g[0] === 'd' ? +g[1] : 9) : 9;
@@ -2155,7 +2160,7 @@ function saveOdds(list) {          // appelée par l'app
   return JSON.stringify(clean);
 }
 function rookies_() {
-  const cache = CacheService.getScriptCache(), hit = cache.get('ROOKIES');
+  const cache = CacheService.getScriptCache(), hit = WARM_ ? null : cache.get('ROOKIES');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* on refait */ } }
   try {
     const ids = [];

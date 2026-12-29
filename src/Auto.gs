@@ -21,6 +21,11 @@ function autoItems_() {
     need: st => !st.cartes || st.cartes !== sha() || !SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CARTES.SHEET),
     run: () => { const x = cartesImporter(true); return { v: sha(), msg: x.skip ? 'cartes déjà à jour (' + x.fait + ')' : x.joueurs + ' cartes importées (' + x.fait + ')' }; },
     off: () => 'import automatique des cartes arrêté (onglet gardé)' });
+  if (typeof warmCaches === 'function') L.push({ f: 'prechauffage',
+    need: st => st.prechauffage !== 'w1', check: () => autoHasTrigger_('warmCaches'),
+    run: () => { autoDropTriggers_('warmCaches'); ScriptApp.newTrigger('warmCaches').timeBased().everyMinutes(WARM.EVERY_MIN).create();
+      return { v: 'w1', msg: 'déclencheur warmCaches installé (toutes les ' + WARM.EVERY_MIN + ' min)' }; },
+    off: () => { warmUninstall(); return 'préchauffage retiré (le bouton refait tout lui-même, comme avant)'; } });
   return L;
 }
 

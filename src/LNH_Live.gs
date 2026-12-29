@@ -160,7 +160,9 @@ function run_() {
   const teamNames = [];
   // toutes les lectures d'abord, puis toutes les écritures : une lecture après une écriture force Google à
   // recalculer les formules du classeur, à chaque feuille
-  const pre = teamSheets_(ss).map(sh => { M_('Lecture ' + sh.getName()); return [sh, sh.getRange(`B2:I${CONFIG.LAST_ROW}`).getValues()]; });
+  const pre = teamSheets_(ss).map(sh => { M_('Lecture ' + sh.getName()); const v = sh.getRange(`A1:I${CONFIG.LAST_ROW}`).getValues();   // VITESSE : en-tête revérifié dans la même lecture
+    if (!teamHead_(v[0])) { teamNotTeam_(sh); return null; }
+    return [sh, v.slice(1).map(r => r.slice(1))]; }).filter(x => x);
   pre.forEach(([sh, vals]) => { M_('Écriture ' + sh.getName()); teams.push(updateTeamSheet_(sh, index, aliases, vals)); teamNames.push(sh.getName()); });
   PropertiesService.getDocumentProperties().setProperty('TEAM_SHEETS', JSON.stringify(teamNames));
   M_('Leaderboard');
@@ -170,10 +172,13 @@ function run_() {
   try { if (typeof buildAppSnapshot_ === 'function') buildAppSnapshot_(ss, teams, players, index, aliases); }
   catch (e) { console.log('App : ' + e.message); WARN.push('App : ' + e.message); }
   M_('Nouvelles du jour');
-  maybeDailyNews_(ss);
-  try { archiveInjuries_(ss, false); } catch (e) { console.log('Archive blessures : ' + e.message); }
-  try { archiveTx_(ss, 'auto'); } catch (e) { console.log('Archive transactions : ' + e.message); }
-  try { regTick_(ss, false); } catch (e) { console.log('Registre : ' + e.message); }
+  // VITESSE : depuis l'app, si le déclencheur de préchauffage tourne, il s'en charge (Vitesse.gs) — rien de tout ça n'entre dans les données de l'app
+  if (!(typeof tailDeferred_ === 'function' && tailDeferred_())) {
+    maybeDailyNews_(ss);
+    try { archiveInjuries_(ss, false); } catch (e) { console.log('Archive blessures : ' + e.message); }
+    try { archiveTx_(ss, 'auto'); } catch (e) { console.log('Archive transactions : ' + e.message); }
+    try { regTick_(ss, false); } catch (e) { console.log('Registre : ' + e.message); }
+  }
   try { if (typeof autoSetup_ === 'function') autoSetup_(); } catch (e) { console.log('Auto : ' + e.message); }   // installations automatiques (Auto.gs)
   prog(100, 'Terminé');
 }
@@ -376,9 +381,21 @@ function ymd_(d) { return Utilities.formatDate(d, 'America/Toronto', 'yyyy-MM-dd
 function scheduleGames_(from) {
   const today = ymd_(new Date());
   const games = [];
+  // VITESSE : chaque page couvre 7 jours (nextStartDate = date + 7) → toutes les pages d'un coup.
+  // Si la chaîne réelle des nextStartDate diffère de celle prévue, on refait la lecture page par page, comme avant.
+  const plus7 = s => Utilities.formatDate(new Date(new Date(s + 'T12:00:00Z').getTime() + 7 * 86400000), 'UTC', 'yyyy-MM-dd');
+  const want = []; for (let x = from; x && x <= today && want.length < 60; x = plus7(x)) want.push(x);
+  let pre = null;
+  if (want.length > 1) {
+    try {
+      const js = fetchJsonAll_(want.map(x => `${WEB}/schedule/${x}`));
+      const ok = js.every((j, i) => i === want.length - 1 ? !(j.nextStartDate && j.nextStartDate <= today) : j.nextStartDate === want[i + 1]);
+      if (ok) pre = {}; if (ok) want.forEach((x, i) => { pre[x] = js[i]; });
+    } catch (e) { pre = null; }
+  }
   let d = from, guard = 0;
   while (d && d <= today && guard++ < 60) {
-    const j = fetchJsonAll_([`${WEB}/schedule/${d}`])[0];
+    const j = pre && pre[d] ? pre[d] : fetchJsonAll_([`${WEB}/schedule/${d}`])[0];
     (j.gameWeek || []).forEach(day => (day.games || []).forEach(g => {
       if (String(g.season) === CONFIG.SEASON && g.gameType === CONFIG.GAME_TYPE && day.date <= today) {
         games.push({ id: g.id, date: day.date, state: g.gameState, away: g.awayTeam.id, home: g.homeTeam.id });
@@ -772,11 +789,30 @@ function teamSheets_(ss, full) {
   if (!list || list.length !== names.length) list = all.filter(isTeamSheet_);
   return (TEAM_SHEETS_LIST = list);
 }
+// VITESSE : les « oui » sont gardés (propriété TEAM_SHEET_IDS) → plus de lecture A1:B1 par équipe à chaque clic.
+// Filet : l'en-tête est revérifié gratuitement dans les lectures qui suivent (applyRoster_, lecture A1:I du calcul des équipes).
+let TEAM_SHEET_KNOWN = null;
+function teamHead_(h) { return h[0] === 'Choix Repêchage' && h[1] === 'Joueur'; }
+function teamKnown_() {
+  if (TEAM_SHEET_KNOWN) return TEAM_SHEET_KNOWN;
+  TEAM_SHEET_KNOWN = {};
+  try { JSON.parse(PropertiesService.getDocumentProperties().getProperty('TEAM_SHEET_IDS') || '[]').forEach(id => { TEAM_SHEET_KNOWN[id] = true; }); } catch (e) { /* rien */ }
+  return TEAM_SHEET_KNOWN;
+}
+function teamKnownSave_(id, yes) {
+  const k = teamKnown_(); if (!!k[id] === yes) return;
+  if (yes) k[id] = true; else delete k[id];
+  try { PropertiesService.getDocumentProperties().setProperty('TEAM_SHEET_IDS', JSON.stringify(Object.keys(k).map(Number))); } catch (e) { /* rien */ }
+}
+function teamNotTeam_(sh) { TEAM_SHEET_MEMO[sh.getSheetId()] = false; teamKnownSave_(sh.getSheetId(), false); }
 function isTeamSheet_(sh) {
   const id = sh.getSheetId();
   if (TEAM_SHEET_MEMO[id] !== undefined) return TEAM_SHEET_MEMO[id];
+  if (teamKnown_()[id]) return (TEAM_SHEET_MEMO[id] = true);
   const h = sh.getRange('A1:B1').getValues()[0];
-  return (TEAM_SHEET_MEMO[id] = h[0] === 'Choix Repêchage' && h[1] === 'Joueur');
+  const ok = teamHead_(h);
+  if (ok) teamKnownSave_(id, true);
+  return (TEAM_SHEET_MEMO[id] = ok);
 }
 
 function updateTeamSheet_(sh, index, aliases, vals) {   // vals : B2:I déjà lus (facultatif)
@@ -1411,7 +1447,9 @@ function diagnoseEspn() {
 function applyRoster_(sh, players, aliases) {
   const key = n => { const k = norm_(n); return aliases[k] || k; };
   const rng = sh.getRange(`B2:B${CONFIG.LAST_ROW}`);
-  const cur = rng.getValues().map(r => r[0]);
+  const all = sh.getRange(`A1:B${CONFIG.LAST_ROW}`).getValues();      // VITESSE : même lecture, en-tête compris
+  if (!teamHead_(all[0])) { teamNotTeam_(sh); return null; }            // n'est plus une feuille d'équipe
+  const cur = all.slice(1).map(r => r[1]);
   const espnKeys = {};
   players.forEach(p => { espnKeys[key(p)] = true; });
   const next = cur.slice(), removed = [], added = [], overflow = [];
@@ -1502,6 +1540,7 @@ function syncEspn_(ss, aliases) {
     }
     M_('ESPN : ' + team.getName());
     const r = applyRoster_(team, t.players, aliases);
+    if (!r) { delete ESPN_SHEET_OF[t.id]; delete ESPN_NAME_OF[team.getName()]; return [t.name, links[t.name] || '', t.players.length, '⚠ Aucune feuille trouvée : écris le nom exact de la feuille en colonne B', '']; }
     changed = changed || r.changed;
     if (r.changed) moves.push({ team: team.getName(), added: r.added, removed: r.removed });
     return [t.name, team.getName(), t.players.length, r.text, r.overflow.join(', ')];
