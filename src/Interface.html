@@ -376,6 +376,7 @@ function render() {
   linkPlayers($('#view'));
   if (!PN_OBS.on) { PN_OBS.observe($('#view'), { childList: true, subtree: true }); PN_OBS.observe($('#psheet'), { childList: true, subtree: true }); PN_OBS.on = true; }
   mobileFit($('#view'));
+  if (TAB === 'week') weekBannerLater();
 }
 // ---------- Téléphone : ajuste chaque tableau à la largeur de l'écran ----------
 // 1) le texte va à la ligne ; 2) sinon les colonnes secondaires se replient sous le nom (« Analystes 4.41 · MJ 13 ») ;
@@ -1108,8 +1109,10 @@ function qfCard(x, i, P0) {
 }
 // le calcul de « Que faire » (cartes blessés + plans + ★), partagé avec le bandeau de la page Semaine pour qu'ils disent la même chose
 var QF_CORE = null;
+const qfCoreKey = () => [D.me, WK.h || 'best', D.updated, UNT_LIVE ? JSON.stringify(UNT_LIVE) : ''].join('|');
+const qfCoreReady = () => !!(QF_CORE && QF_CORE.D === D && QF_CORE.key === qfCoreKey());
 function qfCore() {
-  const H = WK.h || 'best', key = [D.me, H, D.updated, UNT_LIVE ? JSON.stringify(UNT_LIVE) : ''].join('|');
+  const H = WK.h || 'best', key = qfCoreKey();
   if (QF_CORE && QF_CORE.D === D && QF_CORE.key === key) return QF_CORE;
   qfWhy.ltv = null;
   const m0 = me(), IRR = irReturns(m0), m = Object.assign(Object.create(Object.getPrototypeOf(m0)), m0, { players: IRR ? IRR.roster : m0.players.slice() }), daysWk = horizonDays(D.weekEnd);
@@ -1788,7 +1791,8 @@ function hVal(p, h) {
 }
 // FP par semaine du meilleur alignement (court terme : moyenne des 2 prochaines semaines)
 function powerH(players, h) {
-  const L = D.config.lineup, gpw = D.config.gpw, v = p => hVal(p, h), by = (a, b) => v(b) - v(a);
+  // hVal gardé en mémoire par joueur (même mémoire que dayLineup, voir dlvCache) : les tris le relisaient des milliers de fois
+  const L = D.config.lineup, gpw = D.config.gpw, HC = dlvCache('h|' + h).s, v = p => { let x = HC.get(p); if (x === undefined) { x = hVal(p, h); HC.set(p, x); } return x; }, by = (a, b) => v(b) - v(a);
   const F = players.filter(p => p.grp === 'F').sort(by), Dd = players.filter(p => p.grp === 'D').sort(by);
   const util = F.slice(L.F).concat(Dd.slice(L.D)).sort(by).slice(0, L.UTIL);
   const sk = F.slice(0, L.F).concat(Dd.slice(0, L.D), util).reduce((s, p) => s + v(p), 0) * gpw * D.config.injury;
@@ -2936,19 +2940,11 @@ function vWeek() {
   const A = duelSide(m), B = duelSide(o), d = duelOdds(m), lead = (r.live || 0) - (r.oppLive || 0);
   const pw = d ? Math.round(d.p * 100) : null;
   let planTxt = '';
-  if (isMe && !povOn()) try {
-    // même calcul que « Que faire » : le plan ★ de l'objectif choisi, plus les gestes de la réserve des blessés
-    const C = qfCore(), pl = C.star ? C.plans.find(x => x.key === C.star) : null, ln = n => lnk(n);
-    const ir = [].concat(C.IRR ? C.IRR.list.map(x => x.irSwap ? ln(x.irSwap.name) + ' à l’IR' : x.drop ? 'retirer ' + ln(x.drop.w.name) + ' (retour de ' + ln(x.b.name) + ')' : '') : [],
-      C.STA ? C.STA.list.map(x => ln(x.h.name) + ' à l’IR' + (x.add ? ' → ' + ln(x.add.p.name) : '')) : []).filter(Boolean);
-    const steps = pl && pl.n ? pl.steps : [], n = ir.length + steps.length;
-    if (n) planTxt = `<button class="card hero" data-go="todo" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer;padding:12px 14px">
-      <svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-      <span style="flex:1"><b>${n} geste${n > 1 ? 's' : ''} recommandé${n > 1 ? 's' : ''} cette semaine${steps.length ? ` : <span class="up">${sgn(pl.week)} FP</span>` : ''}</b><span class="small muted" style="display:block">${ir.concat(steps.map(x => ln(x.w.name) + ' → ' + ln(x.p.name))).join(' · ')} · ★ ${esc(pl ? pl.lab : '')} · voir « Que faire ? »</span></span>
-      <span class="muted" aria-hidden="true">›</span></button>`;
-  } catch (e) { console.warn(e); }
-  const colA = isMe ? 'var(--accent)' : 'var(--ink)';
-  const head = `<div class="card" style="padding:16px">
+  // le bandeau ★ demande le calcul complet de « Que faire » : s'il n'est pas déjà en mémoire, on affiche d'abord la page
+  // sans lui, puis on l'insère juste après (même texte, même place) — voir weekBanner
+  if (isMe && !povOn() && !qfCoreReady()) planTxt = '<template id="qfban"></template>';
+  else if (isMe && !povOn()) planTxt = weekBanner();
+  const colA = isMe ? 'var(--accent)' : 'var(--ink)';  const head = `<div class="card" style="padding:16px">
       ${isMe ? '' : `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="small muted">Duel d’une autre équipe</span><button class="btn" data-duel="${esc(D.me)}">Revenir à mon duel</button></div>`}
       <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start">
         <div style="min-width:0"><div class="lbl" style="color:${colA}">${isMe ? 'Toi' : 'Équipe'}</div><div class="small" style="color:#C3CBD8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.team)}</div>
@@ -2968,6 +2964,38 @@ function vWeek() {
       <div class="legend"><span>${A.espn ? 'Selon ESPN, jour par jour : un joueur ne compte que les jours où il était dans l’alignement (pas au banc). Les joueurs retirés gardent les points qu’ils ont donnés ; un ajout compte à partir de son arrivée.' : 'FP réels cette semaine (stats LNH : tous ses matchs, même sur le banc).'} MJ = matchs joués dans l’alignement. ± = réel − projection maison × MJ (survole pour l’attendu). Rst = matchs restants. 🟢🔵🟡🔴 = tendance de la saison.</span></div></div>`;
   const now = WKV.recapNow ? recapBlock(cur, true, m.team) : `<button class="card" data-recapnow="1" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer;padding:12px 14px"><span style="font-size:18px">🔎</span><span style="flex:1"><b>Qu’est-ce qui se passe ?</b><span class="small muted" style="display:block">Pourquoi ce duel va comme ça : prédiction du lundi, ajouts, joueurs au-dessus ou en dessous des attentes, banc.</span></span><span class="muted">›</span></button>`;
   return strip + head + now + over + (isMe ? goalieDays(mine)  : '');
+}
+// bandeau « N gestes recommandés » de la page Semaine (même calcul que « Que faire » : le plan ★ de l'objectif choisi,
+// plus les gestes de la réserve des blessés)
+function weekBanner() {
+  let planTxt = '';
+  try {
+    const C = qfCore(), pl = C.star ? C.plans.find(x => x.key === C.star) : null, ln = n => lnk(n);
+    const ir = [].concat(C.IRR ? C.IRR.list.map(x => x.irSwap ? ln(x.irSwap.name) + ' à l’IR' : x.drop ? 'retirer ' + ln(x.drop.w.name) + ' (retour de ' + ln(x.b.name) + ')' : '') : [],
+      C.STA ? C.STA.list.map(x => ln(x.h.name) + ' à l’IR' + (x.add ? ' → ' + ln(x.add.p.name) : '')) : []).filter(Boolean);
+    const steps = pl && pl.n ? pl.steps : [], n = ir.length + steps.length;
+    if (n) planTxt = `<button class="card hero" data-go="todo" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer;padding:12px 14px">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+      <span style="flex:1"><b>${n} geste${n > 1 ? 's' : ''} recommandé${n > 1 ? 's' : ''} cette semaine${steps.length ? ` : <span class="up">${sgn(pl.week)} FP</span>` : ''}</b><span class="small muted" style="display:block">${ir.concat(steps.map(x => ln(x.w.name) + ' → ' + ln(x.p.name))).join(' · ')} · ★ ${esc(pl ? pl.lab : '')} · voir « Que faire ? »</span></span>
+      <span class="muted" aria-hidden="true">›</span></button>`;
+  } catch (e) { console.warn(e); }
+  return planTxt;
+}
+// le bandeau arrive après le premier affichage : la page Semaine apparaît sans attendre le calcul de « Que faire »
+let QFBAN_T = null;
+function weekBannerLater() {
+  if (QFBAN_T || !document.getElementById('qfban')) return;
+  const d0 = D;
+  QFBAN_T = requestAnimationFrame(() => setTimeout(() => {
+    QFBAN_T = null;
+    const ph = document.getElementById('qfban'); if (!ph || D !== d0 || TAB !== 'week') return;
+    const html = weekBanner(), ph2 = document.getElementById('qfban'); if (!ph2) return;
+    if (!html) { ph2.remove(); return; }
+    const box = document.createElement('div'); box.innerHTML = html;
+    const el = box.firstElementChild; ph2.replaceWith(el);
+    espnNames(el); linkPlayers(el);
+    if (el.dataset && el.dataset.go) el.onclick = () => setTab(el.dataset.go);
+  }, 0));
 }
 // ---------- Rôles sur la glace (feuilles de présences, 3 derniers matchs vs 3 d'avant) — info seulement, pas dans la projection ----------
 function roleOf(p) { return D.roles && p && p.id != null ? D.roles[p.id] || D.roles[String(p.id)] : null; }
@@ -3943,6 +3971,12 @@ const normCdf = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.398942
 function duelOdds(m) {
   m = m || me(); const r = m.record || {}, o = D.teams.find(t => t.team === r.opp);
   if (!o || r.live == null) return null;
+  // même calcul, gardé en mémoire avec les valeurs joueur × soir (dlvCache : mêmes données, même jour, aucun « Mon info » changé)
+  const DC = dlvCache('duel').s, hit = DC.get(m);
+  if (hit && hit.o === o) return Object.assign({}, hit.v);
+  const v = duelOdds0(m, r, o); DC.set(m, { o: o, v: v }); return Object.assign({}, v);
+}
+function duelOdds0(m, r, o) {
   const a = weekOutlook(m), b = weekOutlook(o), mu = (r.live + a.mean) - (r.oppLive + b.mean), sd = Math.sqrt(a.sd ** 2 + b.sd ** 2);
   return { p: sd > 0 ? normCdf(mu / sd) : (mu > 0 ? 1 : 0), me: r.live + a.mean, opp: r.oppLive + b.mean, lo: r.live + a.mean - 1.28 * a.sd, hi: r.live + a.mean + 1.28 * a.sd,
            olo: r.oppLive + b.mean - 1.28 * b.sd, ohi: r.oppLive + b.mean + 1.28 * b.sd, oppName: o.team };
