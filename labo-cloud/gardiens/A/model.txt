@@ -1,0 +1,76 @@
+=== 1. Decomposition des FP par depart (2018-2025) ===
+Var(FP par depart) = 12.32 (ET 3.51). Part de variance = cov(composante, FP)/var(FP). « Signal saison » = cov(moy. departs pairs, impairs) entre gardiens-saisons de 20+ departs, rapportee a la variance d'un depart.
+  victoires (3W)             moy +1.477  ET/depart 1.500  part var 32.4%  ET signal gardien-saison 0.249  (signal/bruit par depart 2.75%)
+  volume de tirs (0,2 SA)    moy +5.847  ET/depart 1.532  part var 18.1%  ET signal gardien-saison 0.426  (signal/bruit par depart 7.72%)
+  buts accordes (-1,2 GA)    moy -3.337  ET/depart 1.832  part var 40.8%  ET signal gardien-saison 0.303  (signal/bruit par depart 2.73%)
+  blanchissages (3 SO)       moy +0.157  ET/depart 0.667  part var  9.4%  ET signal gardien-saison 0.052  (signal/bruit par depart 0.61%)
+  defaites prol. (OTL)       moy +0.108  ET/depart 0.311  part var -0.7%  ET signal gardien-saison 0.006  (signal/bruit par depart 0.03%)
+  TOTAL FP                   moy +4.252  ET/depart 3.510  part var 100.0%  ET signal gardien-saison 0.458  (signal/bruit par depart 1.70%)
+
+Reste de saison (2018-2025) : erreur APP 0.684. Oracle par composante (on remplace la part de la composante dans APP par sa vraie moyenne future) :
+  oracle victoires (3W)             -> erreur 0.515 (-0.169)
+  oracle volume de tirs (0,2 SA)    -> erreur 0.751 (+0.067)
+  oracle buts accordes (-1,2 GA)    -> erreur 0.492 (-0.192)
+  oracle blanchissages (3 SO)       -> erreur 0.636 (-0.048)
+  oracle defaites prol. (OTL)       -> erreur 0.700 (+0.016)
+  oracle tirs + buts ensemble (= % d arrets et volume) -> erreur 0.392 (-0.292)
+  oracle victoires + tirs + buts -> erreur 0.179
+
+=== 2. Modele par depart : choix du candidat sur s-1, appris sur 2013..s-1 ===
+  2018 : candidat ('ridge', 1)
+  2019 : candidat ('ridge', 100)
+  2020 : candidat ('lgbm', 150)
+  2021 : candidat ('ridge0', 1)
+  2022 : candidat ('ridge', 1)
+  2023 : candidat ('ridge', 1)
+  2024 : candidat ('ridge0', 1)
+  2025 : candidat ('ridge0', 1)
+  2026 : candidat ('ridge0', 1)
+Biais moyen (pred - reel) par saison, APP / MOD : 2018 -0.01/+0.14, 2019 -0.04/+0.09, 2020 +0.09/+0.17, 2021 -0.10/-0.10, 2022 -0.09/-0.02, 2023 -0.09/-0.01, 2024 +0.09/+0.07, 2025 +0.08/+0.14, 2026 +0.21/+0.32
+
+--- 2018-2025 par depart : 19562 departs ---
+  APP MAE 2.8584 RMSE 3.4991 | MOD MAE 2.8272 RMSE 3.4726
+  MOD - APP (MAE) : -0.0312 [-0.0377 ; -0.0250], saisons gagnees 8/8
+  MOD - APP (MSE) : -0.1850 [-0.2318 ; -0.1395], saisons gagnees 8/8
+
+--- 2026-27 par depart : 1200 departs ---
+  APP MAE 2.6863 RMSE 3.3100 | MOD MAE 2.6655 RMSE 3.3075
+  MOD - APP (MAE) : -0.0208 [-0.0481 ; +0.0042], saisons gagnees 1/1
+  MOD - APP (MSE) : -0.0165 [-0.1877 ; +0.1606], saisons gagnees 1/1
+
+Ablation (('ridge0', 100), sans choix) MSE par depart 2018-2025 / 2026 :
+  APP + niveau ligue seul 12.2018 / 10.9780
+  APP seul         12.1977 / 10.9840
+  + % arrets       12.1888 / 11.0254
+  + equipe         12.1457 / 10.9761
+  + adversaire     12.0761 / 10.9203
+  + match/fatigue  12.0500 / 10.9167
+  + niveau ligue   12.0522 / 10.9378
+  complet (choisi) 12.0588 / 10.9397   (APP brut 12.2438 / 10.9562)
+  ET des predictions par depart (2018-2025) : APP 0.514, MOD 0.540
+  (modele 2026 choisi : ('ridge0', 1))
+  Coefficients ridge 2026 (FP par ET de variable) : APP_rel -0.429, o_sf +0.258, o_xgf -0.182, o_gf -0.146, g_sv +0.122, home +0.120, t_sa +0.113, o_xga +0.112, t_xga -0.109, t_wins +0.107
+
+=== Reste de saison (cible de la reference : FP/depart moyens des departs suivants) ===
+  2018-2025 (1887 sit.) : APP 0.6840 | MOD 0.6453 | MOD - APP -0.0387 [-0.0582 ; -0.0172], saisons gagnees 7/8  (controle APP recalcule 0.6840)
+  2026-27 (131 sit.) : APP 0.9520 | MOD 0.9401 | MOD - APP -0.0119 [-0.0768 ; +0.0496], saisons gagnees 1/1  (controle APP recalcule 0.9520)
+
+=== Semaine : valeur = somme sur les matchs de la semaine de p_depart(g-1.0, fige au lundi) x FP projetes (variables figees au lundi) ===
+Calibration g-1.0 (2018-2026) par tranche de p : (0.0, 0.2]: p 0.044 calibre 0.045 reel 0.069; (0.2, 0.5]: p 0.384 calibre 0.384 reel 0.342; (0.5, 0.8]: p 0.608 calibre 0.612 reel 0.641; (0.8, 1.0]: p 0.843 calibre 0.874 reel 0.866
+FP par depart REEL selon p (2018-2025, departs effectifs) : (0.0, 0.2]: 4.25; (0.2, 0.5]: 4.26; (0.5, 0.8]: 4.25; (0.8, 1.0]: 4.20 | APP moyen 4.04; 4.12; 4.32; 4.45
+
+-- p brut g-1.0 --
+  2018-2025 (11615 gardiens-semaines, departs attendus >= 0,5) : MAE APP 4.446 | MOD 4.484 FP/semaine | MOD - APP +0.0370 [+0.0257 ; +0.0506], saisons 0/8 ; MSE +0.220 [+0.101 ; +0.343] ; biais APP +0.017 MOD +0.158
+  2026-27 (678 gardiens-semaines, departs attendus >= 0,5) : MAE APP 4.087 | MOD 4.144 FP/semaine | MOD - APP +0.0570 [+0.0124 ; +0.1036], saisons 0/1 ; MSE +0.307 [-0.178 ; +0.816] ; biais APP +0.379 MOD +0.581
+  Decision (proxy equipe d'Ulysse : 300 trios/semaine parmi les 64 meilleurs APP, 2 actifs = 2 plus hautes valeurs ; gain = FP reels MOD - APP) :
+    2018-2025 : -0.027 FP/semaine [-0.056 ; +0.002], saisons positives 1/8
+    2026-27 : +0.037 FP/semaine [-0.054 ; +0.136], saisons positives 1/1
+    par saison : 2018 -0.06, 2019 -0.00, 2020 -0.03, 2021 -0.00, 2022 -0.03, 2023 -0.00, 2024 -0.11, 2025 +0.02, 2026 +0.04
+
+-- p calibre --
+  2018-2025 (11624 gardiens-semaines, departs attendus >= 0,5) : MAE APP 4.442 | MOD 4.479 FP/semaine | MOD - APP +0.0363 [+0.0240 ; +0.0476], saisons 0/8 ; MSE +0.219 [+0.091 ; +0.339] ; biais APP +0.051 MOD +0.191
+  2026-27 (684 gardiens-semaines, departs attendus >= 0,5) : MAE APP 4.070 | MOD 4.129 FP/semaine | MOD - APP +0.0593 [+0.0144 ; +0.1073], saisons 0/1 ; MSE +0.324 [-0.163 ; +0.834] ; biais APP +0.387 MOD +0.591
+  Decision (proxy equipe d'Ulysse : 300 trios/semaine parmi les 64 meilleurs APP, 2 actifs = 2 plus hautes valeurs ; gain = FP reels MOD - APP) :
+    2018-2025 : -0.020 FP/semaine [-0.052 ; +0.011], saisons positives 2/8
+    2026-27 : +0.066 FP/semaine [-0.043 ; +0.178], saisons positives 1/1
+    par saison : 2018 -0.03, 2019 -0.06, 2020 -0.02, 2021 -0.01, 2022 +0.02, 2023 -0.03, 2024 -0.06, 2025 +0.03, 2026 +0.07
