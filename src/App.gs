@@ -2111,13 +2111,19 @@ function calServerLog_(json, dry) {
   props.setProperty('CAL2', JSON.stringify(keep.concat(add).slice(-400)));
   props.setProperty('CAL_LUNDI', fd);
 }
+// le <script> de Interface.html qui DÉFINIT duelOdds (le script principal), quel que soit l'ordre des blocs en fin de page
+// (cartes de joueurs, journal, cartes d'équipes…). Avant 9d10af5, calOdds_ prenait le dernier <script> → « duelOdds is not defined ».
+// Introuvable → erreur claire (plutôt qu'évaluer un autre bloc en silence).
+function scriptPrincipal_(html) {
+  const re = /<script\b[^>]*>([\s\S]*?)<\/script>/gi, def = /(^|[\n;}])\s*(?:function\s+duelOdds\s*\(|(?:const|let|var)\s+duelOdds\s*=)/;
+  let m;
+  while ((m = re.exec(html))) if (def.test(m[1])) return m[1];
+  throw new Error('calOdds_ : aucun <script> de Interface.html ne définit duelOdds');
+}
 // chances de chaque duel avec EXACTEMENT le code de l'app (Interface.html évalué ici avec des bouchons)
 function calOdds_(D0, per, frac, kind) {
   const html = HtmlService.createHtmlOutputFromFile('Interface').getContent();
-  // le script PRINCIPAL de la page (celui qui contient duelOdds) : depuis l'ajout des blocs « cartes » et « journal » en fin de page,
-  // le dernier <script> n'est plus le bon (duelOdds introuvable → aucune prédiction du lundi ni « APP Cal jour » notée)
-  const blocks = html.split('<script>').slice(1).map(x => x.slice(0, x.indexOf('</script>')));
-  const src = blocks.find(x => x.indexOf('function duelOdds(') >= 0) || html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
+  const src = scriptPrincipal_(html);
   const stub = () => { const f = function () { return P; }; const P = new Proxy(f, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : P, set: () => true, apply: () => P, construct: () => P }); return P; };
   const S = stub(), noop = () => 0;
   const mk = new Function('document', 'window', 'google', 'localStorage', 'navigator', 'location', 'setTimeout', 'setInterval', 'clearInterval', 'clearTimeout', 'MutationObserver', 'requestAnimationFrame', 'alert',
