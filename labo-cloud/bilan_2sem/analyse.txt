@@ -1,0 +1,78 @@
+patineurs-matchs 3240 ; avec les 3 previsions 3231
+      jour  matchs  patineurs  fp_reel  prevu_strange  biais_strange  mae_strange  prevu_xavier  biais_xavier  mae_xavier  prevu_naif  biais_naif  mae_naif meilleur  n_app  mae_app_journal  mae_strange_meme_ech
+2026-12-15      11        395    1.941          2.031          0.090        1.332         2.035         0.094       1.333       2.037       0.095     1.340  strange    NaN              NaN                   NaN
+2026-12-16       4        143    2.103          2.016         -0.087        1.479         2.021        -0.082       1.477       2.020      -0.084     1.480   xavier    NaN              NaN                   NaN
+2026-12-17       8        287    1.803          2.067          0.264        1.262         2.075         0.272       1.276       2.091       0.288     1.280  strange    NaN              NaN                   NaN
+2026-12-18       8        286    2.118          2.019         -0.099        1.479         2.028        -0.090       1.489       2.021      -0.097     1.490  strange    NaN              NaN                   NaN
+2026-12-19       9        323    1.990          2.057          0.066        1.367         2.068         0.078       1.372       2.048       0.057     1.345     naif    NaN              NaN                   NaN
+2026-12-20       9        324    2.035          2.024         -0.011        1.375         2.029        -0.006       1.376       2.020      -0.016     1.405  strange    NaN              NaN                   NaN
+2026-12-21       5        180    2.076          2.046         -0.029        1.372         2.063        -0.013       1.389       2.052      -0.024     1.405  strange    NaN              NaN                   NaN
+2026-12-22      11        395    2.015          2.010         -0.005        1.414         2.020         0.005       1.415       1.998      -0.018     1.445  strange    NaN              NaN                   NaN
+2026-12-26      11        395    1.915          2.032          0.117        1.372         2.043         0.128       1.379       2.034       0.119     1.374  strange    NaN              NaN                   NaN
+2026-12-27       7        252    1.776          2.000          0.224        1.350         2.011         0.235       1.364       1.997       0.222     1.340     naif    NaN              NaN                   NaN
+2026-12-28       7        251    1.994          2.072          0.078        1.253         2.083         0.089       1.257       2.088       0.094     1.273  strange  240.0            1.279                 1.252
+     TOTAL      90       3231    1.971          2.033          0.063        1.366         2.043         0.072       1.372       2.035       0.065     1.377  strange    NaN              NaN                   NaN
+strange - xavier : -0.0061 [-0.0089 ; -0.0033] (par match, 90 matchs)
+strange - naif : -0.0111 [-0.0211 ; -0.0011] (par match, 90 matchs)
+xavier - naif : -0.0049 [-0.0141 ; +0.0038] (par match, 90 matchs)
+meilleur du jour : {'strange': 8, 'naif': 2, 'xavier': 1}
+
+erreur sur le TOTAL de la periode par joueur (FP), joueurs 654  | ramenee par match
+  strange  3.149 FP  | 0.637 FP/match
+  xavier   3.187 FP  | 0.645 FP/match
+  naif     3.248 FP  | 0.658 FP/match
+  joueurs >= 5 matchs (468) : strange 3.571, xavier 3.608, naif 3.687
+
+au-dessus :
+                   nom equipe  mj  reel  strange  ecart
+pid                                                    
+8482659        J. Doan    BUF   6  32.3     13.9   18.4
+8477960       A. Kempe    LAK   7  40.9     23.3   17.6
+8482109  A. Lafrenière    NYR   6  35.0     17.5   17.5
+8474586  Jordan Eberle    SEA   5  28.0     12.3   15.7
+8482665  Matty Beniers    SEA   5  26.5     13.3   13.2
+8477934   L. Draisaitl    EDM   5  37.6     24.9   12.7
+8483441      Q. Finley    NYI   7  22.4     10.3   12.1
+8481523        K. Dach    DET   7  22.5     10.7   11.8
+8479420    T. Thompson    BUF   6  34.0     22.4   11.6
+8485366    M. Schaefer    NYI   7  34.8     23.3   11.5
+au-dessous :
+                  nom equipe  mj  reel  strange  ecart
+pid                                                   
+8481559     J. Hughes    NJD   7  14.6     28.2  -13.6
+8476460  M. Scheifele    WPG   6   9.6     21.6  -12.0
+8486067    G. McKenna    TOR   6   1.6     13.1  -11.5
+8479407      J. Bratt    NJD   7   6.2     17.7  -11.5
+8480002   N. Hischier    NJD   7  11.5     23.0  -11.5
+8479318   A. Matthews    TOR   6  13.0     23.5  -10.5
+8478010      B. Point    TBL   7   9.9     19.9  -10.0
+8477951   N. Schmaltz    UTA   5   4.6     14.4   -9.8
+8480893  K. Marchenko    TOR   6   7.6     17.0   -9.4
+8479343     C. Keller    UTA   5   7.1     16.5   -9.4
+
+par stat sur la periode (total ; formule Strange = partie formule sans la correction ridge ; naif = moyenne saison)
+  g    reel    548 | formule Strange   549.3 (+0.2 %) | naif   560.2 (+2.2 %)
+  a    reel    919 | formule Strange   951.2 (+3.5 %) | naif   970.3 (+5.6 %)
+  ppp  reel    293 | formule Strange   336.4 (+14.8 %) | naif   347.0 (+18.4 %)
+  shp  reel     21 | formule Strange    30.1 (+43.4 %) | naif    29.0 (+38.1 %)
+  sog  reel   5056 | formule Strange  5023.6 (-0.6 %) | naif  4949.8 (-2.1 %)
+  hit  reel   3729 | formule Strange  3758.4 (+0.8 %) | naif  3936.4 (+5.6 %)
+  blk  reel   2418 | formule Strange  2551.6 (+5.5 %) | naif  2474.6 (+2.3 %)
+  correction ridge Strange moyenne +0.018 FP/match ; tours du chapeau 4 ; xG complet 0.84
+
+gardiens : departs 180 ; sans moyenne de saison 3
+            departs  reel    G6   APP  SAIS  mae_G6  mae_APP  mae_SAIS
+jour                                                                  
+2026-12-15     22.0  4.09  3.90  3.96  4.05    2.82     2.83      2.86
+2026-12-16      8.0  3.80  3.67  3.52  3.11    1.71     1.82      2.01
+2026-12-17     16.0  3.98  3.87  3.85  4.17    2.63     2.77      2.45
+2026-12-18     16.0  3.78  3.87  3.85  3.49    2.17     2.11      2.12
+2026-12-19     18.0  3.63  3.87  3.82  3.92    2.61     2.67      2.66
+2026-12-20     15.0  3.69  3.85  3.82  4.06    1.94     2.10      1.95
+2026-12-21     10.0  3.92  3.75  3.62  3.46    3.47     3.49      3.96
+2026-12-22     22.0  3.58  3.85  3.83  3.79    2.52     2.58      2.77
+2026-12-26     22.0  3.86  3.84  3.82  3.86    2.53     2.62      2.62
+2026-12-27     14.0  3.70  3.95  3.86  4.12    2.41     2.50      2.53
+2026-12-28     14.0  3.40  3.86  3.73  3.65    3.04     3.03      3.01
+TOTAL reel 3.772 G6 3.854 APP 3.815 SAIS 3.840 mae_G6 2.545 mae_APP 2.605 mae_SAIS 2.627
+G6 - APP : -0.059 [-0.105 ; -0.014] (bootstrap par depart) ; ET des FP par depart 3.17
