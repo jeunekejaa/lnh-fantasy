@@ -3,4 +3,4 @@ variables avec un écart (même 1 ulp) : d0 2.842170943040401e-14 ; v0 2.8421709
 évaluateur seul (variables Python) : écart max 1.02e-10
 xG de bout en bout : écart max 1.97e-4 (2026020198|2020|8475722|shot-on-goal) ; tirs > 1e-6 : 1 sur 49487 (matchs 2026020198)
 somme des xG : JS 3692.776264 / Python 3692.776461 (écart -1.97e-4)
-temps 100.5 s
+temps 77.5 s

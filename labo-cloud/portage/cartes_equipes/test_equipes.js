@@ -60,7 +60,10 @@ t(/\.le-sit \.le-c\{display:none\}/.test(mob) && (sitRow.match(/class="le-c"/g) 
 const LIVE = fs.readFileSync(PJ.SRC + '/Interface.html', 'utf8');
 const pageNames = s => [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => PJ.topNames(x[1])).flat();
 const pn = pageNames(LIVE), mine = ['equipeHtml', 'lierEquipe', 'EQUIPE_CSS', 'openTeamCard'];
-t(!mine.some(n => pn.includes(n) || new RegExp('\\b' + n + '\\b').test(LIVE)) && !/lemod|class="le-|\.le-/.test(LIVE), 'page : aucun nom de Interface_equipes.html déjà pris dans Interface.html (' + mine.join(', ') + ', #lemod, .le-*)');
+const integ = LIVE.indexOf(PAGE) >= 0, REST = integ ? LIVE.replace(PAGE, '') : LIVE, prn = pageNames(REST);
+if (integ) t(LIVE.split(PAGE).length === 2 && LIVE.indexOf(PAGE) > LIVE.indexOf('<!-- 📓 JOURNAL') && /^\s*<\/body>/.test(LIVE.slice(LIVE.indexOf(PAGE) + PAGE.length)), 'page : bloc 🏒 collé tel quel une seule fois, après le journal, juste avant </body>');
+const pris = n => prn.includes(n) || (!(integ && n === 'openTeamCard') && new RegExp('\\b' + n + '\\b').test(REST));   // intégré : l'accroche appelle openTeamCard sans la déclarer
+t(!mine.some(pris) && !/lemod|class="le-|\.le-/.test(REST), 'page' + (integ ? ' (hors bloc 🏒)' : '') + ' : aucun nom de Interface_equipes.html déjà pris dans Interface.html (' + mine.join(', ') + ', #lemod, .le-*)' + (integ ? ' ; openTeamCard seulement appelé par l’accroche' : ''));
 const clock = makeClock(Date.parse('2027-01-03T10:00:00-05:00')), st = { props: { doc: {}, script: { CODE_REPO: 'x/y', CODE_SHA: 'a'.repeat(40), CODE_VER: 'v' }, user: {} } };
 const PL = fs.readFileSync('/home/claude/lnh-fantasy/cartes/cartes_2026-27.json', 'utf8'); let fe = 0, fp = 0, eq404 = false;
 const router = u => { if (/\/cartes\/equipes_2026-27\.json/.test(u)) { fe++; return eq404 ? [404, ''] : [200, JS]; } if (/\/cartes\/cartes_2026-27\.json/.test(u)) { fp++; return [200, PL]; } return null; };

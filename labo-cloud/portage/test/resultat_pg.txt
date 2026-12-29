@@ -1,4 +1,4 @@
 agrégats joueur × match, matchs > cut (2026020300) : 10800 lignes comparées ; JS seulement 0 ; Python seulement 0
 écart max : ixg 2.04e-10 ; onxgf 3.19e-10 ; onxga 4.14e-10
 garde-fou : 300 matchs <= cut refusés par xgv4Game_ (attendu : 300)
-temps 24.1 s
+temps 22.2 s
