@@ -1,0 +1,26 @@
+defense beta choisi {2020: 0.25, 2021: 0.3, 2022: 0.35, 2023: 0.3, 2024: 0.25, 2025: 0.3, 2026: 0.25}
+/usr/local/lib/python3.13/site-packages/numpy/lib/_function_base_impl.py:3036: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/usr/local/lib/python3.13/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+                     precision  ecart               ic saisons  chg_equipe           ic_chg  r_equipe  eta2_eq  biais_chg
+variante                                                                                                                 
+rev                      0.448  0.000  [+0.000;+0.000]       -       0.353  [+0.000;+0.000]     0.332    0.168     -0.121
+f_moins_equipe           0.425 -0.023  [-0.032;-0.014]       0       0.371  [-0.001;+0.033]     0.056    0.064      0.010
+f_beta_.3                0.425 -0.023  [-0.032;-0.013]       0       0.372  [-0.002;+0.035]     0.048    0.063      0.015
+iso_1an_seul             0.322 -0.126  [-0.148;-0.100]       0       0.185  [-0.232;-0.124]     0.335    0.163     -0.084
+verite_y                 1.000  0.552  [+0.513;+0.589]       6       1.000  [+0.570;+0.717]     0.164    0.147        NaN
+(reel saison suiv.)        NaN    NaN              NaN     NaN         NaN              NaN       NaN      NaN        NaN
+attaque beta choisi {2020: 0.15, 2021: 0.2, 2022: 0.2, 2023: 0.15, 2024: 0.15, 2025: 0.15, 2026: 0.15}
+/usr/local/lib/python3.13/site-packages/numpy/lib/_function_base_impl.py:3036: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/usr/local/lib/python3.13/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+                     precision  ecart               ic saisons  chg_equipe           ic_chg  r_equipe  eta2_eq  biais_chg
+variante                                                                                                                 
+rev                      0.645  0.000  [+0.000;+0.000]       -       0.603  [+0.000;+0.000]     0.282    0.135     -0.081
+f_moins_equipe           0.633 -0.012  [-0.016;-0.007]       0       0.609  [-0.005;+0.018]     0.123    0.070      0.064
+f_beta_.3                0.610 -0.034  [-0.041;-0.026]       0       0.599  [-0.023;+0.016]    -0.012    0.052      0.177
+iso_1an_seul             0.513 -0.132  [-0.152;-0.114]       0       0.450  [-0.193;-0.112]     0.305    0.157     -0.072
+verite_y                 1.000  0.355  [+0.324;+0.388]       6       1.000  [+0.337;+0.459]     0.201    0.140        NaN
+(reel saison suiv.)        NaN    NaN              NaN     NaN         NaN              NaN       NaN      NaN        NaN
