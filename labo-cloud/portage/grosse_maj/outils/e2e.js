@@ -59,7 +59,7 @@ let ko = 0; const ok = (c, s) => { if (!c) ko++; console.log((c ? 'ok    ' : 'É
   await p.evaluate(() => { document.getElementById('lcmod').classList.remove('on'); document.getElementById('ps').classList.remove('on'); SQ = ''; setTab('plus'); });
   await new Promise(r => setTimeout(r, 400));
   const plus = await p.evaluate(() => document.querySelectorAll('#view .plus-it').length);
-  ok(plus === 6, 'menu Plus : ' + plus + ' entrées'); await shot('menu_plus');
+  ok(plus === 7, 'menu Plus (avec « Cartes », 29 déc.) : ' + plus + ' entrées'); await shot('menu_plus');
   // débordement horizontal (défaut d'affichage) sur chaque écran capturé
   const wide = await p.evaluate(() => document.documentElement.scrollWidth);
   ok(wide <= 390, 'pas de défilement horizontal (largeur du document ' + wide + ' px)');
