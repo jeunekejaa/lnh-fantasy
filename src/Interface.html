@@ -18,11 +18,16 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 10
 h1{font-family:var(--display);font-size:30px;line-height:1;margin:0;font-weight:600;letter-spacing:.01em}
 .sub{color:var(--muted);font-size:12px;margin-top:4px}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;height:calc(70px + env(safe-area-inset-bottom));padding:8px 4px env(safe-area-inset-bottom);background:#0F131A;border-top:1px solid var(--line);display:flex;justify-content:space-around}
-#tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:62px;min-height:48px;border:0;background:none;color:var(--muted);font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;flex:1 1 0;min-height:48px;border:0;background:none;color:var(--muted);font:inherit;font-size:11px;font-weight:600;cursor:pointer}
 #tabs button.on{color:var(--accent)}
 #tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tabs .subs{display:none}
 #tabs .brand{display:none}
+.plus-list{display:flex;flex-direction:column}
+.plus-it{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.plus-it:first-child{border-top:0}
+.plus-ic{width:28px;text-align:center;font-size:18px}
+body.tc-on #view .pos,body.tc-on #psheet .pos{cursor:pointer;text-decoration:underline dotted}
 body{padding-bottom:96px}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:14px}
 .seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -34,7 +39,7 @@ body{padding-bottom:96px}
   body{padding-bottom:0;padding-left:236px}
   #tabs{top:0;right:auto;bottom:0;width:236px;height:auto;flex-direction:column;justify-content:flex-start;gap:2px;padding:20px 12px;border-top:0;border-right:1px solid var(--line2)}
   #tabs .brand{display:block;font-family:var(--display);font-size:24px;font-weight:600;padding:0 12px 16px;color:var(--ink)}
-  #tabs button{flex-direction:row;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font-size:14px;color:#AEB7C6;justify-content:flex-start}
+  #tabs button{flex:none;flex-direction:row;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font-size:14px;color:#AEB7C6;justify-content:flex-start}
   #tabs button.on{background:#152634;color:var(--accent)}
   #tabs .subs{display:flex;flex-direction:column;margin:0 0 6px}
   #tabs .subs button{min-height:34px;padding-left:46px;font-size:13px;font-weight:500;color:var(--muted);background:none}
@@ -183,7 +188,7 @@ th.srt[data-dir]::after{content:attr(data-dir);margin-left:3px;color:var(--accen
     <div><h1 id="htitle">Semaine</h1><div class="sub" id="stamp">Chargement…</div></div>
     <button class="btn" id="refresh" title="Relire les stats LNH, ESPN et MoneyPuck" aria-label="Mettre à jour" style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span class="hide-s">Mettre à jour</span></button>
   </div>
-  <nav id="tabs" aria-label="Navigation"><div class="brand">LNH Fantasy</div><button data-g="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Semaine</button><button data-g="todo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Que faire</button><button data-g="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Équipes</button><button data-g="ligue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/></svg>Ligue</button><div class="subs" data-for="ligue"><button data-t="board">Classement</button><button data-t="tx">Transactions</button></div><button data-g="outils"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Plus</button><div class="subs" data-for="outils"><button data-t="trade">Échanges</button><button data-t="waivers">Joueurs libres</button><button data-t="search">Chercher</button><button data-t="pred">Prédictions</button><button data-t="strat">Stratégie</button><button data-t="about">Modèle</button></div></nav>
+  <nav id="tabs" aria-label="Navigation"><div class="brand">LNH Fantasy</div><button data-g="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Semaine</button><button data-g="todo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>Que faire</button><button data-g="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Équipes</button><button data-g="ligue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3a3 3 0 0 1-3 4M7 5H4a3 3 0 0 0 3 4"/></svg>Ligue</button><div class="subs" data-for="ligue"><button data-t="board">Classement</button><button data-t="tx">Transactions</button><button data-t="cal">Calibration</button></div><button data-g="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Chercher</button><button data-g="outils"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Plus</button><div class="subs" data-for="outils"><button data-t="trade">Échanges</button><button data-t="waivers">Joueurs libres</button><button data-t="pred">Prédictions</button><button data-t="strat">Stratégie</button><button data-t="about">Modèle</button></div></nav>
 </header>
 <div id="prog"><div class="row"><span id="plabel">Mise à jour…</span><span id="ppct">0 %</span></div><div class="track"><div class="fill" id="pfill"></div></div></div>
 <div id="ps" role="dialog" aria-modal="true"><div class="sheet" id="psheet"></div></div>
@@ -195,10 +200,12 @@ let D = null, TAB = 'week';
 // modèle officiel des patineurs (bascule du 29 déc. 2026, Bascule.gs) : D.mo présent = Doctor Strange (Xavier en ombre : p.mx) ; absent = Xavier
 const MN = () => (D && D.mo ? 'Strange' : 'Xavier'), MNL = () => (D && D.mo ? 'Doctor Strange' : 'Professeur Xavier');
 const FBX = p => (D && D.mo && p && p.fb ? ' <sup class="muted" title="Doctor Strange n’a pas de projection pour ce joueur : valeur de Xavier (repli)">x</sup>' : '');
-const GROUPS = { ligue: ['board', 'tx'], team: ['team'], week: ['week'], todo: ['todo'], outils: ['trade', 'waivers', 'search', 'pred', 'strat', 'about'] };
-const GLABEL = { ligue: 'Ligue', team: 'Équipes', week: 'Semaine', todo: 'Que faire ?', outils: 'Plus' };
-const TLABEL = { board: 'Classement', tx: 'Transactions', trade: 'Échanges', waivers: 'Joueurs libres', search: 'Chercher', pred: 'Prédictions', strat: 'Stratégie', about: 'Modèle' };
-const LASTSUB = { ligue: 'board', outils: 'trade' };
+// Barre principale (usage réel, déc. 2026) : Semaine, Que faire, Équipes, Ligue (+ Calibration), Chercher. Le reste est replié dans « Plus » :
+// rien n'y est calculé tant qu'on n'ouvre pas une de ses pages (« plus » = simple menu, sans calcul).
+const GROUPS = { ligue: ['board', 'tx', 'cal'], team: ['team'], week: ['week'], todo: ['todo'], search: ['search'], outils: ['plus', 'trade', 'waivers', 'pred', 'strat', 'about'] };
+const GLABEL = { ligue: 'Ligue', team: 'Équipes', week: 'Semaine', todo: 'Que faire ?', search: 'Chercher', outils: 'Plus' };
+const TLABEL = { board: 'Classement', tx: 'Transactions', cal: 'Calibration', plus: 'Menu', trade: 'Échanges', waivers: 'Joueurs libres', search: 'Chercher', pred: 'Prédictions', strat: 'Stratégie', about: 'Modèle' };
+const LASTSUB = { ligue: 'board', outils: 'plus' };
 const groupOf = t => Object.keys(GROUPS).find(g => GROUPS[g].indexOf(t) >= 0) || 'week';
 function navState() {
   const g = groupOf(TAB); LASTSUB[g] = TAB;
@@ -293,7 +300,7 @@ document.addEventListener('visibilitychange', () => {
   try { google.script.run.withSuccessHandler(t => { try { verCheck(JSON.parse(t)); } catch (e) {} }).codeVersion(); } catch (e) {}
 });
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
-  setTab(b.dataset.t || LASTSUB[b.dataset.g] || GROUPS[b.dataset.g][0]); };
+  setTab(b.dataset.t || (b.dataset.g === 'outils' ? 'plus' : LASTSUB[b.dataset.g] || GROUPS[b.dataset.g][0])); };
 
 const me = () => D.teams.find(t => t.team === D.me) || D.teams[0];
 // « Que faire ? » du point de vue d'une autre équipe : on se met dans ses souliers le temps du calcul
@@ -346,8 +353,8 @@ function render() {
     + (PENDING.length ? `<div class="warnbox" style="border-color:var(--muted)">🕓 Transactions ESPN en attente (pas encore dans les alignements, déjà comptées ici) : ${PENDING.map(x => `${esc(x.team)} ${x.kind === 'ADD' ? '+' : '−'}${esc(x.name)}`).join(' · ')}</div>` : '')
     + (staleDay() ? `<div class="warnbox">⚠ Ces données datent du <b>${esc(dShort(dataDay()))}</b>  : alignements, matchs commencés et partants peuvent avoir changé depuis. Appuie sur <b>Mettre à jour</b>.</div>` : '');
   navState();
-  const g = groupOf(TAB), segs = GROUPS[g].length > 1 ? `<div class="seg mob" role="group" aria-label="${GLABEL[g]}">${GROUPS[g].map(t => `<button data-sub="${t}" class="${t === TAB ? 'on' : ''}">${TLABEL[t]}</button>`).join('')}</div>` : '';
-  $('#view').innerHTML = segs + warn + ({ board: vBoard, team: vTeam, week: vWeek, todo: () => withPov(vTodo), waivers: vWaivers, search: vSearch, pred: vPred, strat: vStrat, trend: vTrend, tx: vTx, log: vLog, trade: vTrade, about: vAbout }[TAB])();
+  const g = groupOf(TAB), segs = GROUPS[g].length > 1 && TAB !== 'plus' ? `<div class="seg mob" role="group" aria-label="${GLABEL[g]}">${GROUPS[g].filter(t => t !== 'plus').map(t => `<button data-sub="${t}" class="${t === TAB ? 'on' : ''}">${TLABEL[t]}</button>`).join('')}</div>` : '';
+  $('#view').innerHTML = segs + warn + ({ board: vBoard, team: vTeam, week: vWeek, todo: () => withPov(vTodo), waivers: vWaivers, search: vSearch, pred: vPred, strat: vStrat, cal: stratCal, plus: vPlus, trend: vTrend, tx: vTx, log: vLog, trade: vTrade, about: vAbout }[TAB])();
   if (TAB === 'search') bindSearch();
   if (TAB === 'pred') bindPred();
   if (TAB === 'strat') bindStrat();
@@ -377,6 +384,15 @@ function render() {
   if (!PN_OBS.on) { PN_OBS.observe($('#view'), { childList: true, subtree: true }); PN_OBS.observe($('#psheet'), { childList: true, subtree: true }); PN_OBS.on = true; }
   mobileFit($('#view'));
   if (TAB === 'week') weekBannerLater();
+  document.body.classList.toggle('tc-on', !!teamCardFn());   // équipes LNH cliquables (soulignées) seulement si les cartes d'équipes sont là
+}
+// ---------- « Plus » : menu des pages repliées (aucun calcul ici ; chaque page se calcule seulement quand on l'ouvre) ----------
+const PLUS_ITEMS = [['trade', '🔁', 'Échanges', 'Simulateur et échanges suggérés'], ['waivers', '➕', 'Joueurs libres', 'Tous les joueurs libres, filtres et tri'],
+  ['pred', '🔮', 'Prédictions', 'Matchs et classement projetés'], ['strat', '🧭', 'Stratégie', 'Trios, calendrier, séries, cotes…'],
+  ['about', '⚙️', 'Modèle', 'Comment marche la projection'], ['cal', '🎯', 'Calibration', 'Aussi dans Ligue › Calibration']];
+function vPlus() {
+  return `<div class="card"><h2>Plus</h2><div class="plus-list">${PLUS_ITEMS.map(([t, i, l, d]) => `<button class="plus-it" data-go="${t}"><span class="plus-ic" aria-hidden="true">${i}</span><span style="flex:1"><b>${l}</b><span class="small muted" style="display:block">${d}</span></span><span class="muted" aria-hidden="true">›</span></button>`).join('')}</div>
+    <div class="small muted" style="margin-top:10px">Le bouton ↻ <b>Mettre à jour</b> (en haut à droite, sur toutes les pages) relit les stats et installe aussi la nouvelle version du code quand il y en a une.</div></div>`;
 }
 // ---------- Téléphone : ajuste chaque tableau à la largeur de l'écran ----------
 // 1) le texte va à la ligne ; 2) sinon les colonnes secondaires se replient sous le nom (« Analystes 4.41 · MJ 13 ») ;
@@ -504,6 +520,23 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation(); openSheet(p);
 }, true);
 
+// ---------- Point d'accroche des cartes d'équipes LNH ----------
+// Si une fonction openTeamCard(abr) existe (cartes d'équipes, livrées à part), toucher une équipe LNH (« C · MTL », « vs TOR »…)
+// l'ouvre. Aucun changement au HTML des pages : on lit le texte touché. Sans openTeamCard, rien ne change.
+const teamCardFn = () => (typeof openTeamCard === 'function' ? openTeamCard : typeof window.openTeamCard === 'function' ? window.openTeamCard : null);   // const ou function, peu importe
+const nhlCodes = () => Object.keys((D && D.teamGames) || {}).concat(Object.keys((D && D.opp && D.opp.t) || {}));
+function teamCardAt(el) {
+  if (!teamCardFn() || !D || !el || !el.closest) return null;
+  if (el.closest('a,button,select,option,input,label,[data-pn],[data-pi],th')) return null;
+  const box = el.closest('#view .pos,#psheet .pos,#view .chip,#psheet .chip,[data-nhl]'); if (!box) return null;
+  if (box.dataset && box.dataset.nhl) return box.dataset.nhl;
+  const C = nhlCodes(), m = (box.textContent.match(/\b[A-Z]{2,3}\b/g) || []).filter(x => C.indexOf(x) >= 0);
+  return m.length ? m[m.length - 1] : null;
+}
+document.addEventListener('click', e => {
+  const abr = teamCardAt(e.target); if (!abr) return;
+  e.preventDefault(); e.stopPropagation(); try { teamCardFn()(abr); } catch (err) { console.warn(err); }
+}, true);
 // Force si tout le monde était en santé : même meilleur alignement que la Force, mais aucun blessé retiré ni réduit
 function healthyPower(t) {
   const C = D.config, L = C.lineup, v = p => p.model || 0, by = (a, b) => v(b) - v(a);
