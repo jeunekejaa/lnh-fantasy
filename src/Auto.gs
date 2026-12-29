@@ -18,8 +18,10 @@ function autoItems_() {
   const P = PropertiesService.getScriptProperties(), sha = () => P.getProperty('CODE_SHA') || P.getProperty('CODE_VER') || '?';
   const L = [];
   if (typeof cartesImporter === 'function') L.push({ f: 'cartes', heavy: true,
-    need: st => !st.cartes || st.cartes !== sha() || !SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CARTES.SHEET),
-    run: () => { const x = cartesImporter(true); return { v: sha(), msg: x.skip ? 'cartes déjà à jour (' + x.fait + ')' : x.joueurs + ' cartes importées (' + x.fait + ')' }; },
+    // onglet absent, vide ou incomplet (cartesValide_) = à réimporter, même si la version n'a pas changé
+    need: st => !st.cartes || st.cartes !== sha() || !cartesValide_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CARTES.SHEET), CARTES.N),
+    run: () => { let x; try { x = cartesImporter(true); } catch (e) { if (e.occupe) return { v: null, msg: 'import des cartes déjà en cours ailleurs (clic) : revérifié à la prochaine mise à jour' }; throw e; }
+      return { v: sha(), msg: x.skip ? 'cartes déjà à jour (' + x.fait + ')' : x.joueurs + ' cartes importées (' + x.fait + ')' }; },
     off: () => 'import automatique des cartes arrêté (onglet gardé)' });
   if (typeof warmCaches === 'function') L.push({ f: 'prechauffage',
     need: st => st.prechauffage !== 'w1', check: () => autoHasTrigger_('warmCaches'),

@@ -81,7 +81,8 @@ function codeVersion() {
 function codeStatus_() {
   const p = PropertiesService.getScriptProperties();
   let t = null; try { t = JSON.parse(p.getProperty('LAST_TIMING') || 'null'); } catch (e) {}
-  return JSON.stringify({ ok: true, ver: p.getProperty('CODE_VER') || '', sha: p.getProperty('CODE_SHA') || '', timing: t });
+  let cartes = null; try { cartes = typeof cartesEtat_ === 'function' ? cartesEtat_() : null; } catch (e) { cartes = { lecture: e.message }; }   // import des cartes (Cartes.gs) : dernière erreur, dernier succès, lignes
+  return JSON.stringify({ ok: true, ver: p.getProperty('CODE_VER') || '', sha: p.getProperty('CODE_SHA') || '', timing: t, cartes: cartes });
 }
 function codeChangeRepo() {
   PropertiesService.getScriptProperties().deleteProperty(CODE.REPO_PROP);
