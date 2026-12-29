@@ -455,12 +455,16 @@ function modelSkater_(p, prior, mp, pos, pj, lg, gafP) {
     }
   }
   // compagnons de trio (attaquants) : nouveau trio meilleur ou pire que d'habitude → attaque ±10 % au plus
+  // RETIRÉ DES PROJECTIONS le 3 janv. 2027 (décision d'Ulysse) : toujours calculé, en MODE OMBRE seulement (projLq → champ mlq du snapshot,
+  // ligne « lineq » de la capture du lundi). proj (donc model, perGame, Xavier) ne le contient plus.
   const lq = g === 'F' && p && LINEQ && LINEQ[p.id] != null ? LINEQ[p.id] : 0;
-  if (lq) ['g', 'a', 'ppp', 'shp', 'sog'].forEach(k => { proj[k] *= 1 + 0.1 * lq; });
-  // correction selon la tendance (FP/match), répartie sur toutes les stats
+  const projLq = lq ? Object.assign({}, proj) : null;
+  if (projLq) ['g', 'a', 'ppp', 'shp', 'sog'].forEach(k => { projLq[k] *= 1 + 0.1 * lq; });
+  // correction selon la tendance (FP/match), répartie sur toutes les stats (appliquée aussi à la copie d'ombre, à l'identique)
   const bias = cls && FN && FN.bias && FN.bias[cls] ? FN.bias[cls] : 0;
-  if (inj && FN.inj.b && rt == null) { const f0 = fp_(proj), f = f0 > 0 ? Math.max(0, f0 + FN.inj.b) / f0 : 1; Object.keys(proj).forEach(k => { proj[k] *= f; }); }
-  if (bias) { const f0 = fp_(proj), f = f0 > 0 ? Math.max(0, f0 + bias) / f0 : 1; Object.keys(proj).forEach(k => { proj[k] *= f; }); }
+  [proj, projLq].forEach(P => { if (!P) return;
+    if (inj && FN.inj.b && rt == null) { const f0 = fp_(P), f = f0 > 0 ? Math.max(0, f0 + FN.inj.b) / f0 : 1; Object.keys(P).forEach(k => { P[k] *= f; }); }
+    if (bias) { const f0 = fp_(P), f = f0 > 0 ? Math.max(0, f0 + bias) / f0 : 1; Object.keys(P).forEach(k => { P[k] *= f; }); } });
   // FP « mérités » cette saison (mêmes stats réelles, buts et passes corrigés de la chance)
   // (la chance compare toujours aux buts attendus MoneyPuck quand on les a)
   const deserved = n ? fp_({ g: xgObs != null ? xgObs : gObs, a: aObs, ppp: pppObs, shp: rate('shp'), sog: sogObs, hit: rate('hit'), blk: rate('blk') }) : null;
@@ -470,7 +474,8 @@ function modelSkater_(p, prior, mp, pos, pj, lg, gafP) {
     toi: hasMp && mp.gp ? mp.toi / mp.gp / 60 : null, pptoi: hasMp && mp.gp ? mp.pptoi / mp.gp / 60 : null, role: roleF != null ? Math.round(roleF * 100) / 100 : null, ml: mlF, ppR: ppR != null ? Math.round(ppR * 100) / 100 : undefined, rt: rt != null ? Math.round(rt * 100) / 100 : undefined, rec: rec != null ? Math.round(rec * 1000) / 1000 : null,
     // part des matchs restants qu'il jouera : voir availFor_ (0,70 + 0,12 × sa part de matchs joués la saison passée, ramenée vers cette saison)
     avail: availFor_(p, pj),
-    ixg: hasMp && mp.gp ? mp.ixg / mp.gp : null, ppRole: ppRole, rates: proj, trend: cls, inj: inj || undefined, lq: lq || 0
+    ixg: hasMp && mp.gp ? mp.ixg / mp.gp : null, ppRole: ppRole, rates: proj, trend: cls, inj: inj || undefined, lq: lq || 0,
+    mlq: projLq ? fp_(projLq) : undefined                     // ombre : ce que serait model AVEC les compagnons de trio
   };
 }
 // Même règle que le backtest : 3 derniers matchs (feuilles de présences) vs le reste de sa saison (MoneyPuck)
@@ -814,7 +819,7 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
       left: sch.left[team] || 0, next: sch.next[team] || 0, today: !!sch.today[team], live: !!(sch.live && sch.live[team]),
       liveLeft: sch.liveLeft && sch.liveLeft[team] != null ? sch.liveLeft[team] : null,
       id: p ? p.id : null,
-      ret: ret, injT: ij ? ij.t : (absN >= 3 ? 'Absent' : null), injC: ij ? ij.c : (absN >= 3 ? 'N’a pas joué les ' + absN + ' derniers matchs de son équipe' : null), absN: absN || undefined, lq: m.lq || 0,
+      ret: ret, injT: ij ? ij.t : (absN >= 3 ? 'Absent' : null), injC: ij ? ij.c : (absN >= 3 ? 'N’a pas joué les ' + absN + ' derniers matchs de son équipe' : null), absN: absN || undefined, lq: m.lq || 0, mlq: m.mlq != null ? round_(m.mlq) : undefined,
       injD: ij && ij.d ? ij.d : undefined, injL: ij && ij.l ? ij.l : undefined, injDet: ij && ij.dt ? ij.dt : undefined, injSide: ij && ij.sd ? ij.sd : undefined,
       injFirst: ij && INJ_FIRST[norm_(name)] ? INJ_FIRST[norm_(name)] : undefined,
       x: playerSheet_(g, p, m, p ? mp[p.id] : null, gafPrior, pjPrior, team)
