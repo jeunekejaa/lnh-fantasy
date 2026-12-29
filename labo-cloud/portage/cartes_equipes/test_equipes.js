@@ -35,6 +35,27 @@ Object.keys(D.equipes).forEach(ab => {
   if (ko === k0) nOk += 0;
 });
 t(nOk === nT, 'chiffres ciblés identiques carte / HTML du labo : ' + nOk + ' sur ' + nT + ' (32 équipes × ' + CIBLES.length + ' segments)');
+// (1b) « Ses gardiens » : chiffres = hl/donnees_xg/gardiens_2026-27.csv (team = id LNH -> abréviation), apports = case Gardiens
+const HL = '/home/claude/hl', CSVL = fs.readFileSync(HL + '/donnees_xg/gardiens_2026-27.csv', 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+const hd = CSVL[0].split(','), GC = {}; CSVL.slice(1).forEach(l => { const v = l.split(','), o = {}; hd.forEach((h, i) => o[h] = v[i]); GC[+o.goalie] = o; });
+const ABI = {}; JSON.parse(fs.readFileSync(HL + '/donnees/nhl_stats/team_summary_2026.json', 'utf8')).forEach(x => ABI[x.teamId] = x.teamAbbrev);
+const r3 = x => Math.round(x * 1000) / 1000; let gko = [], nG = 0;
+Object.keys(D.equipes).forEach(ab => {
+  const c = D.equipes[ab], g = c.g || [], kG = D.meta.cp.indexOf('Gardiens'), sm = g.reduce((a, x) => a + x[9], 0);
+  if (!g.length || Math.abs(sm - c.c[kG][2]) > 1e-3) gko.push(ab + ' somme ' + sm + ' != ' + c.c[kG][2]);
+  if (Math.abs(g.reduce((a, x) => a + x[4], 0) - 1) > 1e-3) gko.push(ab + ' parts des départs != 100 %');
+  g.forEach(x => { const o = GC[x[1]]; nG++;
+    if (o ? (x[5] !== +o.ov || x[6] !== +o.rg || r3(x[7]) !== +o.val || r3(x[8]) !== +o.r || x[0] !== o.nom) : (x[5] !== null || x[6] !== null)) gko.push(ab + ' ' + x[0]); });
+});
+Object.keys(GC).forEach(p => { const ab = ABI[GC[p].team]; if (!ab || !D.equipes[ab].g.some(x => x[1] === +p)) gko.push('CSV ' + GC[p].nom + ' absent de ' + ab); });
+t(!gko.length && D.meta.ng === Object.keys(GC).length, 'gardiens : ' + nG + ' lignes ; note, rang, val, r = CSV (' + Object.keys(GC).length + ' gardiens) ; chaque gardien du CSV dans la carte de son équipe ; apports = case Gardiens' + (gko.length ? ' — ' + gko.slice(0, 5).join(' ; ') : ''));
+const OM = txt(R.equipeHtml(D.equipes.MTL, D.meta)), GM = m(OM, /Ses gardiens Gardien Matchs Départs Note Prévu En vrai (.*?) Note : de 0/);
+const fw = /Jacob Fowler 3e sur 61 gardiens \d+ \d+ % 83 \+6,9 \+11,6/.test(GM || ''), db = /Jakub Dobes 27e sur 61 gardiens \d+ \d+ % 53 \+1,0 −5,1/.test(GM || '');
+const mf = D.equipes.MTL.g.find(x => x[1] === 8484170), md = D.equipes.MTL.g.find(x => x[1] === 8482487);
+t(fw && db && mf[6] === 3 && mf[7] === 6.897 && mf[8] === 11.552 && md[6] === 27, 'MTL : Fowler 3e (val 6,897, r 11,552), Dobeš 27e — « ' + GM + ' »');
+t(/Sa case Gardiens \(73, \+6,2 buts par saison\) = le talent prévu .*Total : \+6,2/.test(GM || '') && /environ 0,1 sur 1/.test(OM), 'MTL : phrase « case Gardiens = talent prévu × part des matchs » + ligne « ramène vers la moyenne (≈ 0,1) »');
+const mob = (PAGE.match(/@media\(max-width:560px\)\{([^']*)/) || [])[1] || '', sitRow = PAGE.match(/c\.sit\.forEach[^\n]*/)[0];
+t(/\.le-sit \.le-c\{display:none\}/.test(mob) && (sitRow.match(/class="le-c"/g) || []).length === 1 && /<span>Attendus<\/span>/.test(PAGE) && /<b>attendus<\/b>/.test(PAGE), 'téléphone : seule la colonne Temps se cache, « Attendus » reste visible (la légende en parle)');
 // (2) serveur
 const LIVE = fs.readFileSync(PJ.SRC + '/Interface.html', 'utf8');
 const pageNames = s => [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => PJ.topNames(x[1])).flat();
