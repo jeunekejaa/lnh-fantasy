@@ -1,0 +1,12 @@
+61 gardiens de 10 MJ+ ; corr V4/MP des totaux = 0.991 ; ecart absolu moyen 1.53 but
+                 nom  mj   tirs   v4   mp  ecart  ecart_5c5  ecart_AN_IN
+      Karel Vejmelka  27 1010.0 -8.8 -4.7   -4.2       -2.6         -1.6
+          Cam Talbot  20  751.0  1.3  4.7   -3.3       -2.9         -0.5
+         Joseph Woll  23  974.0 -4.2 -0.9   -3.3       -1.6         -1.7
+        Ilya Sorokin  26 1068.0 14.9 18.1   -3.2       -1.7         -1.5
+          Devon Levi  23  931.0  4.3  7.5   -3.1       -3.0         -0.1
+      Logan Thompson  27  986.0 -1.3  1.8   -3.1       -2.4         -0.7
+      Jake Oettinger  28  963.0 12.3 15.1   -2.9       -1.0         -1.9
+       Linus Ullmark  23  852.0 11.3 14.0   -2.7       -2.0         -0.7
+    Sergei Bobrovsky  20  867.0 -7.0 -4.5   -2.5       -0.9         -1.6
+Ukko-Pekka Luukkonen  21  817.0 -0.8  1.6   -2.5       -1.6         -0.9
