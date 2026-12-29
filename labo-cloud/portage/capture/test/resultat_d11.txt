@@ -1,0 +1,1 @@
+d-1.1 2026-12-28 : 728 patineurs, 185 arbres, 772 valeurs manquantes (NaN) ; |JS − Python| max 0.00e+0 ; identiques au bit près 728/728 ; OK (≤ 1e-6)
