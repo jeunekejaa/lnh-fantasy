@@ -950,12 +950,14 @@ function irCard(ir) {
   const ln = p => lnk(p.name);
   const when = b => b.status === 'DAY_TO_DAY' ? 'il est passé à « incertain » chez ESPN : il n’est normalement plus admissible à l’IR' : !OUT[b.status] ? 'il est rétabli' : b.ret && b.ret <= todayStr() ? 'retour prévu aujourd’hui, pas encore confirmé par ESPN' : 'retour prévu ' + dLabel(b.ret);
   const why = o => `${o.n ? `dans ton alignement ${o.n} fois d’ici dimanche` : 'n’entre pas dans ton alignement d’ici dimanche'} · ${f2(o.w.model)} FP par match${o.wk > 0.05 ? ` · coûte ${f1(o.wk)} FP cette semaine` : ' · ne coûte rien cette semaine'}${o.cover && o.cover.length ? ` (${o.cover.map(c => dLabel(c.d).split(' ')[0].replace('.', '') + ', ' + lnk(c.by.name) + ' prendrait sa place').join(' ; ')})` : ''}`;
-  return `<div class="card" style="border-color:var(--warn)"><h2>🩹 Retour de blessure</h2>
-    ${ir.list.map(x => `<div style="margin:8px 0;line-height:1.5"><div><b>${pname(x.b)}</b> revient (${when(x.b)}). Il est dans ta réserve des blessés : pour l’aligner, il doit reprendre une de tes 21 places.</div>
-      ${x.irSwap ? `<div style="font-size:17px;margin-top:4px">☐ Mets <b>${pname(x.irSwap)}</b> (${esc({ OUT: 'absent', INJURY_RESERVE: 'IR' }[x.irSwap.status])}) à la réserve des blessés à sa place — personne à retirer.</div>`
-        : `<div style="font-size:17px;margin-top:4px">☐ Retire <b>${pname(x.drop.w)}</b> <span class="small muted">— ${why(x.drop)}</span></div>
-          ${x.alts.length ? `<div class="small muted">Autres choix : ${x.alts.map(o => `${pname(o.w)} (${why(o)})`).join(' · ')}</div>` : ''}`}</div>`).join('')}
-    <div class="small muted" style="margin-top:6px">${ir.list.some(x => !OUT[x.b.status]) ? 'À faire maintenant' : 'Fais-le dès que son retour est confirmé'} : tant qu’un joueur rétabli occupe une case IR, ESPN bloque normalement tes ajouts. Un retrait ne compte pas dans tes acquisitions. Les plans plus bas supposent que tu fais ce${ir.list.length > 1 ? 's' : ''} changement${ir.list.length > 1 ? 's' : ''}.</div></div>`;
+  const act = x => x.irSwap ? `☐ Mets <b>${pname(x.irSwap)}</b> à l’IR à sa place` : `☐ Retire <b>${pname(x.drop.w)}</b>${x.drop.wk > 0.05 ? ` <span class="small muted">(−${f1(x.drop.wk)} FP)</span>` : ''}`;
+  return `<div class="card" style="border-color:var(--warn);padding:10px 14px">
+    ${ir.list.map(x => `<details style="margin:2px 0"><summary style="cursor:pointer;line-height:1.5">🩹 <b>${pname(x.b)}</b> revient → ${act(x)} <span class="small muted">▾</span></summary>
+      <div style="margin:6px 0 4px;line-height:1.5"><div class="small">${pname(x.b)} revient (${when(x.b)}). Il est dans ta réserve des blessés : pour l’aligner, il doit reprendre une de tes 21 places.</div>
+      ${x.irSwap ? `<div class="small" style="margin-top:4px">Mets <b>${pname(x.irSwap)}</b> (${esc({ OUT: 'absent', INJURY_RESERVE: 'IR' }[x.irSwap.status])}) à la réserve des blessés à sa place — personne à retirer.</div>`
+        : `<div class="small" style="margin-top:4px">Retire <b>${pname(x.drop.w)}</b> <span class="muted">— ${why(x.drop)}</span></div>
+          ${x.alts.length ? `<div class="small muted">Autres choix : ${x.alts.map(o => `${pname(o.w)} (${why(o)})`).join(' · ')}</div>` : ''}`}
+      <div class="small muted" style="margin-top:6px">${!OUT[x.b.status] ? 'À faire maintenant' : 'Fais-le dès que son retour est confirmé'} : tant qu’un joueur rétabli occupe une case IR, ESPN bloque normalement tes ajouts. Un retrait ne compte pas dans tes acquisitions. Les plans plus bas supposent que tu fais ce changement.</div></div></details>`).join('')}</div>`;
 }
 // un blessé (ESPN « O » ou IR) qui occupe une de tes 21 places alors qu'une case IR est libre :
 // le mettre à l'IR libère une place → un ajout sans retrait (le meilleur selon « Meilleurs moves »)
@@ -985,13 +987,13 @@ function stashCard(st) {
   const A = actDay();
   const ret = h => h.ret ? (h.ret <= todayStr() ? 'retour estimé : aujourd’hui (estimation ESPN, pas une confirmation)' : 'retour estimé : ' + dLabel(h.ret)) : 'pas de date de retour';
   const why = o => `${o.wk > 0.05 ? `+${f1(o.wk)} FP cette semaine` : 'rien de plus cette semaine'} · ${f2(o.p.model)} FP par match · ${esc(o.p.nhl || "")}`;
-  return `<div class="card" style="border-color:var(--warn)"><h2>🩹 Blessé hors de la réserve</h2>
-    ${st.list.map(x => `<div style="margin:8px 0;line-height:1.5"><div><b>${pname(x.h)}</b> est absent (${esc(x.h.injT || 'blessé')} · ${ret(x.h)}) mais occupe une de tes 21 places, et tu as une case IR libre.</div>
-      <div style="font-size:17px;margin-top:4px">☐ Mets <b>${pname(x.h)}</b> à la réserve des blessés${x.add ? ` → ça libère une place : ajoute <b>${pname(x.add.p)}</b> <span class="small muted">— ${why(x.add)}</span>` : ' (plus d’acquisitions cette semaine : la place restera vide)'}</div>
+  return `<div class="card" style="border-color:var(--warn);padding:10px 14px">
+    ${st.list.map(x => `<details style="margin:2px 0"><summary style="cursor:pointer;line-height:1.5">🩹 <b>${pname(x.h)}</b> → ☐ à l’IR${x.add ? `, ajoute <b>${pname(x.add.p)}</b>` : ''} <span class="small muted">▾</span></summary>
+      <div style="margin:6px 0 4px;line-height:1.5"><div class="small">${pname(x.h)} est absent (${esc(x.h.injT || 'blessé')} · ${ret(x.h)}) mais occupe une de tes 21 places, et tu as une case IR libre.</div>
+      <div class="small" style="margin-top:4px">Mets <b>${pname(x.h)}</b> à la réserve des blessés${x.add ? ` → ça libère une place : ajoute <b>${pname(x.add.p)}</b> <span class="muted">— ${why(x.add)}</span>` : ' (plus d’acquisitions cette semaine : la place restera vide)'}</div>
       ${x.alts && x.alts.length ? `<div class="small muted">Autres choix : ${x.alts.map(o => `${pname(o.p)} (${why(o)})`).join(' · ')}</div>` : ''}
-      <div class="small muted">Tu le gardes : rien n’est retiré. Quand il reviendra, la carte « Retour de blessure » te dira qui retirer pour le ramener.</div></div>`).join('')}
-    ${st.dtd.length ? `<div class="small" style="margin-top:6px">${st.dtd.map(p => `<b>${pname(p)}</b>`).join(', ')} : incertain (day-to-day). ESPN n’accepte normalement pas un joueur incertain à l’IR. ${st.dtd.some(p => playsOn(p, A)) ? 'S’il est retiré de l’alignement ce soir, mets-le au banc avant le premier match.' : ''}</div>` : ''}
-    ${st.list.length ? `<div class="small muted" style="margin-top:6px">L’ajout compte dans tes acquisitions. Les plans plus bas supposent que tu fais ce changement.</div>` : ''}</div>`;
+      <div class="small muted">Tu le gardes : rien n’est retiré. Quand il reviendra, la carte « Retour de blessure » te dira qui retirer pour le ramener.${x.add ? ' L’ajout compte dans tes acquisitions. Les plans plus bas supposent que tu fais ce changement.' : ''}</div></div></details>`).join('')}
+    ${st.dtd.length ? `<div class="small" style="margin-top:4px">🩹 ${st.dtd.map(p => `<b>${pname(p)}</b>`).join(', ')} : incertain (day-to-day). ESPN n’accepte normalement pas un joueur incertain à l’IR. ${st.dtd.some(p => playsOn(p, A)) ? 'S’il est retiré de l’alignement ce soir, mets-le au banc avant le premier match.' : ''}</div>` : ''}</div>`;
 }
 // Gain affiché à côté d'un move : si la place libérée sert à une suite de joueurs (rotation), le gain de TOUTE la suite cette semaine,
 // avec le gain du move seul entre parenthèses (un move seul peut être légèrement négatif cette semaine et pourtant faire partie d'un bon plan).
