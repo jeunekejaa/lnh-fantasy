@@ -4159,5 +4159,26 @@ load(false);
   };
 })();
 </script>
+<!-- 📓 JOURNAL (mode ombre de la règle des ajouts) : note la ★ de « Que faire ? » du LUNDI dans JOURNAL_SCELLÉ (journalQfNote, Ajouts.gs).
+     Lecture seule : le calcul et l'affichage de « Que faire ? » ne changent pas (on enveloppe qfCore et on renvoie exactement son résultat). -->
+<script>
+(function () {
+  if (typeof qfCore !== 'function') return;
+  var qc = qfCore, sent = '';
+  qfCore = function () {
+    var C = qc.apply(this, arguments);
+    try {
+      var k = D && D.updated, day = new Date().getDay();
+      if (C && D && !povOn() && day === 1 && k && k !== sent && typeof google !== 'undefined' && google.script && google.script.run) {
+        sent = k;
+        var pl = (C.plans || []).filter(function (x) { return x.key === C.star; })[0] || null;
+        var steps = pl ? (pl.steps || []).map(function (x) { return { add: x.p && x.p.name, addId: x.p && x.p.id, addTeam: x.p && x.p.nhl, drop: x.w && x.w.name, dropId: x.w && x.w.id, from: x.from }; }) : [];
+        google.script.run.withFailureHandler(function () {}).journalQfNote(JSON.stringify({ upd: D.updated, h: C.H, star: C.star, left: C.left, week: pl ? pl.week : null, season: pl ? pl.season : null, steps: steps }));
+      }
+    } catch (e) { /* jamais d'effet sur la page */ }
+    return C;
+  };
+})();
+</script>
 </body>
 </html>

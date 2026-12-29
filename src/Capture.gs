@@ -17,7 +17,8 @@
  */
 const JN = { SHEET: 'JOURNAL_SCELLÉ', DATA: 'JOURNAL Données', TZ: 'America/Toronto', HOUR: 9, MINUTE: 50, HANDLER: 'journalCaptureHebdo',
   HANDLER2: 'journalCaptureEssai2', HOUR2: 10, MINUTE2: 30,
-  VERSIONS: ['app', 'd-1.1', 'm-1.0', 'g-1.0'], NCOL: 13, PART: 45000, FRESH_DAYS: 8, ACTIVE_DAYS: 30, HIST: 30, BRANCH: 0.005,
+  VERSIONS: ['app', 'd-1.1', 'm-1.0', 'g-1.0', 'ajouts-1.5'], NCOL: 13,
+  SINCE: { 'ajouts-1.5': '2027-01-04' },  /* version notée à partir de cette semaine seulement : une semaine déjà scellée ne reçoit jamais de nouvelle version */ PART: 45000, FRESH_DAYS: 8, ACTIVE_DAYS: 30, HIST: 30, BRANCH: 0.005,
   BUDGET_MS: 300000, HEAD: ['id ligne', 'horodatage', 'type', 'semaine', 'version', 'joueur', 'id LNH', 'équipe', 'matchs prévus', 'valeur', 'valeur semaine', 'conseil ou choix', 'note'],
   G10: { autre: -6.0958, lsh10: 0.4915, lshs: 0.361, b2b2: 0.0912, b2b1: -0.0802, x_shb: -1.172, rest: 0.1114, dslq: -0.1754, dsl1: -0.6256,
          started_last: -0.3845, streak: -0.059, x_b2b: -0.6256, x_lga: -0.1836, x_lW: 0.2967, x_lsa: 0.2031, gsla_q: -0.8561, others_active: -0.5914, x_oth: -1.4681 } };
@@ -89,7 +90,7 @@ function journalCapture_(opts) {
   if (!lock.tryLock(60000)) return 'autre capture en cours : rien fait';
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const open_ = () => { const d = jnDone_(ss, W), h = jnHoleOnly_(ss, W); return JN.VERSIONS.filter(v => !d[v] || (opts.retry && h[v] === 1)); };
+    const open_ = () => { const d = jnDone_(ss, W), h = jnHoleOnly_(ss, W); return JN.VERSIONS.filter(v => !(JN.SINCE[v] && W < JN.SINCE[v]) && (!d[v] || (opts.retry && h[v] === 1))); };
     let todo = open_();
     if (!todo.length) return 'semaine ' + W + ' déjà capturée' + (opts.retry ? ' (aucun trou à reprendre)' : '') + ' : rien réécrit';
     const ts = Utilities.formatDate(now, JN.TZ, 'yyyy-MM-dd HH:mm'), rows = [], holes = {}, info = {}, res = {};
@@ -116,16 +117,19 @@ function journalCapture_(opts) {
     res.m10 = step('m-1.0', () => jnM10_(res.app, res.d11));
     // 6) g-1.0
     res.g10 = step('g-1.0', () => jnG10_(W, sch, data));
+    // 7) modes ombre notés chaque semaine (aucun conseil ni projection affichés ne changent) : voir Ajouts.gs
+    res.aj = todo.indexOf('ajouts-1.5') < 0 ? null : step('ajouts-1.5', () => { if (typeof jnAjouts_ !== 'function') throw new Error('Ajouts.gs absent'); return jnAjouts_(ss, W, sch); });
     // lignes
     const add = (ver, list, txt) => {
       if (holes[ver]) { rows.push([W + '-H-' + ver + '-trou' + (opts.retry && jnHoleOnly_(ss, W)[ver] ? '2' : ''), ts, 'hebdo', W, ver, '', '', '', '', '', '', 'trou', holes[ver] + (opts.retry ? ' (2e essai)' : '')]); return; }
-      list.forEach((r, i) => rows.push([W + '-H-' + ver + '-' + ('000' + (i + 1)).slice(-4), ts, 'hebdo', W, ver, r.name, r.id, r.team, r.n, r.v, r.vs, '', 'voir ' + W + '-H-' + ver + '-info']));
+      list.forEach((r, i) => rows.push([W + '-H-' + ver + '-' + ('000' + (i + 1)).slice(-4), ts, 'hebdo', W, ver, r.name, r.id, r.team, r.n, r.v, r.vs, r.choice || '', (r.note ? r.note + ' ; ' : '') + 'voir ' + W + '-H-' + ver + '-info']));
       rows.push([W + '-H-' + ver + '-info', ts, 'hebdo', W, ver, '', '', '', '', '', '', '', txt]);
     };
     if (todo.indexOf('app') >= 0) add('app', res.app ? res.app.rows : [], res.app && res.app.info);
     if (todo.indexOf('d-1.1') >= 0) add('d-1.1', res.d11 ? res.d11.rows : [], res.d11 && res.d11.info);
     if (todo.indexOf('m-1.0') >= 0) add('m-1.0', res.m10 ? res.m10.rows : [], res.m10 && res.m10.info);
     if (todo.indexOf('g-1.0') >= 0) add('g-1.0', res.g10 ? res.g10.rows : [], res.g10 && res.g10.info);
+    if (todo.indexOf('ajouts-1.5') >= 0) add('ajouts-1.5', res.aj ? res.aj.rows : [], res.aj && res.aj.info);
     const count = {}; rows.forEach(r => { count[r[4]] = (count[r[4]] || 0) + 1; });
     const sec = Math.round((Date.now() - t0) / 1000);
     if (opts.dry) return { dry: true, semaine: W, rows: rows, count: count, holes: holes, sec: sec };
