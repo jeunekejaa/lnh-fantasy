@@ -40,7 +40,10 @@ function autoItems_() {
       msg.push(j3Install());                                                        // déclencheur horaire : rattrape les matchs depuis le 23 déc.
       return { v: 'o1', msg: 'mode ombre (xG V4 + Strange) allumé : ' + msg.join(' ; ') };
     },
-    off: () => { P.deleteProperty(J3.PROP); return 'mode ombre éteint (J3_ON retiré) : ' + j3Uninstall(); } });
+    // Strange officiel (Bascule.gs) : arrêter j3Tick le figerait → on revient d'abord à Xavier (MODEL_OFFICIEL = 'xavier'), puis on arrête
+    off: () => { let x = '';
+      if (typeof modelOfficiel_ === 'function' && modelOfficiel_() === 'strange') { P.setProperty(BASC.PROP, 'xavier'); x = 'Strange n’est plus officiel : MODEL_OFFICIEL = xavier (retour à Strange : « reprendre ombre » puis « passer à strange ») ; '; }
+      P.deleteProperty(J3.PROP); return x + 'mode ombre éteint (J3_ON retiré) : ' + j3Uninstall(); } });
   return L;
 }
 
