@@ -2114,7 +2114,10 @@ function calServerLog_(json, dry) {
 // chances de chaque duel avec EXACTEMENT le code de l'app (Interface.html évalué ici avec des bouchons)
 function calOdds_(D0, per, frac, kind) {
   const html = HtmlService.createHtmlOutputFromFile('Interface').getContent();
-  const src = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
+  // le script PRINCIPAL de la page (celui qui contient duelOdds) : depuis l'ajout des blocs « cartes » et « journal » en fin de page,
+  // le dernier <script> n'est plus le bon (duelOdds introuvable → aucune prédiction du lundi ni « APP Cal jour » notée)
+  const blocks = html.split('<script>').slice(1).map(x => x.slice(0, x.indexOf('</script>')));
+  const src = blocks.find(x => x.indexOf('function duelOdds(') >= 0) || html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
   const stub = () => { const f = function () { return P; }; const P = new Proxy(f, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : P, set: () => true, apply: () => P, construct: () => P }); return P; };
   const S = stub(), noop = () => 0;
   const mk = new Function('document', 'window', 'google', 'localStorage', 'navigator', 'location', 'setTimeout', 'setInterval', 'clearInterval', 'clearTimeout', 'MutationObserver', 'requestAnimationFrame', 'alert',
