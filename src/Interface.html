@@ -3228,14 +3228,24 @@ function arenaMult(p, g) {
 const liveFrac = (p, d) => d === todayStr() && p.live && !p._fa ? (p.liveLeft != null ? p.liveLeft : 0.5) : 0;
 const gameFrac = (p, d) => { const f = liveFrac(p, d); return f > 0 ? f : 1; };
 const playsNow = (p, d) => playsOn(p, d) || liveFrac(p, d) > 0;
+// mémoire des valeurs « joueur × soir » de dayLineup : valable pour les mêmes données (D), le même jour fantasy (todayStr) ;
+// vidée par applyPending / applyOvr (seuls endroits où statut, blessure « Mon info » ou équipe d'un joueur changent)
+let DLV = null;
+function dlvCache(d) {
+  const t = todayStr();
+  if (!DLV || DLV.D !== D || DLV.t !== t) DLV = { D: D, t: t, days: {} };
+  return DLV.days[d] || (DLV.days[d] = { s: new Map(), g: new Map() });
+}
 // meilleur alignement d'un soir : F, D, UTIL, G (gardien = FP/départ × part des départs)
 function dayLineup(players, d) {
-  const L = D.config.lineup, v = p => (p.model || 0) * avail(p, d) * oppMult(p, d) * gameFrac(p, d), by = (a, b) => v(b) - v(a);
+  // valeur d'un joueur ce soir : même formule qu'avant, mais gardée en mémoire (par joueur et par soir) au lieu d'être recalculée
+  // à chaque comparaison des tris — le plan de la semaine appelle dayLineup des dizaines de milliers de fois. Voir dlvCache().
+  const L = D.config.lineup, VC = dlvCache(d), v = p => { let x = VC.s.get(p); if (x === undefined) { x = (p.model || 0) * avail(p, d) * oppMult(p, d) * gameFrac(p, d); VC.s.set(p, x); } return x; }, by = (a, b) => v(b) - v(a);
   const sk = players.filter(p => p.grp !== 'G' && v(p) > 0 && playsNow(p, d));
   const F = sk.filter(p => p.grp === 'F').sort(by), Dd = sk.filter(p => p.grp === 'D').sort(by);
   const util = F.slice(L.F).concat(Dd.slice(L.D)).sort(by).slice(0, L.UTIL);
   const starters = F.slice(0, L.F).concat(Dd.slice(0, L.D), util);
-  const gv = p => goalieEV(p, d) * avail(p, d) * gameFrac(p, d);
+  const gv = p => { const k = p._ov && p._ov.start || ''; let c = VC.g.get(p); if (!c || c.k !== k) { c = { k: k, x: goalieEV(p, d) * avail(p, d) * gameFrac(p, d) }; VC.g.set(p, c); } return c.x; };
   const G = players.filter(p => p.grp === 'G' && gv(p) > 0 && playsNow(p, d)).sort((a, b) => gv(b) - gv(a)).slice(0, L.G);
   return { fp: starters.reduce((t, p) => t + v(p), 0) + G.reduce((t, p) => t + gv(p), 0), starters: starters, goalies: G,
            free: { F: Math.max(0, L.F - Math.min(L.F, F.length)), D: Math.max(0, L.D - Math.min(L.D, Dd.length)),
@@ -3580,7 +3590,7 @@ function teamReport(m) {
 // libre, et un joueur retiré n'est plus compté dans l'équipe. Seulement les transactions d'aujourd'hui et d'hier (jour ESPN).
 let PENDING = [];
 function applyPending() {
-  PENDING = [];
+  PENDING = []; DLV = null;
   if (!D || !D.tx || !D.teams) return;
   const t0 = ymdAdd(dataDay(), -1), byName = {};
   D.teams.forEach(t => { byName[t.team] = t; });
@@ -3605,7 +3615,7 @@ function applyPending() {
   PENDING = PENDING.filter(x => n[k(x)] === 1);
 }
 function applyOvr() {
-  QF_CORE = null;
+  QF_CORE = null; DLV = null;
   refreshProtect();
   const O = D.ovr || {}, t = todayStr();
   const all = []; D.teams.forEach(tm => tm.players.forEach(p => all.push(p))); D.waivers.forEach(p => all.push(p));
