@@ -6,7 +6,7 @@
 //  - Idempotent : chaque installation retire d'abord ses propres déclencheurs avant de les recréer (jamais de doublon).
 //  - Les travaux longs (import des cartes, reprise du mode ombre) ne ralentissent pas le bouton : ils passent dans un
 //    déclencheur unique « autoTravail » lancé ~1 min plus tard, qui se retire lui-même.
-// ARRÊTER : menu du classeur 🏒 LNH Live › « 🤖 Installations automatiques… » (écrire « tout » ou un nom : cartes, …),
+// ARRÊTER : menu du classeur 🏒 LNH Live › « 🤖 Installations automatiques… » (écrire « tout » ou un nom : cartes, prechauffage, journal, …),
 //   ou POST ?what=auto&stop=<nom|tout> (avec la clé), ou propriété du script AUTO_STOP = « tout » / « cartes,… ».
 //   Une fonction arrêtée est aussi désinstallée (ses déclencheurs retirés) ; « reprendre » la réinstalle.
 // =====================================================================================
@@ -26,6 +26,10 @@ function autoItems_() {
     run: () => { autoDropTriggers_('warmCaches'); ScriptApp.newTrigger('warmCaches').timeBased().everyMinutes(WARM.EVERY_MIN).create();
       return { v: 'w1', msg: 'déclencheur warmCaches installé (toutes les ' + WARM.EVERY_MIN + ' min)' }; },
     off: () => { warmUninstall(); return 'préchauffage retiré (le bouton refait tout lui-même, comme avant)'; } });
+  if (typeof journalInstall_ === 'function') L.push({ f: 'journal',
+    need: st => st.journal !== 'j2', check: () => autoHasTrigger_(JN.HANDLER) && autoHasTrigger_(JN.HANDLER2),
+    run: () => ({ v: 'j2', msg: journalInstall_() }),
+    off: () => 'capture du journal arrêtée : ' + journalUninstall_() });
   return L;
 }
 
