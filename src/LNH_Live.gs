@@ -103,6 +103,7 @@ function onOpen() {
     .addSeparator()
     .addItem('🃏 Importer les cartes', 'cartesImporterMenu')
     .addItem('🤖 Installations automatiques (état, arrêter)…', 'autoMenu')
+    .addItem('🤖 Modèle officiel (Strange / revenir à Xavier)…', 'modeleOfficielMenu')
     .addToUi();
 }
 

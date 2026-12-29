@@ -764,6 +764,8 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
   const keyOf = n => { const k = norm_(n); return aliases[k] || k; };
   const OVR = getOverrides_();
   const rostered = {};
+  // MODÈLE OFFICIEL (Bascule.gs) : Doctor Strange pour les patineurs, Xavier en ombre (mx) ; MODEL_OFFICIEL = 'xavier' : app d'avant, à l'identique
+  let BSC = null; try { BSC = typeof basculePrep_ === 'function' ? basculePrep_() : null; } catch (e) { BSC = null; WARN.push('Doctor Strange : ' + e.message); }
   const enrich = (name, nhl, pos, status, p) => {
     const g = grp_(pos || (p && p.pos));
     const gafPrior = gaf[keyOf(name)] || gaf[norm_(name)] || null;
@@ -772,6 +774,7 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
     const prior = g === 'G' ? gafPrior : combine(gafPrior, pjPrior);
     const m = g === 'G' ? modelGoalie_(p, prior, p ? mp[p.id] : null, name, engG)
                         : modelSkater_(p, prior, p ? mp[p.id] : null, g, pjPrior, pjPri._lg, gafPrior);
+    const mx0 = m.model;   // Xavier avant « Mon info » (bascule Strange)
     let gsx = null;   // MODE OMBRE GSAx γ ≈ −1 (Ombres.gs) : calculé à côté, jamais lu par l'app
     if (g === 'G' && p && typeof gsxShadow_ === 'function') { try { gsx = gsxShadow_(m, p, mp[p.id], pjPri._gsx); } catch (e) { gsx = null; } }
     const team = (CUR_TEAMS && ((p && CUR_TEAMS.id[p.id]) || CUR_TEAMS.nom[norm_(name)])) || (p && p.team) || nhl || '';   // équipe actuelle (échanges compris)
@@ -806,6 +809,7 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
         ['g', 'a', 'ppp', 'shp'].forEach(k => { R[k] = (R[k] || 0) * f; });
       }
     }
+    if (BSC && g !== 'G') basculeApply_(BSC, p, m, mx0);   // patineurs : model = Strange (repli : Xavier, fb = 1) ; Xavier gardé dans m.mx
     const today0 = ymd_(new Date()), ret = ij && ij.r ? (ij.r >= today0 ? ij.r : addDays_(today0, 3))   // retour prévu aujourd'hui = aujourd'hui (une date déjà passée : dans 3 jours, par prudence)
        : (ov && ov.out && ov.out >= today0 ? addDays_(ov.out, 1) : null);
     return {
@@ -824,6 +828,7 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
       ret: ret, injT: ij ? ij.t : (absN >= 3 ? 'Absent' : null), injC: ij ? ij.c : (absN >= 3 ? 'N’a pas joué les ' + absN + ' derniers matchs de son équipe' : null), absN: absN || undefined, lq: m.lq || 0, mlq: m.mlq != null ? round_(m.mlq) : undefined, gsx: gsx != null ? round_(gsx) : undefined,
       injD: ij && ij.d ? ij.d : undefined, injL: ij && ij.l ? ij.l : undefined, injDet: ij && ij.dt ? ij.dt : undefined, injSide: ij && ij.sd ? ij.sd : undefined,
       injFirst: ij && INJ_FIRST[norm_(name)] ? INJ_FIRST[norm_(name)] : undefined,
+      mx: m.mx != null ? round_(m.mx) : undefined, fb: m.fb ? 1 : undefined,
       x: playerSheet_(g, p, m, p ? mp[p.id] : null, gafPrior, pjPrior, team)
     };
   };
@@ -906,7 +911,7 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
               k: inSeason_() ? Object.assign({}, APP.K, inSeason_().K, { gx: inSeason_().kxg, g: inSeason_().gsrc === 'tirs' || inSeason_().gsrc === 'mix' ? inSeason_().K.g : inSeason_().kg, gstart: inSeason_().gk ? inSeason_().gk.k : APP.K.gstart }) : APP.K,
               bt: inSeason_() },
     espn: espnLeagueInfo_(), tx: TX_CACHE, txSeen: TX_SEEN, ovr: getOverrides_(), watch: getWatch_(), untouch: getUntouch_(), rookies: rookies_(), lsv: LSV, odds: getOdds_(), moves: myMoves, journal: JOURNAL, roles: ROLES, gm: GMOD, opp: OPP_ADJ, starters: STARTERS, mpg: MPG, wk: WEEKST, tstr: TSTR, wkr: WKROS, lines: DFOL, cal: CAL, hh: getHH_(), arena: ARENA, pen: PEN,
-    teams: teamsOut, waivers: waivers, schedule: sched.games, warn: WARN.slice(),
+    teams: teamsOut, waivers: waivers, schedule: sched.games, warn: (BSC && basculeWarn_(BSC, WARN), WARN.slice()), mo: BSC ? basculeSnap_(BSC) : undefined,
     sources: ['LNH (api-web.nhle.com)', 'ESPN Fantasy', 'GAF Aggregate Projections', 'MoneyPuck.com']
   };
   try { snap.w0 = w0Compute_(snap); w0Log_(snap.w0); } catch (e) { WARN.push('W0 : ' + e.message); }

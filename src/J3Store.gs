@@ -1,6 +1,7 @@
 /**
  * J3 — magasin du mode ombre (xG V4, Doctor Strange). Nouveaux champs seulement : p.ds, p.ds0 (patineurs). G6 retiré (abandonné : égal à l'app).
- * Xavier, W0P et « Que faire ? » ne lisent JAMAIS ces champs : model / perGame restent identiques (test Node : écart 0).
+ * Ces champs (ds, ds0) restent une copie d'affichage : depuis la BASCULE (Bascule.gs, 29 déc. 2026), model / perGame des patineurs viennent de Strange
+ * (même calcul, fait une fois avant les joueurs et réutilisé ici : BASC_J3), Xavier en ombre (mx) ; MODEL_OFFICIEL = 'xavier' = comme avant.
  *
  * Interrupteur : propriété du script J3_ON = '1' (absente = tout est éteint : j3Tick ne fait rien, j3Annotate_ n'ajoute rien).
  * Installation AUTOMATIQUE (Auto.gs, en arrière-plan après la 1re mise à jour) : j3Backfill() si le magasin manque, J3_ON = 1, déclencheur horaire.
@@ -162,8 +163,8 @@ function j3Compute_(S) {
 }
 function j3Annotate_(snap) {
   if (!j3On_()) return;
-  const t0 = Date.now(), S = j3Load_(); if (!S) return;
-  const R = j3Compute_(S), r3 = v => Math.round(v * 1000) / 1000;
+  const t0 = Date.now(), C = typeof BASC_J3 !== 'undefined' && BASC_J3 ? BASC_J3 : null, S = C ? C.S : j3Load_(); if (!S) return;
+  const R = C ? C.R : j3Compute_(S), r3 = v => Math.round(v * 1000) / 1000;
   const put = p => {
     if (!p || p.id == null) return;
     if (p.grp === 'G') return;                     // gardiens : rien (G6 abandonné)

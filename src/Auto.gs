@@ -126,8 +126,11 @@ function autoMenu() {
   const ui = SpreadsheetApp.getUi(), names = autoItems_().map(it => it.f);
   const r = ui.prompt('🤖 Installations automatiques',
     'Actives : ' + names.filter(n => !autoStopped_(n)).join(', ') + '\nArrêtées : ' + (autoStopList_().join(', ') || 'aucune') +
-    '\n\nÉcris « stop » ou « reprendre » suivi d’un nom (' + names.join(', ') + ') ou de « tout ». Ex. : stop journal', ui.ButtonSet.OK_CANCEL);
+    '\n\nÉcris « stop » ou « reprendre » suivi d’un nom (' + names.join(', ') + ') ou de « tout ». Ex. : stop journal' +
+    (typeof modelOfficiel_ === 'function' ? '\nModèle officiel : ' + modelOfficiel_() + ' (écris « revenir à xavier » ou « passer à strange »)' : ''), ui.ButtonSet.OK_CANCEL);
   if (r.getSelectedButton() !== ui.Button.OK) return;
+  const mo = r.getResponseText().trim().toLowerCase().match(/^(?:revenir (?:à|a) |passer (?:à|a) |mod[eè]le )(xavier|strange)$/);   // modèle officiel (Bascule.gs)
+  if (mo && typeof modeleOfficiel === 'function') { ui.alert('🤖 Modèle officiel', modeleOfficiel(mo[1]), ui.ButtonSet.OK); return; }
   const m = r.getResponseText().trim().toLowerCase().match(/^(stop|arr[eê]ter|reprendre|start)\s+(.+)$/);
   if (!m) { ui.alert('Rien changé', 'Format : « stop nom » ou « reprendre nom ».', ui.ButtonSet.OK); return; }
   const x = /^(stop|arr)/.test(m[1]) ? autoChange_(m[2], '') : autoChange_('', m[2]);
