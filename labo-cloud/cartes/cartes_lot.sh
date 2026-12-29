@@ -14,3 +14,16 @@ echo "== 3/3 test";       node "$ICI/../portage/cartes/test_cartes.js" "$SORTIE"
 cp "$SORTIE" "$ICI/cartes_2026-27.json"
 python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print('joueurs',len(d['joueurs']),'| sans carte',len(d['rates']),'| octets',__import__('os').path.getsize(sys.argv[1]))" "$SORTIE"
 echo "A deposer dans le depot de l'app : cartes/cartes_2026-27.json (puis menu 🏒 LNH Live > Importer les cartes)"
+# ---- Cartes d'EQUIPES (32) : memes donnees du labo, aucun nouveau calcul de modele ----
+# 4) entrees manquantes de cartes.py (matchs_*.parquet + classement LNH a la date des donnees ; reprise, FORCE=1 pour refaire)
+# 5) les 32 cartes HTML de reference (hl/cartes_equipes_html, copie de fiches_v1/cartes.py : les originaux ne sont pas touches)
+# 6) donnees -> equipes_2026-27.json, puis test : chiffres du JSON rendu = HTML pour les 32 equipes + serveur (Cartes.gs)
+EQH=/home/claude/hl/cartes_equipes_html; EQS=/home/claude/lab/cartes/equipes_2026-27.json; mkdir -p "$EQH"
+echo "== 4/6 equipes : entrees"; python3 "$ICI/equipes_prep.py"
+echo "== 5/6 equipes : 32 cartes HTML"; cp /home/claude/hl/fiches_v1/cartes.py /home/claude/hl/fiches_v1/paths.py "$EQH/"
+ABRS=$(python3 -c "import json;print(' '.join(sorted(t['teamAbbrev'] for t in json.load(open('/home/claude/hl/donnees/nhl_stats/team_summary_2026.json')))))")
+(cd "$EQH" && nice -n 15 python3 cartes.py E $ABRS | grep -c '^ecrit' | sed 's/^/cartes HTML ecrites : /')
+echo "== 6/6 equipes : donnees + test"; nice -n 15 python3 "$ICI/equipes_donnees.py" --out "$EQS"
+node "$ICI/../portage/cartes_equipes/test_equipes.js" "$EQS" "$EQH" | tail -4
+cp "$EQS" "$ICI/equipes_2026-27.json"
+echo "A deposer aussi : cartes/equipes_2026-27.json (importe avec les joueurs)"
