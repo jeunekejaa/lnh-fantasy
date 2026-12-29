@@ -772,6 +772,8 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
     const prior = g === 'G' ? gafPrior : combine(gafPrior, pjPrior);
     const m = g === 'G' ? modelGoalie_(p, prior, p ? mp[p.id] : null, name, engG)
                         : modelSkater_(p, prior, p ? mp[p.id] : null, g, pjPrior, pjPri._lg, gafPrior);
+    let gsx = null;   // MODE OMBRE GSAx γ ≈ −1 (Ombres.gs) : calculé à côté, jamais lu par l'app
+    if (g === 'G' && p && typeof gsxShadow_ === 'function') { try { gsx = gsxShadow_(m, p, mp[p.id], pjPri._gsx); } catch (e) { gsx = null; } }
     const team = (CUR_TEAMS && ((p && CUR_TEAMS.id[p.id]) || CUR_TEAMS.nom[norm_(name)])) || (p && p.team) || nhl || '';   // équipe actuelle (échanges compris)
     const ov = OVR[name];
     let st = ov && ov.out && ov.out >= ymd_(new Date()) ? 'OUT' : (status || '');
@@ -819,7 +821,7 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
       left: sch.left[team] || 0, next: sch.next[team] || 0, today: !!sch.today[team], live: !!(sch.live && sch.live[team]),
       liveLeft: sch.liveLeft && sch.liveLeft[team] != null ? sch.liveLeft[team] : null,
       id: p ? p.id : null,
-      ret: ret, injT: ij ? ij.t : (absN >= 3 ? 'Absent' : null), injC: ij ? ij.c : (absN >= 3 ? 'N’a pas joué les ' + absN + ' derniers matchs de son équipe' : null), absN: absN || undefined, lq: m.lq || 0, mlq: m.mlq != null ? round_(m.mlq) : undefined,
+      ret: ret, injT: ij ? ij.t : (absN >= 3 ? 'Absent' : null), injC: ij ? ij.c : (absN >= 3 ? 'N’a pas joué les ' + absN + ' derniers matchs de son équipe' : null), absN: absN || undefined, lq: m.lq || 0, mlq: m.mlq != null ? round_(m.mlq) : undefined, gsx: gsx != null ? round_(gsx) : undefined,
       injD: ij && ij.d ? ij.d : undefined, injL: ij && ij.l ? ij.l : undefined, injDet: ij && ij.dt ? ij.dt : undefined, injSide: ij && ij.sd ? ij.sd : undefined,
       injFirst: ij && INJ_FIRST[norm_(name)] ? INJ_FIRST[norm_(name)] : undefined,
       x: playerSheet_(g, p, m, p ? mp[p.id] : null, gafPrior, pjPrior, team)

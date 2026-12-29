@@ -664,6 +664,11 @@ function pjCurrentPriors_() {
   Object.keys(cvs).forEach(id => { out[id].kr = round_(Math.max(0.33, Math.min(3, cvs[id] / med))); });
   const gp = pjProjectGoalies_(CONFIG.SEASON, P.gk || PJ.G_DEFAULT, data);
   out._gk = {}; Object.keys(gp).forEach(id => { out._gk[id] = round_(gp[id].fpg); });
+  // MODE OMBRE GSAx (gardiens, Ombres.gs) : GSAx MoneyPuck des 3 saisons passées, poids 6/3/1 : [Σ w·(xG − buts), Σ w·MJ] (match sans donnée exclu)
+  out._gsx = {};
+  [1, 2, 3].forEach((k, i) => { const d = data[pjPrev_(CONFIG.SEASON, k)], w = [6, 3, 1][i];
+    if (d && d.mpg) Object.keys(d.mpg).forEach(id => { const m = d.mpg[id]; if (!m || !m[2]) return; const o = out._gsx[id] || (out._gsx[id] = [0, 0]); o[0] += w * (m[0] - m[1]); o[1] += w * m[2]; }); });
+  Object.keys(out._gsx).forEach(id => { out._gsx[id] = [Math.round(out._gsx[id][0] * 100) / 100, out._gsx[id][1]]; });
   const H = pjHistory_(CONFIG.SEASON, data);
   if (H) out._lg = { F: { r21: round_(H.lg.F.r21), sa: round_(H.lg.F.sa) }, D: { r21: round_(H.lg.D.r21), sa: round_(H.lg.D.sa) } };
   const json = JSON.stringify(out), parts = [];
