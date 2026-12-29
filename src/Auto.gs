@@ -6,7 +6,7 @@
 //  - Idempotent : chaque installation retire d'abord ses propres déclencheurs avant de les recréer (jamais de doublon).
 //  - Les travaux longs (import des cartes, reprise du mode ombre) ne ralentissent pas le bouton : ils passent dans un
 //    déclencheur unique « autoTravail » lancé ~1 min plus tard, qui se retire lui-même.
-// ARRÊTER : menu du classeur 🏒 LNH Live › « 🤖 Installations automatiques… » (écrire « tout » ou un nom : cartes, prechauffage, journal, …),
+// ARRÊTER : menu du classeur 🏒 LNH Live › « 🤖 Installations automatiques… » (écrire « tout » ou un nom : cartes, prechauffage, journal, ombre, …),
 //   ou POST ?what=auto&stop=<nom|tout> (avec la clé), ou propriété du script AUTO_STOP = « tout » / « cartes,… ».
 //   Une fonction arrêtée est aussi désinstallée (ses déclencheurs retirés) ; « reprendre » la réinstalle.
 // =====================================================================================
@@ -30,6 +30,17 @@ function autoItems_() {
     need: st => st.journal !== 'j2', check: () => autoHasTrigger_(JN.HANDLER) && autoHasTrigger_(JN.HANDLER2),
     run: () => ({ v: 'j2', msg: journalInstall_() }),
     off: () => 'capture du journal arrêtée : ' + journalUninstall_() });
+  if (typeof j3Tick === 'function') L.push({ f: 'ombre', heavy: true,
+    need: st => st.ombre !== 'o1',            // (retirer J3_ON à la main reste un arrêt immédiat respecté)
+    check: () => autoHasTrigger_('j3Tick') && !!SpreadsheetApp.getActiveSpreadsheet().getSheetByName(J3.SHEET),
+    run: () => {
+      const msg = [];
+      if (!j3Load_()) msg.push(j3Backfill());                                       // magasin absent : état du labo (une fois)
+      P.setProperty(J3.PROP, '1');
+      msg.push(j3Install());                                                        // déclencheur horaire : rattrape les matchs depuis le 23 déc.
+      return { v: 'o1', msg: 'mode ombre (xG V4 + Strange) allumé : ' + msg.join(' ; ') };
+    },
+    off: () => { P.deleteProperty(J3.PROP); return 'mode ombre éteint (J3_ON retiré) : ' + j3Uninstall(); } });
   return L;
 }
 
@@ -53,8 +64,8 @@ function autoSetup_() {
       if (st[it.f] === 'arrêté') { delete st[it.f]; changed = true; }
       if (st['err_' + it.f] && Date.now() - st['err_' + it.f] < 6 * 3600000) return;   // échec récent : on réessaie dans 6 h
       // revérification quotidienne (un déclencheur supprimé à la main est recréé), sinon seulement si la version change
-      const daily = it.check && st['chk_' + it.f] !== today;
-      if (!it.need(st) && !(daily && !it.check())) { if (daily) { st['chk_' + it.f] = today; changed = true; } return; }
+      if (it.check && st['chk_' + it.f] !== today) { if (!it.check()) delete st[it.f]; st['chk_' + it.f] = today; changed = true; }
+      if (!it.need(st)) return;
       if (it.heavy) { heavy = true; return; }
       const r = it.run(); st[it.f] = r.v; st['chk_' + it.f] = today; delete st['err_' + it.f]; changed = true; log.push(it.f + ' : ' + r.msg);
     } catch (e) { st['err_' + it.f] = Date.now(); changed = true; log.push(it.f + ' ✗ ' + e.message); }

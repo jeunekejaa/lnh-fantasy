@@ -903,6 +903,7 @@ function buildAppSnapshot_(ss, teams, players, index, aliases) {
     sources: ['LNH (api-web.nhle.com)', 'ESPN Fantasy', 'GAF Aggregate Projections', 'MoneyPuck.com']
   };
   try { snap.w0 = w0Compute_(snap); w0Log_(snap.w0); } catch (e) { WARN.push('W0 : ' + e.message); }
+  try { if (typeof j3Annotate_ === 'function') j3Annotate_(snap); } catch (e) { console.log('J3 : ' + e.message); }   // mode ombre (J3Store.gs) : nouveaux champs seulement, après W0
   setProgress_(96, 'Enregistrement…');
   mark_('Écriture des données');
   const json = JSON.stringify(snap);
