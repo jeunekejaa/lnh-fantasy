@@ -1,0 +1,301 @@
+{
+ "html": "apres.html",
+ "cpu": 4,
+ "reps": 5,
+ "median": {
+  "rep": 2,
+  "cold_arrive": 203.2,
+  "cold_firstUseful": 521.6,
+  "cold_arriveToShow": 291.7,
+  "cold_renderJs": 156.5,
+  "cold_complete": 326.4,
+  "refresh_arriveToShow": 103.4,
+  "refresh_renderJs": 46,
+  "refresh_complete": 129.3,
+  "tabs": {
+   "week": {
+    "shown": 41,
+    "js": 26.6,
+    "complete": 41
+   },
+   "todo": {
+    "shown": 1664.4,
+    "js": 1535.4,
+    "complete": 1664.4
+   },
+   "team": {
+    "shown": 136.8,
+    "js": 120,
+    "complete": 136.8
+   },
+   "board": {
+    "shown": 65.4,
+    "js": 56.9,
+    "complete": 65.4
+   },
+   "tx": {
+    "shown": 25.7,
+    "js": 19.3,
+    "complete": 25.7
+   },
+   "search": {
+    "shown": 22.2,
+    "js": 15.6,
+    "complete": 22.2
+   },
+   "cal": {
+    "shown": 14.8,
+    "js": 6.5,
+    "complete": 14.8
+   }
+  }
+ },
+ "errs": [],
+ "runs": [
+  {
+   "rep": 0,
+   "cold_arrive": 245.6999999997206,
+   "cold_firstUseful": 537.3999999999069,
+   "cold_arriveToShow": 291.70000000018626,
+   "cold_renderJs": 168.29999999981374,
+   "cold_complete": 315.10000000009313,
+   "tabs": {
+    "week": {
+     "shown": 35.3,
+     "js": 22.8,
+     "complete": 35.3
+    },
+    "todo": {
+     "shown": 1664.4,
+     "js": 1518.5,
+     "complete": 1664.4
+    },
+    "team": {
+     "shown": 158,
+     "js": 137.6,
+     "complete": 158
+    },
+    "board": {
+     "shown": 65.4,
+     "js": 56.9,
+     "complete": 65.4
+    },
+    "tx": {
+     "shown": 26.9,
+     "js": 20.4,
+     "complete": 26.9
+    },
+    "search": {
+     "shown": 23.5,
+     "js": 18.2,
+     "complete": 23.5
+    },
+    "cal": {
+     "shown": 15.1,
+     "js": 6.3,
+     "complete": 15.1
+    }
+   },
+   "refresh_arriveToShow": 103.10000000009313,
+   "refresh_renderJs": 46,
+   "refresh_complete": 143.3000000002794,
+   "errs": []
+  },
+  {
+   "rep": 1,
+   "cold_arrive": 191.89999999990687,
+   "cold_firstUseful": 442.6999999997206,
+   "cold_arriveToShow": 250.79999999981374,
+   "cold_renderJs": 112,
+   "cold_complete": 306.79999999981374,
+   "tabs": {
+    "week": {
+     "shown": 61.1,
+     "js": 40.9,
+     "complete": 61.1
+    },
+    "todo": {
+     "shown": 1652.1,
+     "js": 1535.4,
+     "complete": 1652.1
+    },
+    "team": {
+     "shown": 200.9,
+     "js": 161.7,
+     "complete": 200.9
+    },
+    "board": {
+     "shown": 62.4,
+     "js": 54,
+     "complete": 62.4
+    },
+    "tx": {
+     "shown": 24.8,
+     "js": 17.2,
+     "complete": 24.8
+    },
+    "search": {
+     "shown": 25.1,
+     "js": 18.9,
+     "complete": 25.1
+    },
+    "cal": {
+     "shown": 14.8,
+     "js": 6.5,
+     "complete": 14.8
+    }
+   },
+   "refresh_arriveToShow": 103.39999999990687,
+   "refresh_renderJs": 44.8000000002794,
+   "refresh_complete": 127.29999999981374,
+   "errs": []
+  },
+  {
+   "rep": 2,
+   "cold_arrive": 203.20000000018626,
+   "cold_firstUseful": 521.6000000000931,
+   "cold_arriveToShow": 318.39999999990687,
+   "cold_renderJs": 156.5,
+   "cold_complete": 355.1999999997206,
+   "tabs": {
+    "week": {
+     "shown": 87.9,
+     "js": 57.1,
+     "complete": 87.9
+    },
+    "todo": {
+     "shown": 1796.9,
+     "js": 1702.8,
+     "complete": 1796.9
+    },
+    "team": {
+     "shown": 134,
+     "js": 120,
+     "complete": 134
+    },
+    "board": {
+     "shown": 58.2,
+     "js": 49.4,
+     "complete": 58.2
+    },
+    "tx": {
+     "shown": 25.7,
+     "js": 19.3,
+     "complete": 25.7
+    },
+    "search": {
+     "shown": 21.8,
+     "js": 15.6,
+     "complete": 21.8
+    },
+    "cal": {
+     "shown": 13.8,
+     "js": 6.4,
+     "complete": 13.8
+    }
+   },
+   "refresh_arriveToShow": 103.40000000037253,
+   "refresh_renderJs": 46.299999999813735,
+   "refresh_complete": 124.20000000018626,
+   "errs": []
+  },
+  {
+   "rep": 3,
+   "cold_arrive": 228.09999999962747,
+   "cold_firstUseful": 552,
+   "cold_arriveToShow": 323.90000000037253,
+   "cold_renderJs": 168.90000000037253,
+   "cold_complete": 351.5,
+   "tabs": {
+    "week": {
+     "shown": 41,
+     "js": 26.6,
+     "complete": 41
+    },
+    "todo": {
+     "shown": 1634.9,
+     "js": 1498,
+     "complete": 1634.9
+    },
+    "team": {
+     "shown": 136.8,
+     "js": 119.3,
+     "complete": 136.8
+    },
+    "board": {
+     "shown": 72.9,
+     "js": 64.7,
+     "complete": 72.9
+    },
+    "tx": {
+     "shown": 39.9,
+     "js": 29.3,
+     "complete": 39.9
+    },
+    "search": {
+     "shown": 21.5,
+     "js": 14.4,
+     "complete": 21.5
+    },
+    "cal": {
+     "shown": 14.4,
+     "js": 6.8,
+     "complete": 14.4
+    }
+   },
+   "refresh_arriveToShow": 76.79999999981374,
+   "refresh_renderJs": 31.700000000186265,
+   "refresh_complete": 129.29999999981374,
+   "errs": []
+  },
+  {
+   "rep": 4,
+   "cold_arrive": 190.29999999981374,
+   "cold_firstUseful": 459,
+   "cold_arriveToShow": 268.70000000018626,
+   "cold_renderJs": 133.8000000002794,
+   "cold_complete": 326.40000000037253,
+   "tabs": {
+    "week": {
+     "shown": 38,
+     "js": 24.4,
+     "complete": 38
+    },
+    "todo": {
+     "shown": 1680.1,
+     "js": 1582.8,
+     "complete": 1680.1
+    },
+    "team": {
+     "shown": 130.4,
+     "js": 114.9,
+     "complete": 130.4
+    },
+    "board": {
+     "shown": 80.1,
+     "js": 69.9,
+     "complete": 80.1
+    },
+    "tx": {
+     "shown": 24.3,
+     "js": 17.6,
+     "complete": 24.3
+    },
+    "search": {
+     "shown": 22.2,
+     "js": 15.1,
+     "complete": 22.2
+    },
+    "cal": {
+     "shown": 18.7,
+     "js": 7.8,
+     "complete": 18.7
+    }
+   },
+   "refresh_arriveToShow": 113.89999999990687,
+   "refresh_renderJs": 49.3000000002794,
+   "refresh_complete": 184.79999999981374,
+   "errs": []
+  }
+ ]
+}
