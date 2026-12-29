@@ -1,0 +1,44 @@
+FP moyens par equipe-saison (12 equipes ; 2026 = jusqu'au 20 dec.) et ajouts :
+strat       c0      c1    c1.5      c2    c2.5    none      qf
+season                                                        
+2021    5021.7  5101.4  5144.5  4998.1  4413.2  4173.1  5048.6
+2022    5038.4  5102.8  5121.1  5080.4  4666.0  4387.7  4963.0
+2023    4956.9  4991.8  5037.2  5000.4  4574.0  4220.7  5009.7
+2024    4815.5  4855.7  4918.1  4826.0  4405.0  4168.9  4793.9
+2025    4745.5  4762.0  4789.7  4690.3  4359.6  4031.4  4787.0
+2026    2210.2  2212.8  2208.8  2103.1  1907.2  1845.0  2112.1
+strat      c0     c1   c1.5     c2   c2.5  none     qf
+season                                                
+2021    188.0  188.0  185.0  120.0  150.0   0.0  173.0
+2022    177.0  176.0  172.0  122.0  130.0   0.0  162.0
+2023    183.0  182.0  181.0  136.0  118.0   0.0  171.0
+2024    178.0  177.0  176.0  132.0  135.0   0.0  163.0
+2025    166.0  166.0  163.0  105.0  122.0   0.0  148.0
+2026     81.0   80.0   79.0   51.0   72.0   0.0   73.0
+
+2023 : c choisi sur < 2023 = c1.5 (gains passes vs aucun : c0 +750, c1 +822, c1.5 +852, c2 +759, c2.5 +259)
+   regle - none : +816.5 FP [+727.8 ; +893.8], equipes gagnees 12/12
+   qf - none : +789.1 FP [+704.3 ; +881.0], equipes gagnees 12/12
+   regle - qf : +27.4 FP [-55.4 ; +108.8], equipes gagnees 7/12
+
+2024 : c choisi sur < 2024 = c1.5 (gains passes vs aucun : c0 +745, c1 +805, c1.5 +840, c2 +766, c2.5 +291)
+   regle - none : +749.2 FP [+705.1 ; +798.4], equipes gagnees 12/12
+   qf - none : +625.0 FP [+558.6 ; +694.0], equipes gagnees 12/12
+   regle - qf : +124.2 FP [+66.6 ; +173.2], equipes gagnees 11/12
+
+2025 : c choisi sur < 2025 = c1.5 (gains passes vs aucun : c0 +721, c1 +775, c1.5 +818, c2 +739, c2.5 +277)
+   regle - none : +758.3 FP [+709.0 ; +810.8], equipes gagnees 12/12
+   qf - none : +755.5 FP [+677.0 ; +847.5], equipes gagnees 12/12
+   regle - qf : +2.8 FP [-77.8 ; +71.0], equipes gagnees 7/12
+
+2026 : c choisi sur < 2026 = c1.5 (gains passes vs aucun : c0 +719, c1 +766, c1.5 +806, c2 +723, c2.5 +287)
+   regle - none : +363.7 FP [+328.4 ; +403.3], equipes gagnees 12/12
+   qf - none : +267.1 FP [+213.5 ; +323.7], equipes gagnees 12/12
+   regle - qf : +96.7 FP [+69.2 ; +126.8], equipes gagnees 12/12
+
+Global 2023-2026 (48 equipes-saisons ; IC bootstrap par equipe-saison) :
+   regle - none : +671.9 FP/saison [+612.7 ; +730.0], saisons gagnees 4/4
+   qf - none : +609.2 FP/saison [+541.3 ; +679.1], saisons gagnees 4/4
+   regle - qf : +62.8 FP/saison [+27.6 ; +95.2], saisons gagnees 4/4
+
+Toutes les constantes, 2023-2026 (a posteriori, pour info, PAS pour choisir) : c0 +6.3, c1 +29.9, c1.5 +62.8, c2 -20.7, c2.5 -364.2  (vs qf)
