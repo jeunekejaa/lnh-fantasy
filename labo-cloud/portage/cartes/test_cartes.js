@@ -1,5 +1,5 @@
 // Test : la carte légère rendue depuis le JSON contient les mêmes chiffres que la fiche HTML de référence (Lane Hutson).
-// node test_cartes.js <cartes_2026-27.json> <fiche_lane_hutson.html>
+// node test_cartes.js <cartes_2026-27.json> <fiche_lane_hutson.html> [note_hors_systeme_2026-27.csv]
 const fs = require('fs'), R = require('./cartes_rendu.js');
 const [js, ref] = process.argv.slice(2);
 const D = JSON.parse(fs.readFileSync(js, 'utf8')), c = D.joueurs['8483457'];
@@ -43,6 +43,21 @@ const ens = s => { const o = {}; nb(s).forEach(x => o[x] = (o[x] || 0) + 1); ret
 const eF = ens(F), eO = ens(O), manque = Object.keys(eF).filter(k => !eO[k]);
 console.log('\nNombres distincts dans la fiche : ' + Object.keys(eF).length + ' ; présents dans la carte : ' + (Object.keys(eF).length - manque.length));
 console.log('Absents de la carte (textes fixes de méthode, graphiques remplacés par des tableaux) : ' + manque.join(' '));
+// 3) note défense « hors système » (29 déc.) : JSON = CSV (defense_3ans/note_hors_systeme_2026-27.csv) pour chaque joueur, et rendue sur la carte
+const HSF = process.argv[4] || __dirname + '/../../cartes/defense_3ans/note_hors_systeme_2026-27.csv';
+const HS = {}; fs.readFileSync(HSF, 'utf8').replace(/^\uFEFF/, '').trim().split('\n').slice(1).forEach(l => { const x = l.split(','); HS[x[0]] = [+x[6], +x[7], +x[8]]; });
+let hsKo = 0, hsN = 0;
+for (const [p, j] of Object.entries(D.joueurs)) {
+  const h = j.cases.defense.hs, e = HS[p];
+  if (!e) { if (h) { hsKo++; console.log('ÉCHEC hs sans ligne CSV : ' + p); } continue; }
+  hsN++; if (!h || h[0] !== e[0] || h[1] !== e[1] || h[2] !== e[2]) { hsKo++; if (hsKo < 6) console.log('ÉCHEC hs ' + p + ' json=' + JSON.stringify(h) + ' csv=' + JSON.stringify(e)); continue; }
+  const T = txt(R.carteHtml(j, D.meta)), nE = e[0] >= 99.999 ? 100 : e[0] <= 0.001 ? 0 : Math.min(99, Math.max(1, +R.pyFixed(e[0], 0))), rg = e[1] === 1 ? '1er' : e[1] + 'e';
+  if (!T.includes('Effet défense Hors système : ' + nE + ' (' + rg + ')') || !T.includes('Hors système : ' + nE + ' (' + rg + ' sur ' + e[2] + ' ' + (j.d ? 'défenseurs' : 'attaquants') + ').')) { hsKo++; if (hsKo < 6) console.log('ÉCHEC rendu hs ' + p); }
+}
+if (hsKo) ko++;
+console.log((hsKo ? 'ÉCHEC ' : 'OK  ') + 'hors système : ' + hsN + ' cartes, JSON = CSV et rendu (case + panneau) ; ' + hsKo + ' écart(s)');
+for (const [p, nom, att] of [['8483457', 'Hutson', '31e'], ['8482245', 'Zub', '1er']]) { const h = D.joueurs[p].cases.defense.hs; t('hors système ' + nom + ' (rang attendu ' + att + ')', att, h ? (h[1] === 1 ? '1er' : h[1] + 'e') : null); }
 console.log('\nTaille de la carte rendue : ' + out.length + ' caractères ; ' + (ko ? ko + ' ÉCHEC(S)' : 'tous les chiffres ciblés identiques'));
-fs.writeFileSync(__dirname + '/apercu_hutson.html', '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#090c13;margin:0;padding:10px}' + R.CARTE_CSS + '</style>' + out + '<script>' + fs.readFileSync(__dirname + '/cartes_rendu.js', 'utf8') + ';lierCarte(document)</script>');
+const apercu = (f, html) => fs.writeFileSync(__dirname + '/' + f, '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#090c13;margin:0;padding:10px}' + R.CARTE_CSS + '</style>' + html + '<script>' + fs.readFileSync(__dirname + '/cartes_rendu.js', 'utf8') + ';lierCarte(document)</script>');
+apercu('apercu_hutson.html', out); apercu('apercu_zub.html', R.carteHtml(D.joueurs['8482245'], D.meta));
 process.exit(ko ? 1 : 0);

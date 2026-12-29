@@ -4,9 +4,11 @@ Usage : python3 cartes_donnees.py [--out FICHIER] [pid ...]     (sans pid : tous
   au lieu d'ecrire le HTML (memes nombres que la fiche, par construction). Aucun nouveau reglage.
 - Volet fantasy : memes fonctions que /home/claude/scripts/j3_G_volet.py (note_fan, PAST) sur le meme CSV.
 - Photo/numero : cache /home/claude/lab/cartes/landing (cartes_naissances.py), donc aucun appel reseau ici.
-- Date de naissance manquante -> age = null (jamais 0). Joueur rate -> liste 'rates' avec la raison."""
+- Date de naissance manquante -> age = null (jamais 0). Joueur rate -> liste 'rates' avec la raison.
+- Champ ajoute (29 dec.) : cases.defense.hs = [note 0-100, rang, nb du groupe], note « talent hors systeme » lue telle quelle dans
+  defense_3ans/note_hors_systeme_2026-27.csv (hors_systeme_2026.py). Joueur absent du CSV -> pas de champ hs (jamais 0). Rien d'enleve."""
 import sys, os, json, re, math, pathlib, runpy, importlib.util, traceback, datetime
-A = sys.argv[1:]; OUT = pathlib.Path(A[A.index('--out') + 1]) if '--out' in A else pathlib.Path('/home/claude/lab/cartes/cartes_2026-27.json')
+ICI = pathlib.Path(__file__).resolve().parent; A = sys.argv[1:]; OUT = pathlib.Path(A[A.index('--out') + 1]) if '--out' in A else pathlib.Path('/home/claude/lab/cartes/cartes_2026-27.json')
 ARGP = [int(x) for i, x in enumerate(A) if x.isdigit() and (i == 0 or A[i - 1] != '--out')]
 FICHE = pathlib.Path('/home/claude/hl/fiches_v1/fiche.py'); LAND = pathlib.Path('/home/claude/lab/cartes/landing')
 src = FICHE.read_text(encoding='utf-8')
@@ -30,6 +32,7 @@ exec(compile(src, str(FICHE), 'exec'), NS)
 spec = importlib.util.spec_from_file_location('volet', '/home/claude/scripts/j3_G_volet.py'); sys.argv = ['j3_G_volet.py']; VO = importlib.util.module_from_spec(spec); spec.loader.exec_module(VO); sys.argv = argv0
 pd, np = NS['pd'], NS['np']; Q, S0, CAS, EXP, DF2, VG, CSV, FD, CTX, NB, J = (NS[k] for k in ('Q', 'S0', 'CAS', 'EXP', 'DF2', 'VG', 'CSV', 'FD', 'CTX', 'NB', 'J'))
 V = VO.V
+HS = pd.read_csv(ICI / 'defense_3ans' / 'note_hors_systeme_2026-27.csv', encoding='utf-8-sig').set_index('pid')   # note hors systeme (defense)
 def rn(x, n=None):                                                                 # 6 decimales partout : l'app arrondit comme Python (pas de double arrondi)
     if x is None: return None
     try: x = float(x)
@@ -70,6 +73,7 @@ def joueur(pid):
         e = ej[k]; o = dict(n=rn(cs[k]['note']), rg=int(e['rang']), nn=int(e['n']))
         if k == 'defense':
             j = DF2['joueurs'][str(pid)]; o.update(rg=int(j['rang']), nn=int(j['n']), ef={x: rn(v, 1) for x, v in j['effet'].items()}, mes={x: [rn(v[0], 2), rn(v[1], 2)] for x, v in j['mes'].items()})
+            if pid in HS.index: h = HS.loc[pid]; o['hs'] = [rn(h.note_hors_sys), int(h.rang_hors_sys), int(h.n_groupe)]
         else:
             S = {x[0]: x for x in cs[k]['det']}; LB = DLAB[f'{k}{isD}']; assert [S[l][3] for l in LB] == meta['cases'][f'{k}{isD}']['w'] and cs[k]['nul'] == meta['cases'][f'{k}{isD}']['nul'], 'case differente du modele commun'
             o.update(v=e['vrai'], up=[LB.index(x) for x in e['monte']], dn=[LB.index(x) for x in e['baisse']], det=[[S[l][1], rn(S[l][2], 1)] for l in LB])
