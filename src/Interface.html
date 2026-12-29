@@ -402,11 +402,18 @@ const COLPRIO = [/^#$/, /^(Joueur|Équipe|Gardien|Stat|Idée|Move|Soir|Quand)/, 
 function colScore(txt, i) { const k = COLPRIO.findIndex(r => r.test(txt)); return k >= 0 ? k : 100 + i; }
 function mobileFit(root) {
   if (!root || !MOBQ.matches) return;
+  // 1re passe : on mesure tous les tableaux d'un coup (une seule mise en page) ; ceux qui rentrent déjà sont marqués et laissés
+  // tels quels (avant : une mise en page complète par tableau). La largeur d'un tableau ne dépend pas des autres tableaux.
+  const todo = [];
   root.querySelectorAll('table').forEach(tbl => {
     if (tbl.dataset.fit || tbl.closest('.fo,#ps')) return;
-    tbl.dataset.fit = '1';
+    const box = tbl.parentElement;
+    todo.push({ tbl: tbl, ok: !box || tbl.offsetWidth <= box.clientWidth + 1 });
+  });
+  todo.forEach(x => { x.tbl.dataset.fit = '1'; });
+  todo.forEach(({ tbl, ok }) => {
     const box = tbl.parentElement, fits = () => tbl.offsetWidth <= box.clientWidth + 1;
-    if (!box || fits()) return;
+    if (ok) return;
     tbl.classList.add('m-wrap');
     Array.from(tbl.rows).forEach(r => Array.from(r.cells).forEach(c => { if (c.textContent.trim().length > 16) c.classList.add('mw'); }));
     const rows = Array.from(tbl.rows), head = rows[0], ths = head ? Array.from(head.cells) : [];
