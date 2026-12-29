@@ -1,0 +1,33 @@
+// Installations automatiques (Auto.gs) sur le projet complet : 1re mise à jour -> déclencheurs + travail en arrière-plan ; idempotent ;
+// revérification quotidienne ; arrêt « tout » (désinstalle) puis reprise ; run_() appelle bien autoSetup_.
+'use strict';
+const fs = require('fs'), vm = require('vm');
+const { makeGas, makeClock } = require('./gas_mock'), PJ = require('./projet');
+let ko = 0; const t = (ok, s) => { if (!ok) ko++; console.log((ok ? 'ok    ' : 'ÉCHEC ') + s); };
+const JS = fs.readFileSync('/home/claude/lnh-fantasy/cartes/cartes_2026-27.json', 'utf8');
+const clock = makeClock(Date.parse('2027-01-03T12:00:00-05:00')), st = { props: { doc: {}, script: { CODE_REPO: 'x/y', CODE_SHA: 'c'.repeat(40), CODE_VER: 'v' }, user: {} } };
+const { gas } = makeGas({ clock, router: u => (/cartes_2026-27\.json/.test(u) ? [200, JS] : null), state: st });
+const g = vm.createContext(Object.assign({}, gas));
+const files = PJ.gsFiles(); PJ.load(g, files, 'this.__ = { autoSetup_, autoTravail, autoChange_, autoStatus_, J3 };'); const X = g.__;
+const H = () => (st.triggers || []).map(x => x.getHandlerFunction()).sort();
+let r = X.autoSetup_();
+t(JSON.stringify(H()) === JSON.stringify(['autoTravail', 'journalCaptureEssai2', 'journalCaptureHebdo', 'warmCaches']), '1re mise à jour : ' + H().join(', ') + ' — ' + r.join(' · '));
+const tr = st.triggers.find(x => x.getHandlerFunction() === 'journalCaptureHebdo').spec, tr2 = st.triggers.find(x => x.getHandlerFunction() === 'journalCaptureEssai2').spec, tw = st.triggers.find(x => x.getHandlerFunction() === 'warmCaches').spec;
+t(tr.onWeekDay === 'MONDAY' && tr.atHour === 9 && tr.nearMinute === 50 && tr.inTimezone === 'America/Toronto' && tr2.atHour === 10 && tr2.nearMinute === 30 && tw.everyMinutes === 30, 'déclencheurs : lundi 9 h 50 et 10 h 30 (Toronto), préchauffage 30 min');
+const t0 = Date.now(); r = X.autoTravail();
+t(/cartes : 582 cartes importées/.test(r) && /mode ombre .* allumé/.test(r) && st.props.script.J3_ON === '1' && st.ss.getSheetByName('J3 Store') && st.ss.getSheetByName('APP Cartes'), `autoTravail (${Date.now() - t0} ms dans Node) : ${r.slice(0, 260)}`);
+t(JSON.stringify(H()) === JSON.stringify(['j3Tick', 'journalCaptureEssai2', 'journalCaptureHebdo', 'warmCaches']), 'après : ' + H().join(', ') + ' (autoTravail s’est retiré)');
+r = X.autoSetup_(); X.autoSetup_();
+t(!r.length && H().length === 4, '2e et 3e mises à jour : rien (idempotent), toujours 4 déclencheurs');
+st.triggers = st.triggers.filter(x => x.getHandlerFunction() !== 'warmCaches'); clock.tick(86400000);
+r = X.autoSetup_(); t(H().includes('warmCaches') && H().length === 4, 'lendemain, déclencheur supprimé à la main : recréé (' + r.join(' · ') + ')');
+const s1 = X.autoChange_('tout', '');
+t(H().length === 0 && !st.props.script.J3_ON && s1.arret.includes('tout'), 'stop « tout » : 0 déclencheur, J3_ON retiré — ' + s1.fait.join(' · ').slice(0, 300));
+X.autoSetup_(); t(H().length === 0, 'arrêté : une mise à jour ne réinstalle rien');
+const s2 = X.autoChange_('', 'tout'); X.autoTravail();
+t(JSON.stringify(H()) === JSON.stringify(['j3Tick', 'journalCaptureEssai2', 'journalCaptureHebdo', 'warmCaches']) && st.props.script.J3_ON === '1', 'reprise « tout » : tout réinstallé (' + H().join(', ') + ')');
+X.autoChange_('journal', ''); t(!H().includes('journalCaptureHebdo') && H().includes('warmCaches'), 'stop « journal » seulement : ' + H().join(', '));
+const stat = X.autoStatus_(); t(stat.items.join(',') === 'cartes,prechauffage,journal,ombre' && stat.arret.join() === 'journal', 'état (GET what=autostat) : ' + JSON.stringify({ items: stat.items, arret: stat.arret }));
+// run_() appelle autoSetup_ (hook unique, protégé)
+const src = fs.readFileSync(PJ.SRC + '/LNH_Live.gs', 'utf8'); t((src.match(/autoSetup_\(\)/g) || []).length === 1 && /typeof autoSetup_ === 'function'/.test(src), 'run_() : un seul appel protégé à autoSetup_');
+console.log(ko ? ko + ' ÉCHEC(S)' : 'RÉSULTAT : OK'); process.exit(ko ? 1 : 0);

@@ -1,0 +1,53 @@
+// Cartes installées dans src/ : (1) le bloc collé dans Interface.html rend EXACTEMENT la même carte que cartes_rendu.js testé ;
+// (2) serveur : import automatique (autoSetup_ -> autoTravail), carteJoueur, pas de réimport si même calcul, 1er besoin, arrêt.
+'use strict';
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const { makeGas, makeClock } = require('./gas_mock'), PJ = require('./projet');
+const REPO = '/home/claude/lnh-fantasy', LC = '/home/claude/labo-cloud-wt/labo-cloud';
+let ko = 0; const t = (ok, s) => { if (!ok) ko++; console.log((ok ? 'ok    ' : 'ÉCHEC ') + s); };
+const JS = fs.readFileSync(REPO + '/cartes/cartes_2026-27.json', 'utf8'), D = JSON.parse(JS);
+t(JS === fs.readFileSync(LC + '/cartes/cartes_2026-27.json', 'utf8'), 'cartes/cartes_2026-27.json du dépôt = fichier du labo (' + JS.length + ' car., ' + Object.keys(D.joueurs).length + ' joueurs)');
+// (1) page
+const html = fs.readFileSync(PJ.SRC + '/Interface.html', 'utf8'), i0 = html.indexOf('<!-- 🃏 CARTES DU LABO'), blk = html.slice(i0, html.indexOf('<!-- 📓 JOURNAL') > i0 ? html.indexOf('<!-- 📓 JOURNAL') : html.lastIndexOf('</body>'));
+t(i0 > 0 && blk === fs.readFileSync(LC + '/portage/cartes/Interface_cartes.html', 'utf8') + (blk.endsWith('\n') && !fs.readFileSync(LC + '/portage/cartes/Interface_cartes.html', 'utf8').endsWith('\n') ? '\n' : ''), 'bloc des cartes collé tel quel avant </body> (suivi du seul crochet du journal)');
+const scripts = [...blk.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+const el = () => ({ style: {}, classList: { add() {}, remove() {} }, setAttribute() {}, addEventListener() {}, appendChild() {}, querySelector: () => null, querySelectorAll: () => [] });
+const ctx = vm.createContext({ document: { createElement: el, getElementById: () => null, head: el(), body: el(), querySelector: () => null, querySelectorAll: () => [] }, openSheet: () => {}, google: {} }); ctx.window = ctx;
+scripts.forEach(s => vm.runInContext(s, ctx));
+const R = require(LC + '/portage/cartes/cartes_rendu.js'), c = D.joueurs['8483457'];
+t(typeof ctx.carteHtml === 'function' && ctx.carteHtml(c, D.meta) === R.carteHtml(c, D.meta), 'carte de Lane Hutson : page = cartes_rendu.js (octet pour octet)');
+let same = 0; Object.keys(D.joueurs).forEach(p => { if (ctx.carteHtml(D.joueurs[p], D.meta) === R.carteHtml(D.joueurs[p], D.meta)) same++; });
+t(same === Object.keys(D.joueurs).length, 'toutes les cartes identiques page / cartes_rendu.js : ' + same);
+// (2) serveur
+const clock = makeClock(Date.parse('2027-01-03T10:00:00-05:00')), st = { props: { doc: {}, script: { CODE_REPO: 'x/y', CODE_SHA: 'a'.repeat(40), CODE_VER: 'v' }, user: {} } };
+let fetches = 0;
+const router = u => { const m = u.match(/^https:\/\/raw\.githubusercontent\.com\/x\/y\/([0-9a-f]{40}|main)\/cartes\/cartes_2026-27\.json/); if (m) { fetches++; return [200, JS]; } return null; };
+const { gas } = makeGas({ clock, router, state: st });
+const g = vm.createContext(Object.assign({}, gas));
+const files = PJ.gsFiles(), dup = PJ.collisions(files);
+t(!dup.length, 'projet complet (' + files.length + ' fichiers .gs) : noms en double : ' + (dup.join(', ') || 'aucun'));
+PJ.load(g, files, 'this.__=({autoSetup_,autoTravail,carteJoueur,autoChange_,autoStatus_,CARTES});');
+const X = g.__;
+X.autoChange_('prechauffage,journal,ombre', '');   // on isole les cartes (les autres installations : test_auto.js)
+const AT = () => (st.triggers || []).filter(x => x.getHandlerFunction() === 'autoTravail');
+let r = X.autoSetup_();
+t(AT().length === 1 && fetches === 0, '1re mise à jour : rien téléchargé pendant le clic, autoTravail programmé (' + r.join(' · ') + ')');
+r = X.autoTravail();
+const sh = st.ss.getSheetByName('APP Cartes');
+t(sh && sh.getLastRow() === Object.keys(D.joueurs).length + 1 && AT().length === 0, 'autoTravail : ' + r + ' ; déclencheur retiré');
+const cj = JSON.parse(X.carteJoueur('Lane Hutson', 'MTL', true));
+t(cj.ok && cj.c.i === 8483457 && cj.meta && JSON.stringify(cj.c) === JSON.stringify(c), 'carteJoueur(Lane Hutson) = carte du JSON (meta comprise)');
+const n0 = fetches; r = X.autoSetup_();
+t(fetches === n0 && !AT().length && !r.length, '2e mise à jour, même commit : rien à faire');
+st.props.script.CODE_SHA = 'b'.repeat(40); X.autoSetup_(); r = X.autoTravail();
+t(/déjà à jour/.test(r) && sh.getLastRow() === Object.keys(D.joueurs).length + 1, 'nouveau commit, même calcul : pas réécrit (' + r + ')');
+st.ss.deleteSheet(sh); X.CARTES; st.cache._map.clear();
+const cj2 = JSON.parse(X.carteJoueur('Lane Hutson', 'MTL', false));
+t(cj2.ok && st.ss.getSheetByName('APP Cartes'), 'onglet supprimé : importé au 1er clic sur « 🃏 Carte »');
+const s1 = X.autoChange_('cartes', '');
+st.ss.deleteSheet(st.ss.getSheetByName('APP Cartes')); st.cache._map.clear();
+const cj3 = JSON.parse(X.carteJoueur('Lane Hutson', 'MTL', false));
+t(s1.arret.indexOf('cartes') >= 0 && !cj3.ok && /pas encore importées/.test(cj3.err), 'arrêt (POST what=auto&stop=cartes) : plus d’import, message « pas encore importées »');
+X.autoSetup_(); t(!AT().length, 'arrêté : autoSetup_ ne programme rien');
+X.autoChange_('', 'cartes'); t(AT().length === 1, 'reprise : réinstallation programmée');
+console.log(ko ? ko + ' ÉCHEC(S)' : 'RÉSULTAT : OK'); process.exit(ko ? 1 : 0);

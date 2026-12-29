@@ -1,0 +1,2 @@
+attaquants avec lq : 470 ; touchés (lq ≠ 0) : 450 ; |Δ FP/match| max 0.240, moyen 0.030, médian 0.020 ; Δ > 0,10 : 14 ; signe : 217 montent si on gardait LINEQ / 233 baissent
+plus gros écarts (id, Δ avec − sans) : [(8476887, 0.24, 0.76), (8486103, 0.23, 0.97), (8477015, 0.171, 0.68), (8480289, 0.17, 1), (8482740, -0.165, -0.48)]

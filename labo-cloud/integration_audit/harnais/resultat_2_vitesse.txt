@@ -1,0 +1,45 @@
+
+## A. Cache tel quel (frais)
+- getAppData avant/après : IDENTIQUES (609474 octets)
+- appels pendant le clic   avant : {"read":57,"write":37,"fetch":408,"batches":18,"cacheGet":71}
+                           après : {"read":45,"write":37,"fetch":408,"batches":18,"cacheGet":71}
+
+## B. Caches expirés + déclencheur de préchauffage à 22 h 29 (après seulement)
+- getAppData avant/après : IDENTIQUES (609474 octets)
+- appels pendant le clic   avant : {"read":57,"write":37,"fetch":471,"batches":28,"cacheGet":71}
+                           après : {"read":39,"write":34,"fetch":369,"batches":16,"cacheGet":71}
+
+## C. Caches expirés, AUCUN déclencheur (repli)
+- getAppData avant/après : IDENTIQUES (609474 octets)
+- appels pendant le clic   avant : {"read":57,"write":37,"fetch":471,"batches":28,"cacheGet":71}
+                           après : {"read":45,"write":37,"fetch":471,"batches":28,"cacheGet":71}
+- classeur entier après le clic (repli) : IDENTIQUE
+
+## D. Premier clic du jour (balayage complet du calendrier)
+- getAppData avant/après : IDENTIQUES (609474 octets)
+- appels pendant le clic   avant : {"read":57,"write":37,"fetch":424,"batches":34,"cacheGet":71}
+                           après : {"read":45,"write":37,"fetch":424,"batches":18,"cacheGet":71}
+
+## E. Cache entièrement vidé
+- getAppData avant/après : IDENTIQUES (609474 octets)
+- appels pendant le clic   avant : {"read":57,"write":37,"fetch":536,"batches":29,"cacheGet":71}
+                           après : {"read":45,"write":37,"fetch":536,"batches":29,"cacheGet":71}
+
+## F. En-tête d’une feuille d’équipe modifié
+- getAppData avant/après : IDENTIQUES (609069 octets)
+- appels pendant le clic   avant : {"read":79,"write":37,"fetch":408,"batches":18,"cacheGet":71}
+                           après : {"read":45,"write":37,"fetch":408,"batches":18,"cacheGet":71}
+
+## H. Présences déjà à jour (aucun match à relire)
+- getAppData avant/après : IDENTIQUES (609474 octets)
+- appels pendant le clic   avant : {"read":57,"write":37,"fetch":328,"batches":14,"cacheGet":71}
+                           après : {"read":45,"write":35,"fetch":328,"batches":14,"cacheGet":71}
+- classeur entier après le clic : IDENTIQUE
+
+## G. Témoin négatif : préchauffage altéré (doit être DIFFÉRENT)
+- getAppData avant/après : DIFFÉRENTES
+   .arena.BOS.0 : 1.016 ≠ 1.017
+- appels pendant le clic   avant : {"read":57,"write":37,"fetch":449,"batches":22,"cacheGet":71}
+                           après : {"read":39,"write":34,"fetch":369,"batches":16,"cacheGet":71}
+
+champs d’ombre retirés avant comparaison : {}

@@ -1,0 +1,148 @@
+
+## A. Cache tel quel (frais)
+- getAppData avant/après : DIFFÉRENTES
+   .teams.0.players.4.model : 2.44 ≠ 1.24
+   .teams.0.players.4.perGame : 2.44 ≠ 1.24
+   .teams.0.players.4.x.r.0 : 0.262 ≠ 0.133
+   .teams.0.players.4.x.r.1 : 0.323 ≠ 0.164
+   .teams.0.players.4.x.r.2 : 0.005 ≠ 0.002
+   .teams.0.players.4.x.r.3 : 0.01 ≠ 0.005
+   .teams.0.players.4.x.r.4 : 2.111 ≠ 1.073
+   .teams.0.players.4.x.r.5 : 1.379 ≠ 0.701
+   .teams.0.players.4.x.r.6 : 0.741 ≠ 0.377
+   .teams.0.players.17.model : 2.36 ≠ 1.26
+   .teams.0.players.17.perGame : 2.36 ≠ 1.26
+   .teams.0.players.17.x.r.0 : 0.23 ≠ 0.123
+   .teams.0.players.17.x.r.1 : 0.322 ≠ 0.172
+- appels pendant le clic   avant : {"read":45,"write":37,"fetch":408,"batches":18,"cacheGet":71}
+                           après : {"read":46,"write":37,"fetch":408,"batches":18,"cacheGet":71}
+
+## B. Caches expirés + déclencheur de préchauffage à 22 h 29 (après seulement)
+- getAppData avant/après : DIFFÉRENTES
+   .teams.0.players.4.model : 2.44 ≠ 1.24
+   .teams.0.players.4.perGame : 2.44 ≠ 1.24
+   .teams.0.players.4.x.r.0 : 0.262 ≠ 0.133
+   .teams.0.players.4.x.r.1 : 0.323 ≠ 0.164
+   .teams.0.players.4.x.r.2 : 0.005 ≠ 0.002
+   .teams.0.players.4.x.r.3 : 0.01 ≠ 0.005
+   .teams.0.players.4.x.r.4 : 2.111 ≠ 1.073
+   .teams.0.players.4.x.r.5 : 1.379 ≠ 0.701
+   .teams.0.players.4.x.r.6 : 0.741 ≠ 0.377
+   .teams.0.players.17.model : 2.36 ≠ 1.26
+   .teams.0.players.17.perGame : 2.36 ≠ 1.26
+   .teams.0.players.17.x.r.0 : 0.23 ≠ 0.123
+   .teams.0.players.17.x.r.1 : 0.322 ≠ 0.172
+- appels pendant le clic   avant : {"read":45,"write":37,"fetch":471,"batches":28,"cacheGet":71}
+                           après : {"read":40,"write":34,"fetch":369,"batches":16,"cacheGet":71}
+
+## C. Caches expirés, AUCUN déclencheur (repli)
+- getAppData avant/après : DIFFÉRENTES
+   .teams.0.players.4.model : 2.44 ≠ 1.24
+   .teams.0.players.4.perGame : 2.44 ≠ 1.24
+   .teams.0.players.4.x.r.0 : 0.262 ≠ 0.133
+   .teams.0.players.4.x.r.1 : 0.323 ≠ 0.164
+   .teams.0.players.4.x.r.2 : 0.005 ≠ 0.002
+   .teams.0.players.4.x.r.3 : 0.01 ≠ 0.005
+   .teams.0.players.4.x.r.4 : 2.111 ≠ 1.073
+   .teams.0.players.4.x.r.5 : 1.379 ≠ 0.701
+   .teams.0.players.4.x.r.6 : 0.741 ≠ 0.377
+   .teams.0.players.17.model : 2.36 ≠ 1.26
+   .teams.0.players.17.perGame : 2.36 ≠ 1.26
+   .teams.0.players.17.x.r.0 : 0.23 ≠ 0.123
+   .teams.0.players.17.x.r.1 : 0.322 ≠ 0.172
+- appels pendant le clic   avant : {"read":45,"write":37,"fetch":471,"batches":28,"cacheGet":71}
+                           après : {"read":46,"write":37,"fetch":471,"batches":28,"cacheGet":71}
+- classeur entier après le clic (repli) : DIFFÉRENT
+
+## D. Premier clic du jour (balayage complet du calendrier)
+- getAppData avant/après : DIFFÉRENTES
+   .teams.0.players.4.model : 2.44 ≠ 1.24
+   .teams.0.players.4.perGame : 2.44 ≠ 1.24
+   .teams.0.players.4.x.r.0 : 0.262 ≠ 0.133
+   .teams.0.players.4.x.r.1 : 0.323 ≠ 0.164
+   .teams.0.players.4.x.r.2 : 0.005 ≠ 0.002
+   .teams.0.players.4.x.r.3 : 0.01 ≠ 0.005
+   .teams.0.players.4.x.r.4 : 2.111 ≠ 1.073
+   .teams.0.players.4.x.r.5 : 1.379 ≠ 0.701
+   .teams.0.players.4.x.r.6 : 0.741 ≠ 0.377
+   .teams.0.players.17.model : 2.36 ≠ 1.26
+   .teams.0.players.17.perGame : 2.36 ≠ 1.26
+   .teams.0.players.17.x.r.0 : 0.23 ≠ 0.123
+   .teams.0.players.17.x.r.1 : 0.322 ≠ 0.172
+- appels pendant le clic   avant : {"read":45,"write":37,"fetch":424,"batches":18,"cacheGet":71}
+                           après : {"read":46,"write":37,"fetch":424,"batches":18,"cacheGet":71}
+
+## E. Cache entièrement vidé
+- getAppData avant/après : DIFFÉRENTES
+   .teams.0.players.4.model : 2.44 ≠ 1.24
+   .teams.0.players.4.perGame : 2.44 ≠ 1.24
+   .teams.0.players.4.x.r.0 : 0.262 ≠ 0.133
+   .teams.0.players.4.x.r.1 : 0.323 ≠ 0.164
+   .teams.0.players.4.x.r.2 : 0.005 ≠ 0.002
+   .teams.0.players.4.x.r.3 : 0.01 ≠ 0.005
+   .teams.0.players.4.x.r.4 : 2.111 ≠ 1.073
+   .teams.0.players.4.x.r.5 : 1.379 ≠ 0.701
+   .teams.0.players.4.x.r.6 : 0.741 ≠ 0.377
+   .teams.0.players.17.model : 2.36 ≠ 1.26
+   .teams.0.players.17.perGame : 2.36 ≠ 1.26
+   .teams.0.players.17.x.r.0 : 0.23 ≠ 0.123
+   .teams.0.players.17.x.r.1 : 0.322 ≠ 0.172
+- appels pendant le clic   avant : {"read":45,"write":37,"fetch":536,"batches":29,"cacheGet":71}
+                           après : {"read":46,"write":37,"fetch":536,"batches":29,"cacheGet":71}
+
+## F. En-tête d’une feuille d’équipe modifié
+- getAppData avant/après : DIFFÉRENTES
+   .teams.0.players.4.model : 2.44 ≠ 1.24
+   .teams.0.players.4.perGame : 2.44 ≠ 1.24
+   .teams.0.players.4.x.r.0 : 0.262 ≠ 0.133
+   .teams.0.players.4.x.r.1 : 0.323 ≠ 0.164
+   .teams.0.players.4.x.r.2 : 0.005 ≠ 0.002
+   .teams.0.players.4.x.r.3 : 0.01 ≠ 0.005
+   .teams.0.players.4.x.r.4 : 2.111 ≠ 1.073
+   .teams.0.players.4.x.r.5 : 1.379 ≠ 0.701
+   .teams.0.players.4.x.r.6 : 0.741 ≠ 0.377
+   .teams.0.players.17.model : 2.36 ≠ 1.26
+   .teams.0.players.17.perGame : 2.36 ≠ 1.26
+   .teams.0.players.17.x.r.0 : 0.23 ≠ 0.123
+   .teams.0.players.17.x.r.1 : 0.322 ≠ 0.172
+- appels pendant le clic   avant : {"read":45,"write":37,"fetch":408,"batches":18,"cacheGet":71}
+                           après : {"read":46,"write":37,"fetch":408,"batches":18,"cacheGet":71}
+
+## H. Présences déjà à jour (aucun match à relire)
+- getAppData avant/après : DIFFÉRENTES
+   .teams.0.players.4.model : 2.44 ≠ 1.24
+   .teams.0.players.4.perGame : 2.44 ≠ 1.24
+   .teams.0.players.4.x.r.0 : 0.262 ≠ 0.133
+   .teams.0.players.4.x.r.1 : 0.323 ≠ 0.164
+   .teams.0.players.4.x.r.2 : 0.005 ≠ 0.002
+   .teams.0.players.4.x.r.3 : 0.01 ≠ 0.005
+   .teams.0.players.4.x.r.4 : 2.111 ≠ 1.073
+   .teams.0.players.4.x.r.5 : 1.379 ≠ 0.701
+   .teams.0.players.4.x.r.6 : 0.741 ≠ 0.377
+   .teams.0.players.17.model : 2.36 ≠ 1.26
+   .teams.0.players.17.perGame : 2.36 ≠ 1.26
+   .teams.0.players.17.x.r.0 : 0.23 ≠ 0.123
+   .teams.0.players.17.x.r.1 : 0.322 ≠ 0.172
+- appels pendant le clic   avant : {"read":45,"write":35,"fetch":328,"batches":14,"cacheGet":71}
+                           après : {"read":46,"write":35,"fetch":328,"batches":14,"cacheGet":71}
+- classeur entier après le clic : DIFFÉRENT
+
+## G. Témoin négatif : préchauffage altéré (doit être DIFFÉRENT)
+- getAppData avant/après : DIFFÉRENTES
+   .arena.BOS.0 : 1.016 ≠ 1.017
+   .teams.0.players.4.model : 2.44 ≠ 1.24
+   .teams.0.players.4.perGame : 2.44 ≠ 1.24
+   .teams.0.players.4.x.r.0 : 0.262 ≠ 0.133
+   .teams.0.players.4.x.r.1 : 0.323 ≠ 0.164
+   .teams.0.players.4.x.r.2 : 0.005 ≠ 0.002
+   .teams.0.players.4.x.r.3 : 0.01 ≠ 0.005
+   .teams.0.players.4.x.r.4 : 2.111 ≠ 1.073
+   .teams.0.players.4.x.r.5 : 1.379 ≠ 0.701
+   .teams.0.players.4.x.r.6 : 0.741 ≠ 0.377
+   .teams.0.players.17.model : 2.36 ≠ 1.26
+   .teams.0.players.17.perGame : 2.36 ≠ 1.26
+   .teams.0.players.17.x.r.0 : 0.23 ≠ 0.123
+- appels pendant le clic   avant : {"read":45,"write":37,"fetch":449,"batches":22,"cacheGet":71}
+                           après : {"read":40,"write":34,"fetch":369,"batches":16,"cacheGet":71}
+
+champs d’ombre retirés avant comparaison : {"mx":5120,"fb":4792,"ds":328,"ds0":328,"mo":8,"j3":8}

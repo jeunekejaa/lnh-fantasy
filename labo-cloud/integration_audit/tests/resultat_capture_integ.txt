@@ -1,0 +1,36 @@
+1) projet complet chargé (src/) : 23 fichiers .gs, 4162 Ko, un seul espace global ; noms en double : aucun
+2) semaine 2026-12-28 : 2289 lignes ajoutées {"app":775,"d-1.1":729,"m-1.0":685,"g-1.0":100} (1 s) — 785 ms dans Node, 733 requêtes simulées
+   ok  app : 774 lignes JS / 774 Python ; absentes 0, en trop 0 ; |valeur| max 0.0e+0, |valeur semaine| max 0.0e+0 ; matchs ≠ 0, équipe ≠ 0, nom ≠ 0 ; 35 valeurs semaine indécidables (PJ Courant reconstitué à 3 décimales, produit pile sur ,xx5)
+   ok  d-1.1 : 728 lignes JS / 728 Python ; absentes 0, en trop 0 ; |valeur| max 0.0e+0, |valeur semaine| max 0.0e+0 ; matchs ≠ 0, équipe ≠ 0, nom ≠ 0
+   ok  m-1.0 : 684 lignes JS / 684 Python ; absentes 0, en trop 0 ; |valeur| max 0.0e+0, |valeur semaine| max 0.0e+0 ; matchs ≠ 0, équipe ≠ 0, nom ≠ 0
+   ok  g-1.0 : 99 lignes JS / 99 Python ; absentes 0, en trop 0 ; |valeur| max 0.0e+0, |valeur semaine| max 0.0e+0 ; matchs ≠ 0, équipe ≠ 0, nom ≠ 0
+   ok  lignes : 13 colonnes, id uniques (2289), horodatage Toronto 2026-12-28 09:50, type hebdo, semaine 2026-12-28 ; info par version : app, d-1.1, m-1.0, g-1.0
+   ok  aucune valeur NaN / vide imprévue dans les cellules
+   ok  cache par semaine : feuille cachée « JOURNAL Données », 16 semaines, 1627 Ko, cellule max 45000 caractères
+   ok  2e passage : « semaine 2026-12-28 déjà capturée : rien réécrit » ; lignes 2289 -> 2289
+   ok  avec le cache des semaines terminées : mêmes lignes (2289) ; requêtes 733 -> 44
+   ok  semaine du 2026-12-28 déjà scellée à 10 h 01 (779 lignes : app + trous d-1.1, g-1.0, m-1.0) : « semaine 2026-12-28 déjà capturée : rien réécrit »
+   ok  m-1.0 : 684 lignes JS / 684 Python ; absentes 0, en trop 0 ; |valeur| max 0.0e+0, |valeur semaine| max 0.0e+0 ; matchs ≠ 0, équipe ≠ 0, nom ≠ 0
+   ok  app déjà scellée : « semaine 2026-12-28 : 1514 lignes ajoutées {"d-1.1":729,"m-1.0":685,"g-1.0":100} (0 s) »
+   ok  API stats en panne : « semaine 2026-12-28 : 778 lignes ajoutées {"app":775,"d-1.1":1,"m-1.0":1,"g-1.0":1} ; trous : d-1.1, g-1.0, m-1.0 (0 s) » ; trous d-1.1 (matchs LNH (API stats) : code 403 sur skater/summary…) ; m-1.0 (dépend de d-1.1 (trou : matchs LNH (API stats) : code 403 sur skater/s…) ; g-1.0 (matchs LNH (API stats) : code 403 sur skater/summary…)
+   ok  app : 774 lignes JS / 774 Python ; absentes 0, en trop 0 ; |valeur| max 0.0e+0, |valeur semaine| max 0.0e+0 ; matchs ≠ 0, équipe ≠ 0, nom ≠ 0 ; 35 valeurs semaine indécidables (PJ Courant reconstitué à 3 décimales, produit pile sur ,xx5)
+   ok     app en secours avec le cache LNH de l'app (équipe du dernier match lu) : 774 lignes
+   ok  temps dépassé (limite simulée, sans cache LNH donc app en trou aussi) : « semaine 2026-12-28 : 4 lignes ajoutées {"app":1,"d-1.1":1,"m-1.0":1,"g-1.0":1} ; trous : d-1.1, g-1.0, app, m-1.0 (0 s) » ; raison d-1.1 : matchs LNH (API stats) : temps dépassé pendant la lecture des matchs (0 semaines sur 17 lues et gardées ; rela
+   ok  2e essai : les 4 lignes déjà écrites (trous) restent telles quelles
+   ok  app : 774 lignes JS / 774 Python ; absentes 0, en trop 0 ; |valeur| max 0.0e+0, |valeur semaine| max 0.0e+0 ; matchs ≠ 0, équipe ≠ 0, nom ≠ 0 ; 35 valeurs semaine indécidables (PJ Courant reconstitué à 3 décimales, produit pile sur ,xx5)
+   ok  d-1.1 : 728 lignes JS / 728 Python ; absentes 0, en trop 0 ; |valeur| max 0.0e+0, |valeur semaine| max 0.0e+0 ; matchs ≠ 0, équipe ≠ 0, nom ≠ 0
+   ok  m-1.0 : 684 lignes JS / 684 Python ; absentes 0, en trop 0 ; |valeur| max 0.0e+0, |valeur semaine| max 0.0e+0 ; matchs ≠ 0, équipe ≠ 0, nom ≠ 0
+   ok  g-1.0 : 99 lignes JS / 99 Python ; absentes 0, en trop 0 ; |valeur| max 0.0e+0, |valeur semaine| max 0.0e+0 ; matchs ≠ 0, équipe ≠ 0, nom ≠ 0
+   ok  2e essai après un trou (temps dépassé à 9 h 50) : « semaine 2026-12-28 : 2289 lignes ajoutées {"app":775,"d-1.1":729,"m-1.0":685,"g-1.0":100} (1 s) » ; lignes ajoutées = lignes Python
+   ok  2e essai : horodatage 10:30
+   ok  3e passage (2e essai relancé) : « semaine 2026-12-28 déjà capturée (aucun trou à reprendre) : rien réécrit » ; rien ajouté
+   ok  capture normale relancée : « semaine 2026-12-28 déjà capturée : rien réécrit »
+   ok  2e essai encore en panne : « semaine 2026-12-28 : 4 lignes ajoutées {"app":1,"d-1.1":1,"m-1.0":1,"g-1.0":1} ; trous : d-1.1, g-1.0, app, m-1.0 (0 s) » ; 2026-12-28-H-app-trou2, 2026-12-28-H-d-1.1-trou2, 2026-12-28-H-m-1.0-trou2, 2026-12-28-H-g-1.0-trou2
+   ok  après 2 trous : plus d'essai (« semaine 2026-12-28 déjà capturée (aucun trou à reprendre) : rien réécrit »)
+   ok  semaine sans trou : 2e essai « semaine 2026-12-28 déjà capturée (aucun trou à reprendre) : rien réécrit »
+   ok  journalPreview : « essai 2026-12-28 : 2289 lignes {"app":775,"d-1.1":729,"m-1.0":685,"g-1.0":100} ; trous {} (1 s) » ; rien écrit
+   ok  un mardi sans date imposée : « pas un lundi (2026-12-29) : rien à faire »
+   ok  journalInstall (2 fois) : 2 déclencheurs [{"fn":"journalCaptureHebdo","spec":{"day":"MONDAY","h":9,"m":50,"tz":"America/Toronto"}},{"fn":"journalCaptureEssai2","spec":{"day":"MONDAY","h":10,"m":30,"tz":"America/Toronto"}}]
+   ok  journalUninstall : 0 déclencheur
+   ok  journalCaptureEssai2 hors lundi : « pas un lundi (2026-12-29) : rien à faire »
+RÉSULTAT : OK
