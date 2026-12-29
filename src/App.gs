@@ -45,7 +45,7 @@ const APP = {
 // La clé n'est PAS dans le code (le dépôt GitHub est public) : propriété du script « SHARE_KEY »
 // (Éditeur Apps Script → Paramètres du projet → Propriétés du script). Absente ou trop courte (< 16 caractères) = accès coupé.
 // Lecture : GET. Tout ce qui modifie des données ou lance un traitement : POST seulement (une adresse ouverte ne déclenche rien).
-const API_WRITE = { pts: 1, start: 1, runbt: 1, caljournow: 1, hhtest: 1, txarch: 1, injarch: 1, regtick: 1, update: 1, refresh: 1 };
+const API_WRITE = { pts: 1, start: 1, runbt: 1, caljournow: 1, hhtest: 1, txarch: 1, injarch: 1, regtick: 1, update: 1, refresh: 1, auto: 1 };
 function shareKeyOk_(e) {
   let key = ''; try { key = PropertiesService.getScriptProperties().getProperty('SHARE_KEY') || ''; } catch (x) {}
   return !!(e && e.parameter && e.parameter.k && key.length >= 16 && e.parameter.k === key);
@@ -112,6 +112,8 @@ function api_(e, post) {
     if (what === 'regtick') return ContentService.createTextOutput(JSON.stringify(regTick_(SpreadsheetApp.getActiveSpreadsheet(), true))).setMimeType(ContentService.MimeType.JSON);
     if (what === 'injarch') return ContentService.createTextOutput(JSON.stringify(archiveInjuries_(SpreadsheetApp.getActiveSpreadsheet(), e.parameter.f === '1'))).setMimeType(ContentService.MimeType.JSON);
     if (what === 'ver') return ContentService.createTextOutput(codeStatus_()).setMimeType(ContentService.MimeType.JSON);
+    if (what === 'autostat' && typeof autoStatus_ === 'function') return ContentService.createTextOutput(JSON.stringify(autoStatus_())).setMimeType(ContentService.MimeType.JSON);
+    if (what === 'auto' && typeof autoChange_ === 'function') return ContentService.createTextOutput(JSON.stringify(autoChange_(e.parameter.stop, e.parameter.start))).setMimeType(ContentService.MimeType.JSON);
     if (what === 'update') return ContentService.createTextOutput(checkCodeFromApp()).setMimeType(ContentService.MimeType.JSON);
     if (what === 'refresh') return ContentService.createTextOutput(refreshLocked_(false)).setMimeType(ContentService.MimeType.JSON);
     const body = what === 'bt' && typeof getBacktestData === 'function' ? getBacktestData()

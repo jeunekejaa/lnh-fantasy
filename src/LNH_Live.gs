@@ -100,6 +100,9 @@ function onOpen() {
     .addSeparator()
     .addItem('⬆️ Mettre à jour le code (GitHub)', 'updateCode')
     .addItem('⬆️ Changer de dépôt GitHub', 'codeChangeRepo')
+    .addSeparator()
+    .addItem('🃏 Importer les cartes', 'cartesImporterMenu')
+    .addItem('🤖 Installations automatiques (état, arrêter)…', 'autoMenu')
     .addToUi();
 }
 
@@ -171,6 +174,7 @@ function run_() {
   try { archiveInjuries_(ss, false); } catch (e) { console.log('Archive blessures : ' + e.message); }
   try { archiveTx_(ss, 'auto'); } catch (e) { console.log('Archive transactions : ' + e.message); }
   try { regTick_(ss, false); } catch (e) { console.log('Registre : ' + e.message); }
+  try { if (typeof autoSetup_ === 'function') autoSetup_(); } catch (e) { console.log('Auto : ' + e.message); }   // installations automatiques (Auto.gs)
   prog(100, 'Terminé');
 }
 
