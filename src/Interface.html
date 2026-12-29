@@ -349,7 +349,7 @@ function render() {
   $('#stamp').textContent = 'Mis à jour ' + D.updated + (D.weekEnd ? ' · semaine jusqu’au ' + D.weekEnd.slice(5).replace('-', '/') : '');
   const warn = (CODEUP && CODEUP.updated ? `<div class="warnbox" style="border-color:var(--good)">⬆️ Nouvelle version de l’app installée (${esc(CODEUP.bundle)}). ${CODEUP.url ? `<a href="${esc(CODEUP.url)}" target="_top"><b>Touche ici pour la recharger</b></a>` : '<b>Rafraîchis la page</b>'} pour voir les changements.</div>` : '')
     + (CODEUP && CODEUP.err ? `<div class="warnbox">⚠ Mise à jour du code impossible : ${esc(CODEUP.err)}</div>` : '')
-    + (D.warn && D.warn.length ? `<div class="warnbox">⚠ ${D.warn.map(esc).join(' · ')}</div>` : '')
+    + (D.warn && D.warn.length ? `<details class="warnbox"><summary style="cursor:pointer">⚠ ${D.warn.length} avertissement${D.warn.length > 1 ? 's' : ''} : ${esc(String(D.warn[0]).split(/[(:·]/)[0].trim())}${D.warn.length > 1 ? '…' : ''} ▾</summary><div style="margin-top:4px">${D.warn.map(esc).join(' · ')}</div></details>` : '')
     + (PENDING.length ? `<div class="warnbox" style="border-color:var(--muted)">🕓 Transactions ESPN en attente (pas encore dans les alignements, déjà comptées ici) : ${PENDING.map(x => `${esc(x.team)} ${x.kind === 'ADD' ? '+' : '−'}${esc(x.name)}`).join(' · ')}</div>` : '')
     + (staleDay() ? `<div class="warnbox">⚠ Ces données datent du <b>${esc(dShort(dataDay()))}</b>  : alignements, matchs commencés et partants peuvent avoir changé depuis. Appuie sur <b>Mettre à jour</b>.</div>` : '');
   navState();
@@ -844,11 +844,11 @@ function qfTable(plans, star, sel, left, P0) {
     ${row('Transactions', '', x => `${x.n}/${left == null ? 7 : left}`)}
     ${row('Soirs où agir', '', x => x.nights)}
     ${row('Risque', '± FP possibles', x => `<span class="${x.risk.lab === 'élevé' ? 'down' : x.risk.lab === 'faible' ? 'up' : ''}">${x.risk.lab}</span><div class="muted" style="font-size:10.5px">±${Math.round(x.risk.sd)}</div>`)}
-  </div><div class="small" style="margin-top:10px;line-height:1.5">
+  </div><details style="margin-top:10px"><summary class="small muted" style="cursor:pointer">Les 4 plans expliqués ▾</summary><div class="small" style="margin-top:4px;line-height:1.5">
     <div>🥅 <b>Gardien du soir</b> : tu prends un gardien libre qui part ce soir-là, et tu le changes au besoin.</div>
     <div>➕ <b>Ajout gardé</b> : tu prends 1 ou 2 bons joueurs libres et tu les gardes.</div>
     <div>🔄 <b>Chaque jour</b> : tu prends des joueurs qui jouent ce soir-là et tu les remplaces le lendemain (beaucoup de transactions).</div>
-    <div><b>Meilleur mélange</b> : la meilleure combinaison des trois.</div></div>
+    <div><b>Meilleur mélange</b> : la meilleure combinaison des trois.</div></div></details>
     <div class="small muted" style="margin-top:6px">★ = recommandé pour ton objectif. Touche une colonne pour voir ses étapes et la mettre dans « À faire aujourd’hui ».</div>`;
 }
 // Ta semaine soir par soir : qui joue chez toi, places vides par position, joueurs au banc, et la conclusion en une phrase
@@ -1036,7 +1036,7 @@ function qfReason(x, WHY) {
     if (lt2(lastP.p) + 0.15 < lt2(x.w)) lines.push(`⚠️ Pour la suite, ${W} vaut plus que ${Pl} : ce move rapporte cette semaine, mais coûte un peu après (voir « sur la saison » du plan). S’il reste libre, tu pourras reprendre ${W} plus tard.`);
     else if (lt2(lastP.p) > lt2(x.w) + 0.15) lines.push(`${Pl} est meilleur aussi pour la suite.`);
   }
-  return `<div class="small muted" style="margin:-2px 0 10px 22px;line-height:1.5">${lines.join('<br>')}</div>`;
+  return `<details style="margin:-2px 0 10px 22px"><summary class="small muted" style="cursor:pointer">Pourquoi ce move ▾</summary><div class="small muted" style="margin-top:4px;line-height:1.5">${lines.join('<br>')}</div></details>`;
 }
 function qfToday(pl, A, m, best1) {
   if (!pl || !pl.steps.length) return `<div class="card"><h2>À faire aujourd’hui</h2><div class="muted">Rien : aucun move ne vaut la peine pour l’instant.</div></div>`;
@@ -1062,10 +1062,10 @@ function qfToday(pl, A, m, best1) {
       if (best1.night) why = P1 + ' est un <b>gardien pour un seul soir</b> (' + dLabel(best1.days[0]) + ') : ses ' + sg1(best1.week) + ' FP comptent ce soir-là seulement, en supposant que tu reprennes ' + W1
         + ' le lendemain. Ça fait <b>2 transactions</b>, et ' + W1 + ' pourrait être ramassé entre-temps. Le plan, lui, compte toute la semaine et la suite de la saison <b>sans</b> reprise : '
         + (pl.n ? 'il garde ' + lnk(now[0].p.name) + ' (' + sg1(pl.week) + ' FP cette semaine, ' + sg0(pl.season) + ' sur la saison, ' + pl.n + ' transaction' + (pl.n > 1 ? 's' : '') + ').' : 'rien ne bat ne rien faire.')
-        + ' Si tu es sûr de pouvoir reprendre ' + W1 + ', le gardien du soir rapporte environ ' + f1(best1.week - pl.week) + ' FP de plus cette semaine.';
+        + ' Si tu es sûr de pouvoir reprendre ' + W1 + ', le gardien du soir rapporte environ ' + f1(Math.abs(best1.week - pl.week)) + ' FP ' + (best1.week >= pl.week ? 'de plus' : 'de moins') + ' cette semaine que le plan.';
       else if (nx) why = 'Le plan est une suite de moves : ' + lnk(now[0].p.name) + ' joue ce soir, puis <b>' + esc(nx.p.name) + '</b> prend sa place ' + dLabel(nx.from) + '. Au total : <b>' + sg1(pl.week) + ' FP</b> cette semaine et ' + sg0(pl.season) + ' sur la saison (' + pl.n + ' transactions), contre ' + sg1(best1.week) + ' cette semaine et ' + sg0(best1.season || 0) + ' sur la saison si tu fais seulement ' + W1 + ' → ' + P1 + ' (1 transaction). Le plan est choisi sur les deux ensemble.';
       else why = 'Le plan regarde aussi la suite de la saison. Plan : <b>' + sg1(pl.week) + ' FP</b> cette semaine, ' + sg0(pl.season) + ' sur la saison (' + pl.n + ' transaction' + (pl.n > 1 ? 's' : '') + '). Seul move ' + W1 + ' → ' + P1 + ' : ' + sg1(best1.week) + ' cette semaine, ' + sg0(best1.season || 0) + ' sur la saison.';
-      return `<div class="small" style="margin-top:8px;line-height:1.5;border-top:1px solid var(--line);padding-top:8px"><b>Pourquoi ${lnk(now[0].p.name)} et pas ${lnk(best1.p.name)}</b> (le n° 1 de « Si tu fais un seul move ») ? ${why}</div>`; })() : ''}</div>`;
+      return `<details style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px"><summary class="small" style="cursor:pointer;line-height:1.5"><b>Pourquoi ${lnk(now[0].p.name)} et pas ${lnk(best1.p.name)} ?</b> ▾</summary><div class="small" style="margin-top:4px;line-height:1.5">(${lnk(best1.p.name)} est le n° 1 de « Si tu fais un seul move ».) ${why}</div></details>`; })() : ''}</div>`;
 }
 // toutes les options, une à la fois (patineurs, gardiens du soir, échanges)
 function qfMoves(m, H, left) {
@@ -1147,7 +1147,7 @@ function qfCard(x, i, P0) {
     <div style="line-height:1.45">${i + 1}. ${ico} ${head}${x.inPlan ? ' <span class="chip" style="color:var(--accent)">dans le plan</span>' : ''}</div>
     <div style="margin:4px 0"><b class="${x.week >= 0 ? 'up' : 'down'}">${sg1(x.week)}</b> <span class="small muted">cette sem.${x.t === 'tr' ? ' (si accepté aujourd’hui)' : ''}</span> · <b class="${x.season >= 0 ? 'up' : 'down'}">${x.night ? '±0' : sg0(x.season)}</b> <span class="small muted">saison</span>${x.pw != null && x.t !== 'tr' ? ` · <span class="small">chances ${pct(P0)} → <b>${pct(x.pw)}</b></span>` : ''}</div>
     <div class="small muted">${when}</div>
-    <div class="small" style="margin-top:2px">Pourquoi : ${x.why}</div></div>`;
+    <details style="margin-top:2px"><summary class="small muted" style="cursor:pointer">Pourquoi ▾</summary><div class="small" style="margin-top:2px">${x.why}</div></details></div>`;
 }
 // le calcul de « Que faire » (cartes blessés + plans + ★), partagé avec le bandeau de la page Semaine pour qu'ils disent la même chose
 var QF_CORE = null;
