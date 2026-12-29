@@ -26,3 +26,8 @@ monday
    xavier   0.3928
    X0h      0.4033
    sous-ensemble avec d-1.1 (1168) : strange 0.3929, xavier 0.3928, fp_d11 0.3972, mix 0.3898  (avant : melange −0,003 vs Strange, IC touchant zero)
+
+(3) g-1.0 : 1095 departs (matchs-equipes) ; partant absent de l'historique 0.013
+   1er match de la semaine        multinomial g-1.0 0.6263 repli 0.7202 | binaire g-1.0 0.4593 repli 0.5227 | jour meme g-1.0 0.6263 repli 0.7202
+   matchs 2 a 4 (semaine figee)   multinomial g-1.0 0.8468 repli 0.8819 | binaire g-1.0 0.5737 repli 0.6023 | jour meme g-1.0 0.6301 repli 0.8352
+   tous                           multinomial g-1.0 0.7741 repli 0.8286 | binaire g-1.0 0.5362 repli 0.5762 | jour meme g-1.0 0.6289 repli 0.7973
