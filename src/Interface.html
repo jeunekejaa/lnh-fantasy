@@ -930,7 +930,7 @@ function irReturns(m) {
   let cur = R.slice(); const res = [], toIR = new Set();
   back.forEach(b => {
     // un autre blessé qui occupe une des 21 places peut aller à l'IR à sa place (aucun retrait)
-    const swap = cur.find(p => p !== b && !inIRslot(p) && !toIR.has(p) && (p.status === 'OUT' || p.status === 'INJURY_RESERVE') && !(p.ret && p.ret <= soon));
+    const swap = cur.find(p => p !== b && !inIRslot(p) && !toIR.has(p) && (p.status === 'OUT' || p.status === 'INJURY_RESERVE'));   // même critère que irStash : un absent peut prendre la case IR libérée (aucun retrait)
     // il passe dans la case IR : dans le roster des plans, il est marqué ir = 1 (ni retrait possible, ni 2e proposition d'IR)
     if (swap) { toIR.add(swap); res.push({ b: b, irSwap: swap }); cur = cur.map(q => q === swap ? Object.assign({}, q, { ir: 1 }) : q); return; }
     const base = planFp(cur, daysWk), nG = cur.filter(p => p.grp === 'G' && !OUT[p.status]).length;
@@ -1189,7 +1189,7 @@ function vTodo() {
   moves.forEach(x => { x.inPlan = pl.steps.some(y => y.p === x.p && y.w === x.w); });
   const acqTxt = left == null ? '' : `<div class="small muted" style="margin-bottom:8px">Acquisitions : ${acq.acqUsed} sur ${acq.acqLimit} utilisées — il t’en reste <b>${left}</b>.</div>`;
   return povSel + holes + irCard(IRR) + stashCard(STA) + qfToday(pl, A, m, moves.find(x => x.t !== 'tr')) + qfNights(m)
-    + `<div class="card"><h2>Comparer les plans de la semaine</h2>${hz}${acqTxt}${qfTable(plans, star, sel, left, P0)}
+    + `<div class="card"><h2>Comparer les plans de la semaine</h2>${hz}${acqTxt}${plans.some(x => x.key !== 'none' && x.n) ? qfTable(plans, star, sel, left, P0) : `<div class="small" style="line-height:1.5">Aucun plan ne rapporte au moins 1 FP cette semaine sans te coûter pour la suite.${(t => t ? ` Le meilleur move seul : <b>${esc(t.p.name)}</b> pour <b>${esc(t.w ? t.w.name : '')}</b> (${sg1(t.week)} FP cette semaine${t.season ? `, ${sg0(t.season)} sur la saison` : ''}) — voir « Si tu fais un seul move » plus bas.` : '')(moves.find(x => x.t !== 'tr' && x.p))}</div>`}
       <div class="lbl" style="margin:14px 0 4px">${sel === star ? '★ ' : ''}${esc(pl.lab)} : les étapes</div>${pl.steps.length ? qfSteps(pl, m) : '<div class="muted small">Aucun move.</div>'}</div>`
     + `<div class="card"><h2>Si tu fais un seul move</h2><div class="small muted">Chaque option seule, gardée jusqu’à la fin de la semaine (sauf 🥅 : un soir). Classées selon l’objectif « ${esc((QF_MODES.find(x => x[0] === H) || QF_MODES[0])[1])} ». ➕ joueur gardé · 🥅 gardien pour un soir · 🔁 échange.</div>
       ${moves.slice(0, 8).map((x, i) => qfCard(x, i, P0)).join('') || '<div class="muted">Aucune option intéressante.</div>'}
